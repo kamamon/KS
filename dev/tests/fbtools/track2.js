@@ -1,0 +1,2 @@
+(()=>{const R=window.__R;if(!R||!R.rig.model.visible)return 0;const h=R.rig.hipsWorld(),n=[0.707,0,0.707],d=6.2;__g.camO([h.x+n[0]*d,-.25+1.05,h.z+n[2]*d],[h.x,-.25+0.95,h.z],22);
+const B=R.rig.B,V=THREE.Vector3,a=B.Hips.getWorldPosition(new V()),b=B.Neck.getWorldPosition(new V()),d2=b.clone().sub(a),hz=Math.hypot(d2.x,d2.z);(window.__lean=window.__lean||[]).push((Math.atan2(hz,d2.y)*57.3).toFixed(0)+'°@v='+(R.thru?R.thru.r1.gp.vAt(__g.gt).toFixed(1):'?'));return 1})()

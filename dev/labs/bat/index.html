@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>打撃フォーム工房</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 打撃コーチのケージ分析。静かで正確。
+IDEA: ハイスピードカメラのスイング映像と、打球の計測シート。
+PICTURE: 上半分に打席の3D打者、下に分析シート（打ち方・コース・打球・コマ・スライダー）。
+COLOUR and TYPE: ナイターの濃紺、土色、計測の黄色。数字はOswald。投球フォーム工房と同じ見た目。
+LAYOUT: 縦持ち優先。上に映像、下はスクロールする操作盤。
+*/
+:root{color-scheme:dark;--bg:#0b1220;--pn:#121b2e;--ln:rgba(255,255,255,.12);--ink:#eef2f7;--mut:#9aa6b8;--acc:#ffd23f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 "Noto Sans JP",system-ui,sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}
+#view{position:relative;flex:0 0 54vh;touch-action:none}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;left:10px;top:max(8px,env(safe-area-inset-top));pointer-events:none;text-shadow:0 1px 3px #000}
+#hud h1{margin:0;font-size:17px;font-weight:900}
+#tlab{font:700 14px Oswald,"Noto Sans JP",sans-serif;color:var(--acc)}
+#phase{font-size:13px;font-weight:700}
+#big{position:absolute;left:10px;bottom:10px;pointer-events:none;text-shadow:0 2px 6px #000;font:900 22px "Noto Sans JP";opacity:0;transition:opacity .25s}
+#big.on{opacity:1}
+#big small{display:block;font:500 14px Oswald,"Noto Sans JP";color:var(--acc)}
+#cams{position:absolute;right:8px;top:max(8px,env(safe-area-inset-top));display:flex;flex-direction:column;gap:5px}
+#msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--mut)}
+#panel{flex:1;overflow-y:auto;background:var(--pn);border-top:1px solid var(--ln);padding:10px 12px calc(16px + env(safe-area-inset-bottom))}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.btn,.chip{min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--ln);background:rgba(255,255,255,.06);color:var(--ink);font:700 13.5px "Noto Sans JP";cursor:pointer;white-space:nowrap}
+.chip.sel,.btn.sel{background:var(--acc);color:#141414;border-color:var(--acc)}
+.btn.play{min-width:52px;font-size:18px}
+.cam{min-height:34px;padding:0 9px;font-size:12px;background:rgba(10,16,30,.72)}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible{outline:3px solid #7fd0ff;outline-offset:1px}
+h2{font-size:13px;color:var(--mut);margin:14px 0 6px;font-weight:700}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.scroll .chip{flex:none}
+.keych{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;min-width:64px;padding:4px 8px}
+.keych small{font:500 11px Oswald;opacity:.75}
+input[type=range]{width:100%;height:30px;accent-color:var(--acc)}
+#time{flex:1}
+.sl{display:grid;grid-template-columns:6.5em minmax(0,1fr) 4.9em;gap:8px;align-items:center;margin:2px 0}
+.sl label{font-size:13.5px}
+.sl output{font:500 14px Oswald,"Noto Sans JP";text-align:right;color:var(--acc)}
+.note{font-size:12.5px;color:var(--mut);margin:8px 0 0}
+details{margin-top:12px;border:1px solid var(--ln);border-radius:10px;padding:8px 12px}
+summary{font-weight:700;cursor:pointer;min-height:32px;display:flex;align-items:center}
+details ol{margin:6px 0 4px;padding-left:1.3em;font-size:13.5px}
+details li{margin:3px 0}
+.pgrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;margin-top:8px}
+#course{display:grid;grid-template-columns:repeat(5,34px);grid-template-rows:repeat(5,34px);gap:3px;padding:4px;border-radius:8px;background:#0a101c;width:max-content}
+.cc{border:1px solid var(--ln);border-radius:5px;background:rgba(255,255,255,.04);cursor:pointer;padding:0}
+.cc.z{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}
+.cc.sel{background:var(--acc);border-color:var(--acc)}
+.stats{display:grid;grid-template-columns:1fr;gap:3px;font-size:12.5px}
+.stats div{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:6px;border-bottom:1px solid var(--ln);padding:2px 0}
+.stats span{color:var(--mut)}
+.stats b{margin-left:auto;font:500 14px Oswald,"Noto Sans JP",sans-serif;color:var(--acc);white-space:nowrap}
+.stats small{font-size:11px;margin-left:2px;color:var(--mut)}
+.stats.two{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;margin-top:8px}
+@media(max-width:380px){#course{grid-template-columns:repeat(5,30px);grid-template-rows:repeat(5,30px)}}
+#optnote{white-space:pre-line}
+.sl.wide{grid-template-columns:92px minmax(0,1fr) 98px;gap:7px}.sl.wide label{white-space:nowrap;font-size:13px}.sl.wide output{font-size:12.5px;white-space:nowrap}
+.opt{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:8px;align-items:start;margin-top:6px}
+.ol{font-size:12.5px;color:var(--mut);padding-top:11px}
+.res{font-size:14px;font-weight:700;margin:10px 0 2px}
+.res b{color:var(--acc)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+textarea{width:100%;min-height:90px;background:#0a101c;color:var(--ink);border:1px solid var(--ln);border-radius:8px;font:12px monospace;padding:8px}
+</style>
+</head>
+<body>
+<div id="view">
+  <canvas id="c"></canvas>
+  <div id="hud"><h1>打撃フォーム工房</h1><div id="tlab">0.00 秒</div><div id="phase"></div></div>
+  <div id="big"></div>
+  <div id="cams"></div>
+  <div id="msg">モデルを読み込み中…</div>
+</div>
+<div id="panel">
+  <div class="row">
+    <button class="btn play" id="play" aria-label="再生">▶</button>
+    <input type="range" id="time" min="0" max="2.2" step="0.002" value="0" aria-label="時間">
+  </div>
+  <div class="row" style="margin-top:6px">
+    <span class="note" style="margin:0">速さ</span>
+    <div class="row" id="spd"></div>
+  </div>
+
+  <h2>打ち方の設定</h2>
+  <div class="opt"><span class="ol">打席</span><div class="row" id="bat"><button class="chip" data-v="1">右打ち</button><button class="chip" data-v="-1">左打ち</button></div></div>
+  <div class="opt"><span class="ol">足の使い方</span><div class="row" id="lift"><button class="chip" data-v="1">小さく上げる</button><button class="chip" data-v="2">高く上げる（一本足）</button><button class="chip" data-v="0">すり足</button><button class="chip" data-v="3">ノーステップ</button></div></div>
+  <div class="opt"><span class="ol">相手投手</span><div class="row" id="ph"><button class="chip" data-v="1">右投手</button><button class="chip" data-v="-1">左投手</button></div></div>
+  <div class="opt"><span class="ol">スイング</span><div class="row" id="sw"><button class="chip" data-v="0">ダウン</button><button class="chip" data-v="1">レベル</button><button class="chip" data-v="2">アッパー</button></div></div>
+  <div class="opt"><span class="ol">振り終わり</span><div class="row" id="fin"><button class="chip" data-v="0">両手で振り抜く</button><button class="chip" data-v="1">上の手を離す</button></div></div>
+  <div class="opt"><span class="ol">手袋</span><div class="row" id="glove"></div></div>
+  <p class="note" id="optnote"></p>
+
+  <h2>構えの調整</h2>
+  <div id="stance"></div>
+  <div class="row" style="margin-top:6px"><button class="btn" id="streset">構えを元に戻す</button></div>
+  <p class="note">グリップとバットの角度は、構えから踏み出すまでに効きます。重心の高さはスイング全体に効きます。足の向きは構えのときだけで、踏み出すと元の向きに戻ります。立つ位置を変えると、ボールをとらえる場所も変わります。</p>
+
+  <h2>来る球とコース</h2>
+  <div class="scroll" id="ptype"></div>
+  <div class="pgrid">
+    <div>
+      <div class="note" style="margin:0 0 4px" id="clab">コース（捕手から見て）</div>
+      <div id="course"></div>
+    </div>
+    <div>
+      <div class="row" id="adapt"><button class="chip" data-v="1">コースに合わせて振る</button><button class="chip" data-v="0">いつも同じ所を振る</button></div>
+    </div>
+  </div>
+  <div class="opt"><span class="ol">待ち方</span><div class="row" id="wait"><button class="chip" data-v="0">来た球に合わせる</button><button class="chip" data-v="1">ストレートを待つ</button></div></div>
+  <div class="sl" style="margin-top:8px"><label for="tm">タイミング</label><input type="range" id="tm" min="-40" max="40" step="1" value="0"><output id="tmv"></output></div>
+  <div class="sl"><label for="mt">当てる高さ</label><input type="range" id="mt" min="-40" max="40" step="1" value="6"><output id="mtv"></output></div>
+  <div class="row" style="margin-top:8px"><button class="btn sel" id="go">▶ 打つ</button><button class="btn" id="follow">打球を追う：オン</button></div>
+  <p class="res" id="res"></p>
+  <div class="stats two" id="stats"></div>
+  <div class="stats two" id="stats2"></div>
+  <p class="note">タイミングは、ボールが来るのに対してバットが早いか遅いか（ミリ秒）。当てる高さは、ボールの中心に対してバットの中心をどれだけ下に通すか（ミリ）。下を通すほど打球は上がって逆回転が増え、上を通すとゴロになります。数字の目安：MLBの平均は、軌道の傾き32°・アタックアングル10°。</p>
+
+  <details>
+    <summary>この打撃フォームで再現していること</summary>
+    <ol>
+      <li>構え：足を肩幅より広く開き、ひざを曲げて腰を落とし、少し前かがみ。バットは後ろの肩の上で斜めに立て、頭は投手へ向ける</li>
+      <li>始動：投手の動きに合わせて体重を後ろ足へ。前足のひざを内側へ入れて腰を閉じる</li>
+      <li>前足を小さく上げて投手方向へ踏み出す。グリップは後ろへ引いて残す（体とバットの割れ）</li>
+      <li>つま先から着地し、かかとが着いた瞬間に腰が回り始める。肩はまだ閉じたまま（腰と肩のねじれ）</li>
+      <li>後ろひじを体の横へ下ろし、グリップからバットを出す。バットの先は遅れて出てくる</li>
+      <li>インパクト：前足を突っ張って回転を受け止める。上の手は手のひらが上、下の手は手のひらが下。頭はボールを見たまま</li>
+      <li>後ろ足はかかとを上げて、つま先で回る。ひざは曲げたまま前へ送り、足の裏が捕手側を向く</li>
+      <li>当たったあとも両腕を伸ばして押し込み、バットは前の肩の上を回る。最後は両手を前の肩の上まで上げ、バットを頭の後ろへ巻きつけて終わる</li>
+      <li>コースに合わせて、内角は前で、外角は引きつけて打つ。低めはバットの先を下げて体も沈め、高めはバットを寝かせる</li>
+      <li>手袋：手首のベルトとマーク、縫い目、革のしわまで描く。構えでは指の付け根の並びをスイングの向きにそろえ、振り出したら前腕の延長に握り直す</li>
+    </ol>
+  </details>
+
+  <h2>コマ（タップでその瞬間へ）</h2>
+  <div class="scroll" id="keys"></div>
+
+  <h2>動かす部位</h2>
+  <div class="scroll" id="parts"></div>
+
+  <div id="sliders"></div>
+  <div class="sl"><label for="kt">このコマの時刻</label><input type="range" id="kt" min="0" max="2.2" step="0.005"><output id="ktv"></output></div>
+
+  <h2>保存と共有</h2>
+  <div class="row">
+    <button class="btn" id="copy">フォームをコピー</button>
+    <button class="btn" id="paste">貼り付けて読み込む</button>
+    <button class="btn" id="reset">最初のフォームに戻す</button>
+  </div>
+  <textarea id="io" hidden placeholder="コピーしたフォームのデータをここに貼り付けて「読み込む」"></textarea>
+  <div class="row" id="iorow" hidden style="margin-top:6px"><button class="btn sel" id="load">読み込む</button></div>
+  <p class="note">調整は自動でこの端末に保存されます。「フォームをコピー」したデータを送ってもらえれば、ゲームの打者にそのまま使います。</p>
+</div>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+if(!window.THREE||!THREE.GLTFLoader){$('msg').textContent='3Dエンジンを読み込めませんでした。再読み込みしてください。';throw 0}
+const V3=THREE.Vector3,Q=THREE.Quaternion,D2R=Math.PI/180,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)};
+
+/* ---------- 設定。bat: 1 右打ち / −1 左打ち、lift: 0 すり足・1 小さく上げる・2 高く上げる・3 ノーステップ、ph: 相手投手 1 右 / −1 左 ---------- */
+let ST={bat:1,lift:1,ph:1,adapt:1,wait:0,pt:0,c:[2,2],tm:0,mt:14,follow:1,fin:0,sw:1,glove:1,st:{}};
+try{Object.assign(ST,JSON.parse(localStorage.getItem('bform_set'))||{})}catch(e){}
+if(ST.bat!==-1)ST.bat=1;if(![0,1,2,3].includes(ST.lift))ST.lift=1;if(ST.ph!==-1)ST.ph=1;
+if(![0,1].includes(ST.fin))ST.fin=0;if(![0,1,2].includes(ST.sw))ST.sw=1;if(!(ST.glove>=0&&ST.glove<=4))ST.glove=1;if(!ST.st||typeof ST.st!=='object')ST.st={};
+const sv=k=>+(ST.st[k]||0);
+/* 構えの調整（スライダー）。名前・最小・最大・表示 */
+const STANCE=[['gy','グリップの高さ',-25,20,v=>v?(v>0?'上げる ':'下げる ')+Math.abs(v)+'cm':'標準'],['gx','グリップの前後',-20,20,v=>v?(v>0?'投手寄り ':'捕手寄り ')+Math.abs(v)+'cm':'標準'],
+ ['gz','体との間',-15,20,v=>v?(v>0?'離す ':'近づける ')+Math.abs(v)+'cm':'標準'],['ba','バットの角度',-40,30,v=>v?(v>0?'立てる ':'寝かせる ')+Math.abs(v)+'°':'標準'],
+ ['bl','バットの倒し方',-40,40,v=>v?(v>0?'投手側へ ':'捕手側へ ')+Math.abs(v)+'°':'標準'],['cog','重心の高さ',-20,8,v=>v?(v<0?'低く ':'高く ')+Math.abs(v)+'cm':'標準'],
+ ['wd','足の幅',-20,25,v=>v?(v>0?'広く ':'狭く ')+Math.abs(v)+'cm':'標準'],['op','足の向き',-100,100,v=>v?(v>0?'オープン ':'クローズド ')+Math.abs(v)+'%':'スクエア'],
+ ['px','立つ位置',-40,40,v=>v?(v>0?'前へ ':'後ろへ ')+Math.abs(v)+'cm':'標準'],['pz','ベースから',-15,25,v=>v?(v>0?'離れる ':'近づく ')+Math.abs(v)+'cm':'標準']];
+/* 手袋の色：c 本体、s 手首のベルト、p ベルトの縁取り、l ベルトのマーク */
+for(const k in ST.st)if(!STANCE.some(a=>a[0]===k)||typeof ST.st[k]!=='number'||!isFinite(ST.st[k]))delete ST.st[k];
+const GLOVES=[{n:'なし'},{n:'白',c:'#dedcd4',s:'#d3d1c9',p:'#1d2b4f',l:'#1d2b4f'},{n:'黒',c:'#202024',s:'#2b2b30',p:'#77777e',l:'#c9c9c9'},{n:'紺',c:'#1f2d52',s:'#e4e4de',p:'#1f2d52',l:'#1f2d52'},{n:'赤',c:'#9c1f28',s:'#e4e4de',p:'#9c1f28',l:'#9c1f28'}];
+const saveST=()=>{try{localStorage.setItem('bform_set',JSON.stringify(ST))}catch(e){}};
+const lr=s=>ST.bat>0?s:s.replace(/[右左]/g,c=>c==='右'?'左':'右');   // 左打ちは表示の右と左を入れ替える
+
+/* ---------- 基本のスイング（右打ち・足を小さく上げる）。打者の向き：+x＝投手方向、+z＝本塁方向（打者の正面）、+y＝上。単位 cm と度 ----------
+   bt: 下の手（右打ちは左手）の握りの中心と、バットの向き（az: 0＝本塁方向、90＝捕手方向、−90＝投手方向。el: 上向きが＋）
+   eb: ひじの向き（＋で外・上へ）。インパクトのコマのグリップ位置は、コースに合わせて芯がボールに届くよう自動で動く */
+const IMPACT='インパクト',LAUNCH='スイング開始';
+const DEF=[
+ {n:"構え",t:0,hip:{x:-2,y:-16,z:0,yaw:-6,pitch:17,roll:0},sp:{p:10,y:-8,r:-2},hd:{y:0,p:0},bt:{x:-10,y:120,z:24,az:115,el:55,rl:0},eb:{r:45,l:0},ll:{x:30,y:0,z:0,k:12,fp:0,fy:6,fr:0},rl:{x:-22,y:0,z:0,k:-12,fp:0,fy:-2,fr:0}},
+ {n:"始動",t:0.45,hip:{x:-5,y:-16,z:0,yaw:-12,pitch:17,roll:-1},sp:{p:10,y:-10,r:-3},hd:{y:0,p:0},bt:{x:-13,y:122,z:22,az:118,el:52,rl:0},eb:{r:50,l:5},ll:{x:28,y:1,z:0,k:25,fp:-5,fy:6,fr:0},rl:{x:-22,y:0,z:0,k:-14,fp:0,fy:-2,fr:0}},
+ {n:"足を上げる",t:0.82,hip:{x:-8,y:-16,z:0,yaw:-20,pitch:16,roll:-3},sp:{p:10,y:-12,r:-3},hd:{y:0,p:0},bt:{x:-16,y:123,z:20,az:122,el:49,rl:0},eb:{r:50,l:5},ll:{x:8,y:14,z:2,k:50,fp:-28,fy:0,fr:0},rl:{x:-22,y:0,z:0,k:-16,fp:0,fy:-2,fr:0}},
+ {n:"踏み出し",t:1,hip:{x:4,y:-16,z:0,yaw:-16,pitch:15,roll:-1},sp:{p:11,y:-18,r:-2},hd:{y:0,p:0},bt:{x:-18,y:122,z:19,az:124,el:47,rl:0},eb:{r:48,l:5},ll:{x:36,y:9,z:2,k:30,fp:-18,fy:8,fr:0},rl:{x:-22,y:0,z:0,k:-18,fp:0,fy:-2,fr:0}},
+ {n:"つま先着地",t:1.1,hip:{x:10,y:-15,z:0,yaw:-10,pitch:12,roll:0},sp:{p:10,y:-24,r:-2},hd:{y:0,p:0},bt:{x:-19,y:121,z:18,az:126,el:46,rl:0},eb:{r:45,l:8},ll:{x:52,y:1,z:2,k:15,fp:-14,fy:18,fr:0},rl:{x:-22,y:0,z:0,k:-22,fp:0,fy:-2,fr:0}},
+ {n:LAUNCH,t:1.2,hip:{x:13,y:-14,z:0,yaw:8,pitch:12,roll:2},sp:{p:11,y:-36,r:-6},hd:{y:0,p:0},bt:{x:-16,y:118,z:18,az:132,el:40,rl:0},eb:{r:25,l:10},ll:{x:52,y:0,z:2,k:-5,fp:0,fy:22,fr:0},rl:{x:-22,y:1,z:0,k:-32,fp:-4,fy:2,fr:0}},
+ {n:"バットが出る",t:1.29,hip:{x:18,y:-14,z:0,yaw:42,pitch:13,roll:3},sp:{p:14,y:-22,r:-14},hd:{y:0,p:0},bt:{x:12,y:102,z:25,az:135,el:20,rl:0},eb:{r:-10,l:10},ll:{x:52,y:0,z:2,k:-15,fp:0,fy:24,fr:0},rl:{x:-16,y:3,z:0,k:-50,fp:-16,fy:25,fr:0}},
+ {n:"ヒッティングゾーン",t:1.33,hip:{x:21,y:-13,z:0,yaw:52,pitch:13,roll:3},sp:{p:15,y:-14,r:-20},hd:{y:0,p:0},bt:{x:31,y:102,z:27,az:44,el:-25,rl:0},eb:{r:-15,l:5},ll:{x:52,y:0,z:2,k:-20,fp:0,fy:26,fr:0},rl:{x:-13,y:6,z:0,k:-60,fp:-32,fy:42,fr:0}},
+ {n:IMPACT,t:1.35,hip:{x:22,y:-13,z:0,yaw:62,pitch:13,roll:2},sp:{p:15,y:-2,r:-22},hd:{y:0,p:0},bt:{x:40,y:104,z:25,az:-19,el:-28,rl:0},eb:{r:-15,l:0},ll:{x:52,y:0,z:2,k:-22,fp:0,fy:27,fr:0},rl:{x:-12,y:7,z:0,k:-66,fp:-40,fy:52,fr:0}},
+ {n:"押し込み",t:1.37,hip:{x:22,y:-12,z:0,yaw:70,pitch:12,roll:2},sp:{p:13,y:16,r:-16},hd:{y:0,p:0},bt:{x:47,y:105,z:32,az:-72,el:-6,rl:0},eb:{r:0,l:-10},ll:{x:52,y:0,z:2,k:-22,fp:0,fy:28,fr:0},rl:{x:-10,y:7,z:0,k:-72,fp:-46,fy:62,fr:0}},
+ {n:"フォロースルー",t:1.45,hip:{x:21,y:-11,z:0,yaw:82,pitch:10,roll:1},sp:{p:8,y:26,r:-8},hd:{y:0,p:0},bt:{x:30,y:138,z:-8,az:-195,el:36,rl:0},eb:{r:30,l:40},ll:{x:52,y:0,z:2,k:-20,fp:0,fy:30,fr:0},rl:{x:-6,y:8,z:0,k:-80,fp:-60,fy:72,fr:0}},
+ {n:"フィニッシュ",t:1.85,hip:{x:19,y:-9,z:2,yaw:86,pitch:6,roll:0},sp:{p:4,y:40,r:-4},hd:{y:0,p:0},bt:{x:26,y:160,z:-20,az:44,el:-28,rl:0},eb:{r:70,l:50},ll:{x:52,y:0,z:2,k:-18,fp:0,fy:30,fr:0},rl:{x:-3,y:10,z:0,k:-82,fp:-68,fy:78,fr:0}}];
+const LEG=[['x','投手方向',-40,90,'cm'],['y','高さ',0,70,'cm'],['z','本塁方向',-30,40,'cm'],['k','ひざの向き',-180,180,'°'],['fp','つま先の上下',-90,60,'°'],['fy','つま先の向き',-90,120,'°'],['fr','足裏の向き',-60,60,'°']];
+const PARTS=[
+ ['hip','腰',[['x','投手方向',-30,60,'cm'],['y','高さ',-45,15,'cm'],['z','本塁方向',-30,30,'cm'],['yaw','回転（開き）',-60,120,'°'],['pitch','前かがみ',-20,50,'°'],['roll','投手側へ傾き',-30,30,'°']]],
+ ['sp','上半身',[['p','前かがみ',-20,60,'°'],['y','ひねり',-60,70,'°'],['r','投手側へ傾き',-50,30,'°']]],
+ ['hd','頭（目線の微調整）',[['y','左右',-40,40,'°'],['p','上下',-30,30,'°']]],
+ ['bt','バット（グリップと向き）',[['x','投手方向',-40,90,'cm'],['y','高さ',40,190,'cm'],['z','本塁方向',-40,80,'cm'],['az','水平の向き',-270,180,'°'],['el','上下の角度',-80,85,'°'],['rl','握りのひねり',-60,60,'°']]],
+ ['eb','ひじ',[['r','右ひじ（外へ上げる）',-60,90,'°'],['l','左ひじ（外へ上げる）',-60,90,'°']]],
+ ['ll','左足（踏み出す足）',LEG],['rl','右足（軸足）',LEG]];
+const clone=o=>JSON.parse(JSON.stringify(o));
+let K;try{const v=JSON.parse(localStorage.getItem('bform_v2'));K=(Array.isArray(v)&&v.length===DEF.length&&v[0].bt)?v:clone(DEF)}catch(e){K=clone(DEF)}
+const save=()=>{try{localStorage.setItem('bform_v2',JSON.stringify(K))}catch(e){}};
+const kIdx=n=>K.findIndex(k=>k.n===n);
+
+/* ---------- 補間：値ごとの単調な3次補間（行き過ぎない）。MD はコマに上乗せする差分（足の使い方・コース） ---------- */
+let MD=[];
+function sample(t){const o=sample0(t),ta=K[kIdx('つま先着地')].t,tb=K[kIdx(LAUNCH)].t,g=clamp((t-ta)/(tb-ta),0,1);
+ o.gw=g*g*(3-2*g);      // 握り方：構えでは「こぶしをスイングの向きに」、振り出したら「前腕の延長に」合わせる
+ {const ip=kIdx(IMPACT),c=clamp((t-K[ip].t)/(K[ip+2].t-K[ip].t),0,1);o.cw=c*c*(3-2*c)}   // 鎖骨をすくめるのは当たったあと（振り抜き）から
+ // 上の手を離す：振り抜いてバットが肩の上を回るころに離し、手は開いたまま顔の横に残す
+ if(ST.fin){const ip=kIdx(IMPACT),tR=K[ip+2].t+REL_T,u=clamp((t-tR)/REL_D,0,1);o.rel=u*u*(3-2*u)}
+ return o}
+function sample0(t){const n=K.length;
+ const V=(j,p,k)=>{const d=MD[j];return K[j][p][k]+(d&&d[p]&&d[p][k]||0)};
+ const at=j=>{const o={};for(const[p]of PARTS){o[p]={};for(const k in K[j][p])o[p][k]=V(j,p,k)}return o};
+ if(t<=K[0].t)return at(0);if(t>=K[n-1].t)return at(n-1);
+ let i=0;while(i<n-2&&t>=K[i+1].t)i++;
+ const out={},h=K[i+1].t-K[i].t,u=(t-K[i].t)/h;
+ const h00=2*u**3-3*u**2+1,h10=u**3-2*u**2+u,h01=-2*u**3+3*u**2,h11=u**3-u**2;
+ const slope=(j,p,k)=>(V(j+1,p,k)-V(j,p,k))/(K[j+1].t-K[j].t);
+ // 体は行き過ぎない単調な補間。バットのグリップは速さが途切れないよう、前後の傾きの時間平均（行き過ぎは3倍までに抑える）
+ const cr=(a,b,ha,hb)=>{const m=(hb*a+ha*b)/(ha+hb);return a*b<=0?m:Math.sign(m)*Math.min(Math.abs(m),3*Math.abs(a),3*Math.abs(b))};
+ const tan=(j,p,k)=>{if(j<=0||j>=n-1)return 0;const a=slope(j-1,p,k),b=slope(j,p,k);if(p==='bt')return cr(a,b,K[j].t-K[j-1].t,K[j+1].t-K[j].t);if(a*b<=0)return 0;return 2/(1/a+1/b)};
+ for(const[p]of PARTS){out[p]={};for(const k in K[i][p])out[p][k]=h00*V(i,p,k)+h10*h*tan(i,p,k)+h01*V(i+1,p,k)+h11*h*tan(i+1,p,k)}
+ // バットの向きは、コマの向きの間を大円に沿って回す。回る速さはコマの前後でなめらかにつなぐ（スイング面に沿った振りになる）
+ const dirAt=j=>dirV(V(j,'bt','az'),V(j,'bt','el')),arc=j=>Math.acos(clamp(dirAt(j).dot(dirAt(j+1)),-1,1))/(K[j+1].t-K[j].t);
+ const w=j=>{if(j<=0||j>=n-1)return 0;const a=arc(j-1),b=arc(j);return a>1e-6&&b>1e-6?cr(a,b,K[j].t-K[j-1].t,K[j+1].t-K[j].t):0};
+ const d0=dirAt(i),d1=dirAt(i+1),th=Math.acos(clamp(d0.dot(d1),-1,1));
+ if(th<1e-4)out.bdir=d0;else{const sp=th/h,s=h10*w(i)/sp+h01+h11*w(i+1)/sp,sn=Math.sin(th);out.bdir=d0.multiplyScalar(Math.sin((1-s)*th)/sn).add(d1.multiplyScalar(Math.sin(s*th)/sn))}
+ return out}
+
+/* ---------- 球場。投手板の前の縁から本塁の後ろの角まで 18.44m、地面は y=−0.25 ---------- */
+const GY=-.25,HB=new V3(0,GY,-18.516),PF=-18.084,ZX=.253,ZB=GY+.48,ZT=GY+1.05;   // 本塁の後ろの角、前の縁、ストライクゾーン
+const BX0=.80,BZ0=-18.51;let BX=BX0,BZ=BZ0;                 // 打者の立ち位置（足の間の中心）。右打ちは三塁側。構えの調整で前後・ベースからの距離を変えられる
+function placeBatter(){BX=BX0+sv('pz')/100;BZ=BZ0+sv('px')/100}placeBatter();
+const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;
+const lin=h=>new THREE.Color(h).convertSRGBToLinear();
+const S=new THREE.Scene();S.background=lin(0x0b1220);S.fog=new THREE.Fog(lin(0x0b1220),60,230);
+const cam=new THREE.PerspectiveCamera(35,1,.05,600);
+S.add(new THREE.HemisphereLight(0xcfe0ff,0x2a3a22,.75));
+const key=new THREE.DirectionalLight(0xfff2dd,1.45);key.position.set(5,12,-12);key.target.position.set(0,0,-18.4);S.add(key.target);key.castShadow=true;key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:1,far:40});key.shadow.bias=-.0004;key.shadow.normalBias=.02;S.add(key);
+const rim=new THREE.DirectionalLight(0xbfd6ff,.55);rim.position.set(-6,7,-30);S.add(rim);
+{const M=c=>new THREE.MeshStandardMaterial({color:lin(c),roughness:1}),flat=(geo,mat,y)=>{const m=new THREE.Mesh(geo,mat);m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;S.add(m);return m};
+ const H=new THREE.Vector2(HB.x,-HB.z);   // 平面図（x, −z）
+ {const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');for(let i=0;i<16;i++){x.fillStyle=i%2?'#3a7a33':'#2f6a2c';x.fillRect(i*32,0,32,512)}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(10,10);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;
+  const g=new THREE.Mesh(new THREE.CircleGeometry(170,72),new THREE.MeshStandardMaterial({map:t,roughness:1}));g.rotation.x=-Math.PI/2;g.rotation.z=Math.PI/4;g.position.set(HB.x,GY-.004,HB.z);g.receiveShadow=true;S.add(g)}
+ // 内野の土：本塁から両翼のファウルラインに沿って、マウンドを中心とする半径29mの円弧まで
+ const sh=new THREE.Shape();sh.moveTo(H.x,H.y);const ang=a=>new THREE.Vector2(H.x+Math.sin(a)*34,H.y+Math.cos(a)*34);
+ const A1=ang(45*D2R),A2=ang(-45*D2R);sh.lineTo(A1.x,A1.y);sh.absarc(0,0,29,Math.atan2(A1.y,A1.x),Math.atan2(A2.y,A2.x),true);sh.lineTo(H.x,H.y);
+ flat(new THREE.ShapeGeometry(sh,48),M(0x9c6236),GY-.003);
+ // 内野の芝（塁間を少し内側に）
+ const d=27.43/Math.SQRT2,g=new THREE.Shape(),ins=1.3;const P=[[0,ins*1.4],[d-ins,d],[0,2*d-ins*1.4],[-d+ins,d]];g.moveTo(H.x+P[0][0],H.y+P[0][1]);for(const p of P.slice(1))g.lineTo(H.x+p[0],H.y+p[1]);
+ const ig=flat(new THREE.ShapeGeometry(g),M(0x2f6a2c),GY-.002);
+ flat(new THREE.CircleGeometry(3.96,48),M(0xa8693c),GY-.001).position.set(HB.x,GY-.001,HB.z+.2);
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(2.0,2.74,.25,48),M(0xa8693c));m.position.y=-.125;m.receiveShadow=true;S.add(m);
+ const w=new THREE.MeshStandardMaterial({color:0xf2f2ee,roughness:.8});
+ const rb=new THREE.Mesh(new THREE.BoxGeometry(.61,.03,.15),w);rb.position.set(0,.01,0);S.add(rb);
+ for(const [x,z] of [[-d,d],[0,2*d],[d,d]]){const b=new THREE.Mesh(new THREE.BoxGeometry(.38,.08,.38),w);b.position.set(H.x+x,GY+.04,HB.z+z);b.rotation.y=Math.PI/4;S.add(b);
+  flat(new THREE.CircleGeometry(1.6,24),M(0xa8693c),GY-.001).position.set(H.x+x,GY-.001,HB.z+z)}
+ // 本塁（五角形）
+ const pl=new THREE.Shape();pl.moveTo(-.216,.432);pl.lineTo(.216,.432);pl.lineTo(.216,.216);pl.lineTo(0,0);pl.lineTo(-.216,.216);pl.lineTo(-.216,.432);
+ const pg=new THREE.Mesh(new THREE.ExtrudeGeometry(pl,{depth:.02,bevelEnabled:false}),w);pg.rotation.x=Math.PI/2;pg.position.set(0,GY+.02,HB.z);pg.receiveShadow=true;S.add(pg);
+ // 白線：打者席（4×6フィート、本塁から15cm）、捕手席、ファウルライン
+ const LM=new THREE.MeshBasicMaterial({color:0xeeeeea}),line=(x1,z1,x2,z2,wd=.076)=>{const L=Math.hypot(x2-x1,z2-z1),b=new THREE.Mesh(new THREE.PlaneGeometry(wd,L),LM);b.rotation.x=-Math.PI/2;b.rotation.z=-Math.atan2(x2-x1,z2-z1);b.position.set((x1+x2)/2,GY+.001,(z1+z2)/2);S.add(b)};
+ const cz=HB.z+.216;for(const s of[1,-1]){const x0=s*(.216+.152),x1=s*(.216+.152+1.219),z0=cz-.914,z1=cz+.914;line(x0,z0,x0,z1);line(x1,z0,x1,z1);line(x0,z0,x1,z0);line(x0,z1,x1,z1)}
+ for(const s of[1,-1]){line(s*.368,cz-.914,s*.55,cz-2.4);const e=new V3(Math.sin(s*45*D2R),0,Math.cos(45*D2R)).multiplyScalar(100);line(HB.x,HB.z,HB.x+e.x,HB.z+e.z,.1)}
+ // フェンス：両翼100m・中堅122m、高さ4m。ポール
+ const FN=96,pos=[],idx=[];for(let i=0;i<=FN;i++){const th=(-45+90*i/FN)*D2R,r=fenceR(th);const x=HB.x+Math.sin(th)*r,z=HB.z+Math.cos(th)*r;pos.push(x,GY,z,x,GY+4,z)}
+ for(let i=0;i<FN;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
+ const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));fg.setIndex(idx);fg.computeVertexNormals();
+ S.add(new THREE.Mesh(fg,new THREE.MeshStandardMaterial({color:lin(0x1d4a2a),roughness:.9,side:THREE.DoubleSide})));
+ const tp=[];for(let i=0;i<=FN;i++){const th=(-45+90*i/FN)*D2R,r=fenceR(th);tp.push(new V3(HB.x+Math.sin(th)*r,GY+4.02,HB.z+Math.cos(th)*r))}
+ S.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(tp),new THREE.LineBasicMaterial({color:0xffd23f})));
+ for(const s of[1,-1]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,22,8),new THREE.MeshBasicMaterial({color:0xffd23f}));p.position.set(HB.x+Math.sin(s*45*D2R)*100.5,GY+11,HB.z+Math.cos(45*D2R)*100.5);S.add(p)}
+ // 外野の土（ウォーニングトラック）
+ {const pw=[],iw=[];for(let i=0;i<=FN;i++){const th=(-45+90*i/FN)*D2R,r=fenceR(th);for(const rr of[r-4.5,r-.05])pw.push(HB.x+Math.sin(th)*rr,GY-.002,HB.z+Math.cos(th)*rr)}
+  for(let i=0;i<FN;i++){const a=i*2;iw.push(a,a+2,a+1,a+1,a+2,a+3)}const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(pw,3));wg.setIndex(iw);wg.computeVertexNormals();
+  const wm=new THREE.Mesh(wg,M(0x9c6236));wm.receiveShadow=true;S.add(wm)}
+ // 観客席：フェンスの後ろの斜面（客席の色の点）。照明塔
+ {const c=document.createElement('canvas');c.width=1024;c.height=256;const x=c.getContext('2d');x.fillStyle='#202c44';x.fillRect(0,0,1024,256);
+  const cols=['#e8e2d0','#c9443a','#3a6fc9','#e0b43a','#ffffff','#2a8a5a','#d97a2a','#1d2536'];for(let i=0;i<9000;i++){x.fillStyle=cols[(Math.random()*cols.length)|0];x.globalAlpha=.35+Math.random()*.5;x.fillRect(Math.random()*1024,Math.random()*256,2,2)}
+  x.globalAlpha=.55;x.fillStyle='#0b1220';for(let r=0;r<256;r+=16)x.fillRect(0,r,1024,2);
+  const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;tx.wrapS=THREE.RepeatWrapping;tx.repeat.set(6,1);
+  const N=60,ps=[],uv=[],ix=[];for(let i=0;i<=N;i++){const th=(-52+104*i/N)*D2R,r=fenceR(clamp(th,-45*D2R,45*D2R))+3;for(const[k,dr,h]of[[0,0,4.3],[1,34,26]]){ps.push(HB.x+Math.sin(th)*(r+dr),GY+h,HB.z+Math.cos(th)*(r+dr));uv.push(i/N,k)}}
+  for(let i=0;i<N;i++){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));sg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));sg.setIndex(ix);sg.computeVertexNormals();
+  S.add(new THREE.Mesh(sg,new THREE.MeshStandardMaterial({map:tx,roughness:1,side:THREE.DoubleSide,emissive:lin(0x1a2233),emissiveMap:tx,emissiveIntensity:.6})));
+  const gl=document.createElement('canvas');gl.width=gl.height=64;const g2=gl.getContext('2d'),rg=g2.createRadialGradient(32,32,0,32,32,32);rg.addColorStop(0,'rgba(255,255,240,1)');rg.addColorStop(.25,'rgba(255,250,220,.7)');rg.addColorStop(1,'rgba(255,250,220,0)');g2.fillStyle=rg;g2.fillRect(0,0,64,64);
+  const lt=new THREE.CanvasTexture(gl);for(const a of[-58,-24,24,58]){const th=a*D2R,r=fenceR(clamp(th,-45*D2R,45*D2R))+40,sp=new THREE.Sprite(new THREE.SpriteMaterial({map:lt,transparent:true,depthWrite:false,fog:false}));
+   sp.position.set(HB.x+Math.sin(th)*r,GY+44,HB.z+Math.cos(th)*r);sp.scale.set(22,22,1);S.add(sp);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.5,.7,40,6),M(0x2a3245));pole.position.set(sp.position.x,GY+22,sp.position.z);S.add(pole)}
+  // フェンスの距離表示
+  for(const a of[-45,-22.5,0,22.5,45]){const th=a*D2R,r=fenceR(th),c2=document.createElement('canvas');c2.width=128;c2.height=64;const y=c2.getContext('2d');y.fillStyle='#fff';y.font='bold 44px Oswald, sans-serif';y.textAlign='center';y.textBaseline='middle';y.fillText(Math.round(r),64,34);
+   const m=new THREE.Mesh(new THREE.PlaneGeometry(4,2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c2),transparent:true}));m.position.set(HB.x+Math.sin(th)*(r-.06),GY+2.4,HB.z+Math.cos(th)*(r-.06));m.lookAt(HB.x,GY+2.4,HB.z);S.add(m)}}
+}
+function fenceR(th){return 100+22*Math.cos(2*th)}           // th: 中堅方向から測った角度（ラジアン）
+
+/* ---------- 打者 ---------- */
+const ROOT=new THREE.Group();ROOT.rotation.y=-Math.PI/2;ROOT.position.set(BX*ST.bat,GY,BZ);ROOT.scale.z=ST.bat;S.add(ROOT);   // 左打ちは一塁側の打席に鏡像で立つ
+const B={},REST={};let model=null,boneList=[],ready=false;
+const rs=k=>REST[B[k].uuid];
+const FWD=new V3(0,0,1),UPV=new V3(0,1,0),DNV=new V3(0,-1,0);
+const eul=(p,y,r)=>new Q().setFromEuler(new THREE.Euler(p*D2R,y*D2R,r*D2R,'YXZ'));
+const dirV=(az,el)=>new V3(-Math.sin(az*D2R)*Math.cos(el*D2R),Math.sin(el*D2R),Math.cos(az*D2R)*Math.cos(el*D2R));
+const dirAB=(a,b)=>rs(b).wp.clone().sub(rs(a).wp).normalize();
+function perp(v,ref,alt){const r=ref.clone().sub(v.clone().multiplyScalar(ref.dot(v)));if(r.lengthSq()<1e-4){r.copy(alt).sub(v.clone().multiplyScalar(alt.dot(v)))}if(r.lengthSq()<1e-4){const x=new V3(1,0,0);r.copy(x).sub(v.clone().multiplyScalar(x.dot(v)))}return r.normalize()}
+function frameQ(a,b){const c=new V3().crossVectors(a,b);return new Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(a,b,c))}
+const mapF=(a0,b0,a1,b1)=>frameQ(a1,b1).multiply(frameQ(a0,b0).invert());
+const RA={};const FINGERS=['Thumb','Index','Middle','Ring','Pinky'];
+
+/* バット（長さ84cm、太さ6.6cm）。原点はグリップエンド、+y がバットの先 */
+const BATL=.84,SWEET=.68,G1S=.05,G2S=.14;                  // 芯、下の手・上の手の握りの中心（グリップエンドから）
+const BPROF=[[0,0],[.019,0],[.019,.012],[.0135,.022],[.0125,.06],[.0125,.30],[.015,.40],[.021,.50],[.028,.58],[.032,.65],[.033,.72],[.033,.825],[.03,.836],[.018,.84],[0,.84]];
+const batR=s=>{for(let i=1;i<BPROF.length;i++){const a=BPROF[i-1],b=BPROF[i];if(s<=b[1]&&b[1]>a[1])return a[0]+(b[0]-a[0])*(s-a[1])/(b[1]-a[1])}return 0};
+const batMesh=(()=>{const g=new THREE.LatheGeometry(BPROF.map(([r,y])=>new THREE.Vector2(r,y)),28);
+ const c=document.createElement('canvas');c.width=64;c.height=512;const x=c.getContext('2d');x.fillStyle='#d9b582';x.fillRect(0,0,64,512);
+ for(let i=0;i<70;i++){x.strokeStyle=`rgba(${120+Math.random()*40|0},${80+Math.random()*30|0},40,${.12+Math.random()*.18})`;x.lineWidth=.6+Math.random()*1.4;x.beginPath();const px=Math.random()*64;x.moveTo(px,0);x.bezierCurveTo(px+Math.random()*6-3,170,px+Math.random()*6-3,340,px+Math.random()*4-2,512);x.stroke()}
+ x.fillStyle='#1d1612';x.fillRect(0,350,64,10);x.fillRect(0,0,64,14);
+ const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;
+ const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:tx,roughness:.45,metalness:0}));m.castShadow=true;return m})();
+
+const ld=new THREE.GLTFLoader();
+const glbBuf=()=>{const s=atob(window.PLAYER_GLB),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer};
+const onErr=()=>{$('msg').textContent='モデルを読み込めませんでした。'};
+const onLoad=g=>{
+ ROOT.scale.z=1;ROOT.updateMatrixWorld(true);          // 基本姿勢は鏡像にしない状態で読み取る
+ model=g.scene;ROOT.add(model);model.add(batMesh);
+ model.traverse(o=>{if(o.isMesh||o.isSkinnedMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}
+  if(o.isBone){const k=o.name.replace(/[^A-Za-z0-9]/g,'').replace(/^mixamorig/,'');B[k]=o;boneList.push(o)}});
+ model.updateMatrixWorld(true);
+ const inv=new Q();model.getWorldQuaternion(inv).invert();const mInv=new THREE.Matrix4().copy(model.matrixWorld).invert();
+ for(const o of boneList){REST[o.uuid]={q:o.quaternion.clone(),p:o.position.clone(),wq:o.getWorldQuaternion(new Q()).premultiply(inv),wp:o.getWorldPosition(new V3()).applyMatrix4(mInv)}}
+ for(const s of['Right','Left']){
+  const du=dirAB(s+'Arm',s+'ForeArm'),df=dirAB(s+'ForeArm',s+'Hand'),ha=dirAB(s+'Hand',s+'HandMiddle1');
+  const a=rs(s+'HandIndex1').wp.clone().sub(rs(s+'Hand').wp),b=rs(s+'HandPinky1').wp.clone().sub(rs(s+'Hand').wp);
+  let n=new V3().crossVectors(a,b).normalize();const toMid=new V3(-Math.sign(rs(s+'Hand').wp.x),0,0);if(n.dot(toMid)<0)n.negate();
+  const pn=perp(ha,n,FWD);                                   // 手のひらの向き（手のひらから外へ）。手の甲→指の向きと直交させる
+  const lat=rs(s+'HandIndex1').wp.clone().sub(rs(s+'HandPinky1').wp).normalize();
+  RA[s]={du,ru:perp(du,FWD,DNV),df,rf:perp(df,FWD,DNV),ha,pn,sig:Math.sign(new V3().crossVectors(ha,pn).dot(lat))||1,
+   L1:rs(s+'ForeArm').wp.distanceTo(rs(s+'Arm').wp),L2:rs(s+'Hand').wp.distanceTo(rs(s+'ForeArm').wp),dHM:rs(s+'HandMiddle1').wp.distanceTo(rs(s+'Hand').wp),
+   fingers:FINGERS.map(f=>[1,2,3].map(j=>{const k=s+'Hand'+f+j,c=s+'Hand'+f+(j+1);if(!B[k]||!B[c])return null;const v=dirAB(k,c);return{k,axis:new V3().crossVectors(v,pn).normalize()}}).filter(Boolean))}}
+ for(const s of['Right','Left']){
+  const dt=dirAB(s+'UpLeg',s+'Leg'),ds=dirAB(s+'Leg',s+'Foot');
+  RA[s+'Leg']={dt,rt:perp(dt,FWD,UPV),ds,rsh:perp(ds,FWD,UPV),L1:rs(s+'Leg').wp.distanceTo(rs(s+'UpLeg').wp),L2:rs(s+'Foot').wp.distanceTo(rs(s+'Leg').wp)}}
+ ROOT.scale.z=ST.bat;prepGlove();paintGlove();setupDQS();$('msg').remove();ready=true;dirty=true;
+};
+{const sc=document.createElement('script');sc.src='player.js';sc.onload=()=>{try{ld.parse(glbBuf(),'',onLoad,onErr)}catch(e){onErr()}};sc.onerror=onErr;document.head.appendChild(sc)}
+
+/* ---------- バッティンググローブ：テクスチャを1画素ずつ塗り分ける ----------
+   手首からの距離（前腕の向きに沿った長さ）で手首のベルトの境目をまっすぐにし、指ごとの骨の重みで縫い目を引く。
+   元の肌テクスチャの明るさのむらは、革のしわとして残す。 */
+let GL=null;
+const hex3=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const GT0=-.034,GT1=.013;                                   // 手首のベルトの範囲（手首の関節から前腕側へ3.4cm〜手の側へ1.3cm）
+function prepGlove(){let sk=null;model.traverse(o=>{if(o.isSkinnedMesh&&o.material.map&&!sk)sk=o});if(!sk)return;
+ const g=sk.geometry,A=g.attributes,pos=A.position,nor=A.normal,uv=A.uv,si=A.skinIndex,sw=A.skinWeight,ix=g.index;if(!uv||!ix||!nor||!si)return;
+ const src=sk.material.map,img=src.image,TW=img.width,TH=img.height;
+ const cv=document.createElement('canvas');cv.width=TW;cv.height=TH;const ctx=cv.getContext('2d');ctx.drawImage(img,0,0);
+ let orig;try{orig=ctx.getImageData(0,0,TW,TH)}catch(e){return}
+ const M=new THREE.Matrix4().copy(model.matrixWorld).invert().multiply(sk.matrixWorld),NM=new THREE.Matrix3().getNormalMatrix(M);
+ const bn=sk.skeleton.bones.map(b=>b.name.replace(/[^A-Za-z0-9]/g,'').replace(/^mixamorig/,''));
+ const BC=bn.map(n=>{const m=n.match(/^(Left|Right)(ForeArm|Hand)(Thumb|Index|Middle|Ring|Pinky)?/);return m?{s:m[1]==='Left'?1:2,c:m[2]==='ForeArm'?0:m[3]?2+FINGERS.indexOf(m[3]):1}:null});
+ const N=pos.count,side=new Uint8Array(N),CW=new Float32Array(N*7),P=new Float32Array(N*3),NN=new Float32Array(N*3),v=new V3();
+ for(let i=0;i<N;i++){const SI=[si.getX(i),si.getY(i),si.getZ(i),si.getW(i)],SW=[sw.getX(i),sw.getY(i),sw.getZ(i),sw.getW(i)];let best=0,bs=0;
+  for(let k=0;k<4;k++){const c=BC[SI[k]];if(SW[k]>best){best=SW[k];bs=c?c.s:0}if(c)CW[i*7+c.c]+=SW[k]}
+  side[i]=bs;v.fromBufferAttribute(pos,i).applyMatrix4(M);P[i*3]=v.x;P[i*3+1]=v.y;P[i*3+2]=v.z;v.fromBufferAttribute(nor,i).applyMatrix3(NM).normalize();NN[i*3]=v.x;NN[i*3+1]=v.y;NN[i*3+2]=v.z}
+ const FR=[null];for(const nm of['Left','Right']){const w=rs(nm+'Hand').wp,df=dirAB(nm+'ForeArm',nm+'Hand'),e1=perp(df,RA[nm].pn.clone().negate(),UPV),e2=new V3().crossVectors(df,e1);FR.push({w,df,e1,e2})}
+ const tOf=(i,s)=>{const f=FR[s];return(P[i*3]-f.w.x)*f.df.x+(P[i*3+1]-f.w.y)*f.df.y+(P[i*3+2]-f.w.z)*f.df.z};
+ const NP=TW*TH,used=new Uint8Array(NP),cls=new Uint8Array(NP),chn=new Uint8Array(NP),aux=new Float32Array(NP);
+ // 三角形をテクスチャの画素に並べ、画素ごとに位置・向き・骨の重みを補間して分類する
+ const raster=(a,b,c,fn)=>{const xa=uv.getX(a)*TW,ya=uv.getY(a)*TH,xb=uv.getX(b)*TW,yb=uv.getY(b)*TH,xc=uv.getX(c)*TW,yc=uv.getY(c)*TH,ar=(xb-xa)*(yc-ya)-(xc-xa)*(yb-ya);
+  if(Math.abs(ar)<1e-9)return;const x0=Math.max(0,Math.floor(Math.min(xa,xb,xc))),x1=Math.min(TW-1,Math.ceil(Math.max(xa,xb,xc))),y0=Math.max(0,Math.floor(Math.min(ya,yb,yc))),y1=Math.min(TH-1,Math.ceil(Math.max(ya,yb,yc)));
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const px=x+.5,py=y+.5,w0=((xb-px)*(yc-py)-(xc-px)*(yb-py))/ar,w1=((xc-px)*(ya-py)-(xa-px)*(yc-py))/ar,w2=1-w0-w1;
+   if(w0>=-1e-3&&w1>=-1e-3&&w2>=-1e-3)fn(y*TW+x,w0,w1,w2)}};
+ const tri=[];for(let f=0;f<ix.count;f+=3){const a=ix.getX(f),b=ix.getX(f+1),c=ix.getX(f+2);raster(a,b,c,q=>{used[q]=1});
+  const sd=side[a];if(sd&&side[b]===sd&&side[c]===sd&&Math.max(tOf(a,sd),tOf(b,sd),tOf(c,sd))>-.07)tri.push(a,b,c,sd)}
+ const pp=new V3(),nn=new V3(),cw=new Float32Array(7);
+ for(let k=0;k<tri.length;k+=4){const a=tri[k],b=tri[k+1],c=tri[k+2],sd=tri[k+3],F=FR[sd];
+  raster(a,b,c,(q,w0,w1,w2)=>{for(let j=0;j<3;j++){pp.setComponent(j,P[a*3+j]*w0+P[b*3+j]*w1+P[c*3+j]*w2);nn.setComponent(j,NN[a*3+j]*w0+NN[b*3+j]*w1+NN[c*3+j]*w2)}
+   for(let j=0;j<7;j++)cw[j]=CW[a*7+j]*w0+CW[b*7+j]*w1+CW[c*7+j]*w2;
+   const d=pp.sub(F.w),t=d.dot(F.df),hw=1-cw[0];if(!(t>GT0||hw>.5))return;
+   const ang=Math.atan2(d.dot(F.e2),d.dot(F.e1));
+   if(t<GT1){const tm=(GT0+GT1)/2,u=ang/.4,w=(t-tm)/.0098,arc=Math.abs(ang)*.032,lg=u**4+w**4<1;
+    cls[q]=lg?(Math.abs(w+.55*u)<.2&&Math.abs(u)<.62?3:5):(t<GT0+.0022||t>GT1-.0022)?6:(Math.abs(t-GT0-.0048)<.0008||Math.abs(t-GT1+.0048)<.0008)&&(Math.floor(arc/.0035)%2===0)?4:3;aux[q]=0;return}
+   let bc=1,bw=cw[1];for(let j=2;j<7;j++)if(cw[j]>bw){bw=cw[j];bc=j}
+   cls[q]=1;chn[q]=bc;aux[q]=nn.normalize().dot(F.e1)})}
+ // 指と指、指と手のひらの境目を縫い目にする
+ const gp=[];for(let q=0;q<NP;q++)if(cls[q])gp.push(q);
+ for(const q of gp){if(cls[q]!==1)continue;const x=q%TW;for(const r of[x>0?q-1:-1,x<TW-1?q+1:-1,q-TW,q+TW])if(r>=0&&r<NP&&(cls[r]===1||cls[r]===2)&&chn[r]<chn[q]){cls[q]=2;break}}
+ // 元の肌の明るさのむらをしわとして残す（手の部分だけ）
+ const O=orig.data,lum=q=>(.3*O[q*4]+.59*O[q*4+1]+.11*O[q*4+2])/255;let sm=0,cn=0;for(const q of gp)if(cls[q]<=2){sm+=lum(q);cn++}const Lm=sm/Math.max(1,cn);
+ const gd=new Float32Array(gp.length),gc=new Uint8Array(gp.length);
+ gp.forEach((q,i)=>{const h=Math.sin(q*12.9898)*43758.5453,nz=h-Math.floor(h)-.5;gc[i]=cls[q];
+  gd[i]=cls[q]<=2?Math.pow(clamp(lum(q)/Lm,.55,1.3),.75)*(1+nz*(aux[q]<-.2?.09:.04)):1+nz*.05});
+ // 継ぎ目のすき間（どの三角形にも使われていない画素）へ色をにじませ、遠くから見たときに肌色が出ないようにする
+ const near=new Int32Array(NP).fill(-1),dl=[];let fr=[];for(const q of gp){near[q]=q;fr.push(q)}
+ for(let it=0;it<4;it++){const nx=[];for(const q of fr){const x=q%TW;for(const r of[x>0?q-1:-1,x<TW-1?q+1:-1,q-TW,q+TW])if(r>=0&&r<NP&&!used[r]&&near[r]<0){near[r]=near[q];dl.push(r,near[q]);nx.push(r)}}fr=nx}
+ const tex=new THREE.CanvasTexture(cv);tex.flipY=src.flipY;tex.encoding=src.encoding;tex.wrapS=src.wrapS;tex.wrapT=src.wrapT;tex.anisotropy=4;
+ sk.material.map=tex;sk.material.needsUpdate=true;
+ const gi=new Int32Array(NP);gp.forEach((q,i)=>gi[q]=i);
+ GL={cv,ctx,tex,orig,W:TW,H:TH,gp:Int32Array.from(gp),gc,gd,dl:Int32Array.from(dl),gi}}
+function paintGlove(){if(!GL)return;const G=GLOVES[ST.glove],out=new ImageData(new Uint8ClampedArray(GL.orig.data),GL.W,GL.H),o=out.data;
+ if(G.c){const C=hex3(G.c),S=hex3(G.s),lm=c=>(.3*c[0]+.59*c[1]+.11*c[2])/255,mix=(a,b,k)=>a.map((x,i)=>x+(b[i]-x)*k);
+  const dark=lm(C)<.3,SEAM=dark?C.map(x=>x+22):C.map(x=>x*.74),STI=lm(S)<.45?mix(S,[236,236,230],.6):mix(S,[40,40,48],.45),COL=[null,C,SEAM,S,STI,hex3(G.l),hex3(G.p)];
+  for(let i=0;i<GL.gp.length;i++){const p=GL.gp[i]*4,c=COL[GL.gc[i]],f=GL.gd[i];o[p]=c[0]*f;o[p+1]=c[1]*f;o[p+2]=c[2]*f}
+  for(let i=0;i<GL.dl.length;i+=2){const a=GL.dl[i]*4,b=GL.dl[i+1]*4;o[a]=o[b];o[a+1]=o[b+1];o[a+2]=o[b+2];o[a+3]=255}}
+ GL.ctx.putImageData(out,0,0);GL.tex.needsUpdate=true}
+
+/* ---------- 腕を大きく上げたときの脇の下のへこみを防ぐ ----------
+   ふつうの肉付け（行列を重みで平均）は、骨が大きく回ると間の皮膚が内側へつぶれる。
+   回転を回転のまま混ぜるデュアルクォータニオンに置き換えると、関節のまわりの肉の厚みが保たれる。 */
+let DQ=null,DQK=.7;       // DQK：デュアルクォータニオンの効き（0＝従来の肉付け、1＝すべて）。全部にすると肩がふくらみすぎるので混ぜる
+function setupDQS(){let sk=null;model.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});if(!sk)return;
+ const nb=sk.skeleton.bones.length;if(!(R.capabilities.maxVertexUniforms>=nb*2+80))return;   // 使えない端末では従来の方法のまま
+ const uR=[],uD=[],uK={value:DQK};for(let i=0;i<nb;i++){uR.push(new THREE.Vector4(0,0,0,1));uD.push(new THREE.Vector4())}
+ const rot=v=>`${v}+2.0*cross(bR.xyz,cross(bR.xyz,${v})+bR.w*${v})`;
+ const patch=sh=>{sh.uniforms.dqR={value:uR};sh.uniforms.dqD={value:uD};sh.uniforms.dqK=uK;
+  sh.vertexShader=sh.vertexShader
+   .replace('#include <skinning_pars_vertex>',`#include <skinning_pars_vertex>
+uniform vec4 dqR[${nb}];uniform vec4 dqD[${nb}];uniform float dqK;`)
+   .replace('#include <skinbase_vertex>',`#include <skinbase_vertex>
+#ifdef USE_SKINNING
+ vec4 r0=dqR[int(skinIndex.x)],d0=dqD[int(skinIndex.x)],r1=dqR[int(skinIndex.y)],d1=dqD[int(skinIndex.y)];
+ vec4 r2=dqR[int(skinIndex.z)],d2=dqD[int(skinIndex.z)],r3=dqR[int(skinIndex.w)],d3=dqD[int(skinIndex.w)];
+ if(dot(r0,r1)<0.0){r1=-r1;d1=-d1;} if(dot(r0,r2)<0.0){r2=-r2;d2=-d2;} if(dot(r0,r3)<0.0){r3=-r3;d3=-d3;}
+ vec4 bR=r0*skinWeight.x+r1*skinWeight.y+r2*skinWeight.z+r3*skinWeight.w;
+ vec4 bD=d0*skinWeight.x+d1*skinWeight.y+d2*skinWeight.z+d3*skinWeight.w;
+ float dqL=length(bR);bR/=dqL;bD/=dqL;
+#endif`)
+   .replace('#include <skinnormal_vertex>',`#ifdef USE_SKINNING
+ vec3 dqN=${rot('objectNormal')};
+ #ifdef USE_TANGENT
+ vec3 dqT=${rot('objectTangent')};
+ #endif
+#endif
+#include <skinnormal_vertex>
+#ifdef USE_SKINNING
+ objectNormal=normalize(mix(objectNormal,dqN,dqK));
+ #ifdef USE_TANGENT
+ objectTangent=normalize(mix(objectTangent,dqT,dqK));
+ #endif
+#endif`)
+   .replace('#include <skinning_vertex>',`#ifdef USE_SKINNING
+ vec3 dqP=${rot('transformed')}+2.0*(bR.w*bD.xyz-bD.w*bR.xyz+cross(bR.xyz,bD.xyz));
+#endif
+#include <skinning_vertex>
+#ifdef USE_SKINNING
+ transformed=mix(transformed,dqP,dqK);
+#endif`)};
+ const mats=Array.isArray(sk.material)?sk.material:[sk.material];
+ for(const m of mats){m.onBeforeCompile=patch;m.customProgramCacheKey=()=>'dqs'+nb;m.needsUpdate=true}
+ const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,skinning:true});dm.onBeforeCompile=patch;dm.customProgramCacheKey=()=>'dqsd'+nb;sk.customDepthMaterial=dm;
+ const M=new THREE.Matrix4(),p=new V3(),q=new Q(),sc=new V3(),bones=sk.skeleton.bones,inv=sk.skeleton.boneInverses;
+ DQ={sk,uK,update(){ROOT.updateMatrixWorld(true);
+  for(let i=0;i<nb;i++){M.multiplyMatrices(sk.bindMatrixInverse,bones[i].matrixWorld).multiply(inv[i]).multiply(sk.bindMatrix).decompose(p,q,sc);
+   uR[i].set(q.x,q.y,q.z,q.w);
+   uD[i].set(.5*(p.x*q.w+p.y*q.z-p.z*q.y),.5*(-p.x*q.z+p.y*q.w+p.z*q.x),.5*(p.x*q.y-p.y*q.x+p.z*q.w),-.5*(p.x*q.x+p.y*q.y+p.z*q.z))}}};
+ DQ.update()}
+
+/* ---------- 姿勢を作る ---------- */
+const RELAX={Thumb:[4,8,6],Index:[10,14,8],Middle:[11,15,9],Ring:[13,17,10],Pinky:[15,19,10]};   // バットを離した手の指（開いて軽く曲げる）
+const CLV={e0:12,k:.38,max:26,f:.5};   // 鎖骨：腕の高さ（胸の水平面から）がe0°を超えた分のk倍だけ肩を上げる（最大max°）。腕が前へ出ているときは前へも寄せる
+let FIN1={bt:{x:-2,y:0,z:-3,az:4,el:16},eb:{l:12}};
+let REL_T=.05,REL_D=.18,FH={f:.18,l:.05,u:-.03};                                         // 離す時刻（フォロースルーのコマから）・離す長さ・離した手の位置（頭から前・左・上）
+const TILT=16*D2R,GF=.84,GN=.026;                            // バットは手のひらを斜めに横切る。握りの中心は手首から指の付け根近く、手のひらの少し前
+const ORDER=['Hips','Spine','Spine1','Spine2','Neck','Head','LeftShoulder','RightShoulder','LeftArm','LeftForeArm','LeftHand','RightArm','RightForeArm','RightHand','LeftUpLeg','LeftLeg','LeftFoot','RightUpLeg','RightLeg','RightFoot'];
+const PARENT={Spine:'Hips',Spine1:'Spine',Spine2:'Spine1',Neck:'Spine2',Head:'Neck',LeftShoulder:'Spine2',RightShoulder:'Spine2',LeftArm:'LeftShoulder',LeftForeArm:'LeftArm',LeftHand:'LeftForeArm',RightArm:'RightShoulder',RightForeArm:'RightArm',RightHand:'RightForeArm',LeftUpLeg:'Hips',LeftLeg:'LeftUpLeg',LeftFoot:'LeftLeg',RightUpLeg:'Hips',RightLeg:'RightUpLeg',RightFoot:'RightLeg'};
+const LOOK=new V3(20,1.5,0);                                 // 目線の先（打者の座標）
+const POSE={knob:new V3(),b:new V3(0,1,0),reach:0};          // 最後に作った姿勢のバット（打者の座標）と、上の手の届かなさ
+function handFrame(s,b,f0){const n=new V3().crossVectors(b,f0).multiplyScalar(RA[s].sig).normalize();
+ return{f:f0.clone().multiplyScalar(Math.cos(TILT)).add(b.clone().multiplyScalar(Math.sin(TILT))).normalize(),n}}
+const gripOff=(s,hf)=>hf.f.clone().multiplyScalar(GF*RA[s].dHM).add(hf.n.clone().multiplyScalar(GN));
+function armIK(s,Sh,W,poleDir){const ra=RA[s],d=W.clone().sub(Sh),dn=d.clone().normalize(),dist=clamp(d.length(),.03,(ra.L1+ra.L2)*.999);
+ const ca=clamp((ra.L1*ra.L1+dist*dist-ra.L2*ra.L2)/(2*ra.L1*dist),-1,1),pole=perp(dn,poleDir,DNV);
+ const E=Sh.clone().addScaledVector(dn,ra.L1*ca).addScaledVector(pole,ra.L1*Math.sqrt(1-ca*ca)),Wr=Sh.clone().addScaledVector(dn,dist);
+ return{E,W:Wr,u:E.clone().sub(Sh).normalize(),f:Wr.clone().sub(E).normalize(),pole,short:d.length()-dist}}
+function elbowPole(s,Sh,W,deg){const dn=W.clone().sub(Sh).normalize(),down=perp(dn,DNV,FWD),side=perp(dn,new V3(s==='Right'?-1:1,0,0),FWD);
+ const sd=side.sub(down.clone().multiplyScalar(side.dot(down))).normalize();return down.multiplyScalar(Math.cos(deg*D2R)).add(sd.multiplyScalar(Math.sin(deg*D2R))).normalize()}
+function setArm(D,s,ik,hf,tf=1){const ra=RA[s],u=ik.u,f=ik.f;let r=f.clone().sub(u.clone().multiplyScalar(f.dot(u)));if(r.lengthSq()<1e-6)r=ik.pole.clone();r.normalize();
+ const fl=Math.acos(clamp(u.dot(f),-1,1)),rf=r.clone().multiplyScalar(Math.cos(fl)).sub(u.clone().multiplyScalar(Math.sin(fl))).normalize();
+ D[s+'Arm']=mapF(ra.du,ra.ru,u,r);const F0=mapF(ra.df,ra.rf,f,rf);
+ const a=perp(f,ra.pn.clone().applyQuaternion(F0),r),b=perp(f,hf.n,r),tw=Math.atan2(new V3().crossVectors(a,b).dot(f),a.dot(b));
+ D[s+'ForeArm']=new Q().setFromAxisAngle(f,tw*.55*tf).multiply(F0);D[s+'Hand']=mapF(ra.ha,ra.pn,hf.f,hf.n)}
+function wrapFingers(s,ik,hf,Dh,b){for(const fn of FINGERS){const ch=[1,2,3,4].map(j=>s+'Hand'+fn+j).filter(k=>B[k]);if(ch.length<2)continue;
+  const P0=ik.W.clone().add(rs(ch[0]).wp.clone().sub(rs(s+'Hand').wp).applyQuaternion(Dh));
+  wrapChain(ch,s+'Hand',Dh,P0,fn==='Thumb'?.019:.0085,POSE.knob,b,hf.n,fn==='Thumb'?2.6:4.1)}}
+function wrapChain(ch,pb,Dp,P,gap,K0,b0,n,maxA){
+ const C=K0.clone().addScaledVector(b0,P.clone().sub(K0).dot(b0)),R=batR(clamp(C.clone().sub(K0).dot(b0),0,BATL))+gap;
+ const u=P.clone().sub(C).normalize(),w=n.clone().sub(u.clone().multiplyScalar(n.dot(u)));w.sub(b0.clone().multiplyScalar(w.dot(b0)));
+ if(w.lengthSq()<1e-8)w.crossVectors(b0,u);w.normalize();
+ const circ=th=>C.clone().addScaledVector(u,R*Math.cos(th)).addScaledVector(w,R*Math.sin(th));
+ let th=0;P=P.clone();
+ for(let k=0;k<ch.length-1;k++){const L=rs(ch[k+1]).wp.distanceTo(rs(ch[k]).wp);let tg;
+  if(k===0){if(circ(0).distanceTo(P)>=L)tg=P.clone().add(circ(0).sub(P).normalize().multiplyScalar(L));
+   else{let lo=0,hi=Math.PI;for(let i=0;i<22;i++){const m=(lo+hi)/2;if(circ(m).distanceTo(P)<L)lo=m;else hi=m}th=Math.min(lo,maxA);tg=circ(th)}}
+  else{th=Math.min(th+2*Math.asin(Math.min(1,L/(2*R))),maxA);tg=circ(th)}
+  const dir=tg.clone().sub(P).normalize(),rd=rs(ch[k+1]).wp.clone().sub(rs(ch[k]).wp).normalize().applyQuaternion(Dp),Dk=new Q().setFromUnitVectors(rd,dir).multiply(Dp);
+  const pk=k===0?pb:ch[k-1],Qwp=rs(pk).wq;B[ch[k]].quaternion.copy(Qwp.clone().invert().multiply(Dp.clone().invert()).multiply(Dk).multiply(Qwp).multiply(rs(ch[k]).q));
+  P.addScaledVector(dir,L);Dp=Dk}}
+function applyPose(P){
+ for(const o of boneList){const r=REST[o.uuid];o.quaternion.copy(r.q);o.position.copy(r.p)}
+ const D={},pos={};
+ D.Hips=eul(P.hip.pitch,P.hip.yaw,-P.hip.roll);
+ const hipPos=rs('Hips').wp.clone().add(new V3(P.hip.x/100,P.hip.y/100,P.hip.z/100));pos.Hips=hipPos;
+ const s3=eul(P.sp.p/3,P.sp.y/3,-P.sp.r/3);
+ D.Spine=D.Hips.clone().multiply(s3);D.Spine1=D.Spine.clone().multiply(s3);D.Spine2=D.Spine1.clone().multiply(s3);
+ const fk=b=>{const p=PARENT[b];pos[b]=pos[p].clone().add(rs(b).wp.clone().sub(rs(p).wp).applyQuaternion(D[p]))};
+ fk('Spine');fk('Spine1');fk('Spine2');fk('Neck');
+ // 目線：ボールを見る（胸の向きに対する首の回転に直して、首と頭で分ける）
+ {const eye=pos.Neck.clone().add(new V3(0,.2,.08).applyQuaternion(D.Spine2)),d=LOOK.clone().sub(eye).applyQuaternion(D.Spine2.clone().invert());
+  const yw=clamp(Math.atan2(d.x,d.z)/D2R+P.hd.y,-88,88),pt=clamp(Math.atan2(-d.y,Math.hypot(d.x,d.z))/D2R+P.hd.p,-40,60);
+  D.Neck=D.Spine2.clone().multiply(eul(pt*.45,yw*.45,0));D.Head=D.Neck.clone().multiply(eul(pt*.55,yw*.55,0))}
+ D.LeftShoulder=D.Spine2.clone();D.RightShoulder=D.Spine2.clone();
+ fk('LeftShoulder');fk('RightShoulder');fk('LeftArm');fk('RightArm');
+ // 鎖骨：腕を肩より高く上げるときは肩も一緒にすくめ上げる（腕だけを回すと脇の下の肉がつぶれる）
+ {const bE=P.bdir?P.bdir.clone().normalize():dirV(P.bt.az,P.bt.el),G1e=new V3(P.bt.x/100,P.bt.y/100,P.bt.z/100),Ut=UPV.clone().applyQuaternion(D.Spine2),Ft=new V3(0,0,1).applyQuaternion(D.Spine2);
+  const tg={Left:G1e,Right:G1e.clone().addScaledVector(bE,G2S-G1S)};
+  if(P.rel>0){const fw=Ft.clone().setY(0).normalize(),lf=new V3(1,0,0).applyQuaternion(D.Spine2).setY(0).normalize(),hd=pos.Neck.clone().add(rs('Head').wp.clone().sub(rs('Neck').wp).applyQuaternion(D.Neck));
+   tg.Right.lerp(hd.addScaledVector(fw,FH.f).addScaledVector(lf,FH.l).add(new V3(0,FH.u,0)),P.rel)}
+  for(const s of['Left','Right']){const dir=tg[s].clone().sub(pos[s+'Arm']).normalize(),e=Math.asin(clamp(dir.dot(Ut),-1,1))/D2R,ce=clamp((e-CLV.e0)*CLV.k,0,CLV.max)*(P.cw||0);if(ce<=0)continue;
+   const cd=rs(s+'Arm').wp.clone().sub(rs(s+'Shoulder').wp).applyQuaternion(D.Spine2).normalize(),ax=new V3().crossVectors(cd,Ut).normalize();
+   const fwd=clamp(dir.dot(Ft),0,1),ax2=new V3().crossVectors(cd,Ft).normalize();
+   D[s+'Shoulder']=new Q().setFromAxisAngle(ax2,ce*CLV.f*fwd*D2R).multiply(new Q().setFromAxisAngle(ax,ce*D2R)).multiply(D.Spine2);fk(s+'Shoulder');fk(s+'Arm')}}
+ // バットと腕：下の手（左手）をグリップに合わせ、上の手（右手）はバットに沿って9cm上を握る
+ const b=P.bdir?P.bdir.clone().normalize():dirV(P.bt.az,P.bt.el),G1=new V3(P.bt.x/100,P.bt.y/100,P.bt.z/100);
+ // 両手のこぶし（指の付け根の並び）は、バットが振られる向きにそろえる。インパクトで上の手は手のひらが上、下の手は下になる
+ const kn=perp(b,dirV(P.bt.az-90,0),FWD),gw=P.gw||0,toward=v=>{const a=Math.atan2(new V3().crossVectors(kn,v).dot(b),kn.dot(v));return kn.clone().applyAxisAngle(b,a*gw)};
+ let f0=(gw>0?toward(perp(b,G1.clone().sub(pos.LeftArm),FWD)):kn.clone()).applyAxisAngle(b,P.bt.rl*D2R),hl=handFrame('Left',b,f0);
+ let ikL=armIK('Left',pos.LeftArm,G1.clone().sub(gripOff('Left',hl)),elbowPole('Left',pos.LeftArm,G1,P.eb.l));
+ if(gw>0){f0=toward(perp(b,ikL.f,FWD)).applyAxisAngle(b,P.bt.rl*D2R);hl=handFrame('Left',b,f0);       // 前腕の向きに合わせて握り直す
+  ikL=armIK('Left',pos.LeftArm,G1.clone().sub(gripOff('Left',hl)),elbowPole('Left',pos.LeftArm,G1,P.eb.l))}
+ const G1r=ikL.W.clone().add(gripOff('Left',hl)),G2=G1r.clone().addScaledVector(b,G2S-G1S);
+ const hr0=handFrame('Right',b,f0),rel=P.rel||0;
+ // 離した手は、顔の前の少し左（バットを持つ手の下）へ。手のひらを前に向けて開く
+ const fw=new V3(0,0,1).applyQuaternion(D.Spine2).setY(0).normalize(),lf=new V3(1,0,0).applyQuaternion(D.Spine2).setY(0).normalize();
+ const hdP=pos.Neck.clone().add(rs('Head').wp.clone().sub(rs('Neck').wp).applyQuaternion(D.Neck||D.Spine2));
+ const WR=G2.clone().sub(gripOff('Right',hr0));if(rel>0)WR.lerp(hdP.clone().addScaledVector(fw,FH.f).addScaledVector(lf,FH.l).add(new V3(0,FH.u,0)),rel);
+ const ikR=armIK('Right',pos.RightArm,WR,elbowPole('Right',pos.RightArm,rel>0?WR:G2,P.eb.r*(1-rel)-15*rel));
+ let hr=hr0;if(rel>0){const nF=fw.clone().multiplyScalar(.8).addScaledVector(lf,.45).add(new V3(0,.1,0)).normalize(),fF=perp(nF,UPV.clone().addScaledVector(lf,.2),UPV);
+  const f=hr0.f.clone().lerp(fF,rel).normalize();hr={f,n:perp(f,hr0.n.clone().lerp(nF,rel),nF)}}
+ setArm(D,'Left',ikL,hl);setArm(D,'Right',ikR,hr);
+ POSE.knob.copy(G1r).addScaledVector(b,-G1S);POSE.b.copy(b);POSE.reach=rel>0?0:ikR.short;POSE.reachL=ikL.short;POSE.hl=hl;
+ batMesh.position.copy(POSE.knob);batMesh.quaternion.setFromUnitVectors(UPV,b);
+ // 足：2関節のIK（ひざの向きを指定）。足首の角度は地面に対して決める
+ for(const s of['Left','Right']){const L=s==='Left'?P.ll:P.rl,ra=RA[s+'Leg'];
+  const H=hipPos.clone().add(rs(s+'UpLeg').wp.clone().sub(rs('Hips').wp).applyQuaternion(D.Hips));
+  const T=rs(s+'Foot').wp.clone().add(new V3(L.x/100,L.y/100,L.z/100));
+  const d=T.clone().sub(H),dn=d.clone().normalize(),dist=clamp(d.length(),.05,(ra.L1+ra.L2)*.999);
+  const ca=clamp((ra.L1*ra.L1+dist*dist-ra.L2*ra.L2)/(2*ra.L1*dist),-1,1),pole=perp(dn,dirV(L.k,0),FWD);
+  const Kn=H.clone().add(dn.clone().multiplyScalar(ra.L1*ca)).add(pole.clone().multiplyScalar(ra.L1*Math.sqrt(1-ca*ca))),Tp=H.clone().add(dn.clone().multiplyScalar(dist));
+  const th=Kn.clone().sub(H).normalize(),sh=Tp.clone().sub(Kn).normalize();
+  const at=perp(th,sh.clone().negate().add(pole.clone().multiplyScalar(.02)),pole),cf_=th.dot(sh),sf_=-sh.dot(at),as=th.clone().multiplyScalar(sf_).add(at.clone().multiplyScalar(cf_)).normalize();
+  D[s+'UpLeg']=mapF(ra.dt,ra.rt,th,at);D[s+'Leg']=mapF(ra.ds,ra.rsh,sh,perp(sh,as,pole));D[s+'Foot']=eul(-L.fp,L.fy,s==='Left'?L.fr:-L.fr)}
+ for(const bn of ORDER){if(!B[bn]||!D[bn])continue;const r=rs(bn),pk=PARENT[bn];
+  const Dp=pk?D[pk]:new Q(),Qwp=pk?rs(pk).wq:r.wq.clone().multiply(r.q.clone().invert());
+  B[bn].quaternion.copy(Qwp.clone().invert().multiply(Dp.clone().invert()).multiply(D[bn]).multiply(Qwp).multiply(r.q))}
+ // 指と親指：付け根から、グリップの周りの円に沿って順に曲げて巻きつける
+ for(const[s,ik,hf]of[['Left',ikL,hl],['Right',ikR,hr]]){const Dh=D[s+'Hand'],rr=s==='Right'?rel:0;
+  if(rr<1)wrapFingers(s,ik,hf,Dh,b);
+  if(rr>0)RA[s].fingers.forEach((ch,fi)=>ch.forEach((j,i)=>{const r=rs(j.k),qr=r.q.clone().multiply(r.wq.clone().invert().multiply(new Q().setFromAxisAngle(j.axis,RELAX[FINGERS[fi]][i]*D2R)).multiply(r.wq));B[j.k].quaternion.slerp(qr,rr)}))}   // 握った指から、軽く曲げた指へ移す
+ const hp=B.Hips.parent;model.updateMatrixWorld(true);
+ B.Hips.position.copy(hipPos.clone().applyMatrix4(model.matrixWorld).applyMatrix4(new THREE.Matrix4().copy(hp.matrixWorld).invert()));
+}
+const toW=v=>model.localToWorld(v.clone()),toL=v=>model.worldToLocal(v.clone());
+function batW(){const k=toW(POSE.knob),e=toW(POSE.knob.clone().addScaledVector(POSE.b,1));return{k,b:e.sub(k).normalize()}}
+
+/* ---------- UI：コマと部位 ---------- */
+let T=0,playing=false,speed=.25,selK=kIdx(IMPACT),selP='bt';
+const tr=$('time'),dur=()=>K[K.length-1].t+.3;
+function renderKeys(){$('keys').innerHTML=K.map((k,i)=>`<button class="chip keych${i===selK?' sel':''}" data-k="${i}">${k.n}<small>${k.t.toFixed(3)}s</small></button>`).join('')}
+function renderParts(){$('parts').innerHTML=PARTS.map(([id,nm])=>`<button class="chip${id===selP?' sel':''}" data-p="${id}">${lr(nm)}</button>`).join('')}
+function renderSliders(){const def=PARTS.find(p=>p[0]===selP),k=K[selK],auto=ST.adapt&&selP==='bt'&&k.n===IMPACT;
+ const md=MD[selK],mod=md&&md[selP]&&Object.values(md[selP]).some(x=>Math.abs(x)>.05);
+ $('sliders').innerHTML=`<h2>${k.n}・${lr(def[1])}</h2>`+def[2].map(([f,lab,mn,mx,u])=>{const off=auto&&'xyz'.includes(f);
+  return`<div class="sl"><label for="s_${f}">${lr(lab)}</label><input type="range" id="s_${f}" data-f="${f}" min="${mn}" max="${mx}" step="1" value="${k[selP][f]}"${off?' disabled':''}><output id="o_${f}">${off?'自動':Math.round(k[selP][f])+u}</output></div>`}).join('')
+  +(auto?'<p class="note">インパクトのグリップの位置は、バットの芯がボールに届くようにコースに合わせて自動で決まります。手で動かすときは「いつも同じ所を振る」にしてください。</p>':'')
+  +(mod&&!auto?'<p class="note">このコマには「足の使い方」やコースの分が上乗せされています。ここの数値は上乗せ前の値です。</p>':'');
+ $('kt').min=selK?K[selK-1].t+.005:0;$('kt').max=selK<K.length-1?K[selK+1].t-.005:3;$('kt').value=k.t;$('ktv').textContent=k.t.toFixed(3)+'s';$('kt').disabled=selK===0}
+function selectKey(i){followOn=false;selK=clamp(i,0,K.length-1);T=K[selK].t;playing=false;$('play').textContent='▶';renderKeys();renderSliders()}
+$('keys').onclick=e=>{const b=e.target.closest('[data-k]');if(b)selectKey(+b.dataset.k)};
+$('parts').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;selP=b.dataset.p;renderParts();renderSliders()};
+$('sliders').oninput=e=>{const f=e.target.dataset.f;if(!f)return;const def=PARTS.find(p=>p[0]===selP)[2].find(d=>d[0]===f);
+ K[selK][selP][f]=+e.target.value;$('o_'+f).textContent=e.target.value+def[4];T=K[selK].t;playing=false;$('play').textContent='▶';save();dirty=true};
+$('kt').oninput=e=>{const v=+e.target.value;K[selK].t=v;$('ktv').textContent=v.toFixed(3)+'s';T=v;renderKeys();tr.max=dur();save();dirty=true};
+$('play').onclick=()=>{playing=!playing;followOn=false;if(playing&&T>=endT()-.01)T=0;$('play').textContent=playing?'❚❚':'▶'};
+tr.max=dur();tr.oninput=()=>{T=+tr.value;playing=false;followOn=false;$('play').textContent='▶'};
+$('spd').innerHTML=[['0.1',.1],['0.25',.25],['0.5',.5],['1倍',1]].map(([l,v])=>`<button class="chip${v===speed?' sel':''}" data-v="${v}">${l}</button>`).join('');
+$('spd').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;speed=+b.dataset.v;[...$('spd').children].forEach(c=>c.classList.toggle('sel',c===b))};
+$('copy').onclick=async()=>{const s=JSON.stringify({keys:K,set:{bat:ST.bat,lift:ST.lift,sw:ST.sw,fin:ST.fin,glove:ST.glove,stance:ST.st}});$('io').hidden=false;$('io').value=s;try{await navigator.clipboard.writeText(s);toast('コピーしました')}catch(e){$('io').select();toast('下の枠の文字を長押しでコピーしてください')}};
+$('paste').onclick=()=>{$('io').hidden=false;$('iorow').hidden=false;$('io').value='';$('io').focus()};
+$('load').onclick=()=>{try{const v=JSON.parse($('io').value),keys=Array.isArray(v)?v:v&&v.keys;if(!Array.isArray(keys)||keys.length!==DEF.length||!keys[0].bt)throw 0;K=keys;
+ const t=!Array.isArray(v)&&v.set;if(t){if(t.bat===1||t.bat===-1)ST.bat=t.bat;if([0,1,2,3].includes(t.lift))ST.lift=t.lift;if([0,1,2].includes(t.sw))ST.sw=t.sw;if([0,1].includes(t.fin))ST.fin=t.fin;
+  if(t.glove>=0&&t.glove<GLOVES.length)ST.glove=t.glove;if(t.stance&&typeof t.stance==='object'){ST.st={};for(const[k,,mn,mx]of STANCE)if(typeof t.stance[k]==='number')ST.st[k]=clamp(t.stance[k],mn,mx)}
+  saveST();syncOpts();applyBat();paintGlove()}
+ save();selectKey(kIdx(IMPACT));tr.max=dur();dirty=true;toast('読み込みました')}catch(e){toast('データの形式が違います')}};
+$('reset').onclick=()=>{K=clone(DEF);save();selectKey(selK);tr.max=dur();dirty=true;toast('最初のフォームに戻しました')};
+
+/* ---------- 来る球：重力・空気抵抗・回転の力（投球フォーム工房と同じ計算） ---------- */
+const RHO=1.2,RB=.0366,AB=Math.PI*RB*RB,MB=.145,KA=.5*RHO*AB/MB,DT=1/400;
+const PITCH=[{n:'ストレート',kmh:148,rpm:2300,pos:0,eff:95},{n:'ツーシーム',kmh:144,rpm:2200,pos:25,eff:90},{n:'カットボール',kmh:139,rpm:2350,pos:-60,eff:50},
+ {n:'スライダー',kmh:131,rpm:2450,pos:-110,eff:38},{n:'カーブ',kmh:116,rpm:2550,pos:-180,eff:78},{n:'フォーク',kmh:137,rpm:1170,pos:-5,eff:82},{n:'チェンジアップ',kmh:128,rpm:1750,pos:40,eff:90}];
+const PCOL=[0xffd23f,0xff8a3d,0x7fd0ff,0x6ee7a8,0xc792ea,0xff6b8b,0xe8e8e8];
+const COLX=[.40,.169,0,-.169,-.40],ROWY=[ZT+.16,ZT-.095,(ZT+ZB)/2,ZB+.095,ZB-.16];
+const relP=()=>new V3(.44*ST.ph,1.52,-1.665);              // 投手のリリース（高さ1.77m・横44cm・踏み込み1.59m）
+function spinOf(i){const g=PITCH[i],phi=(28.5+g.pos)*D2R,wt=new V3(Math.cos(phi),-ST.ph*Math.sin(phi),0);return{wt,rate:g.rpm*2*Math.PI/60,eff:g.eff/100}}
+function simPitch(p0,v0,sp){const p=p0.clone(),v=v0.clone(),pts=[p.clone()];let t=0;const cr=new V3();
+ while(p.z>-19.6&&t<1.5&&p.y>GY+.037){const s=v.length();let ax=-KA*.33*s*v.x,ay=-KA*.33*s*v.y-9.8,az=-KA*.33*s*v.z;
+  const S_=RB*sp.rate*sp.eff/s,CL=Math.min(.3,.8*S_);cr.crossVectors(sp.wt,v).normalize();const m=KA*CL*s*s;ax+=cr.x*m;ay+=cr.y*m;az+=cr.z*m;
+  v.x+=ax*DT;v.y+=ay*DT;v.z+=az*DT;p.addScaledVector(v,DT);t+=DT;pts.push(p.clone())}
+ return{pts,t}}
+const atT=(pts,dt,t)=>{const f=clamp(t/dt,0,pts.length-1),i=Math.floor(f),j=Math.min(i+1,pts.length-1);return pts[i].clone().lerp(pts[j],f-i)};
+function tAtZ(pts,dt,z){for(let i=1;i<pts.length;i++)if(pts[i].z<=z){const u=(pts[i-1].z-z)/(pts[i-1].z-pts[i].z);return(i-1+u)*dt}return(pts.length-1)*dt}
+function aimPitch(i,tx,ty){const p0=relP(),s=PITCH[i].kmh/3.6,sp=spinOf(i);let t0=(p0.z-PF)/s;
+ const v0=new V3((tx-p0.x)/t0,(ty-p0.y)/t0+4.9*t0,-s).normalize().multiplyScalar(s);let r;
+ for(let k=0;k<7;k++){r=simPitch(p0,v0,sp);const tp=tAtZ(r.pts,DT,PF),e=atT(r.pts,DT,tp),ex=tx-e.x,ey=ty-e.y;if(Math.abs(ex)+Math.abs(ey)<.002)break;
+  v0.x+=ex/tp;v0.y+=ey/tp;v0.normalize().multiplyScalar(s)}
+ return{p0,v0,sp,sim:r}}
+
+/* ---------- 打球：バットとボールの衝突（芯で反発係数 q≈0.2、摩擦で逆回転）と、その後の飛行 ---------- */
+function flyBall(p0,v0,w0){const p=p0.clone(),v=v0.clone(),w=w0.clone(),pts=[p.clone()],dt=1/240;let t=0,wall=0,hr=0,passed=0;const cr=new V3();
+ while(t<12){const s=v.length(),wn=w.clone().sub(v.clone().multiplyScalar(w.dot(v)/(s*s))),Sp=RB*wn.length()/s,CL=Sp/(2.32*Sp+.4);
+  let ax=-KA*.35*s*v.x,ay=-KA*.35*s*v.y-9.8,az=-KA*.35*s*v.z;if(wn.lengthSq()>1){cr.crossVectors(wn,v).normalize();const m=KA*CL*s*s;ax+=cr.x*m;ay+=cr.y*m;az+=cr.z*m}
+  v.x+=ax*dt;v.y+=ay*dt;v.z+=az*dt;p.addScaledVector(v,dt);w.multiplyScalar(1-dt/30);t+=dt;
+  const dx=p.x-HB.x,dz=p.z-HB.z,th=Math.atan2(dx,dz),r=Math.hypot(dx,dz);
+  if(!passed&&Math.abs(th)<=45*D2R&&r>=fenceR(th)&&dz>0){passed=1;if(p.y-GY<4){wall=1;v.x*=-.25;v.z*=-.25;p.x-=Math.sin(th)*.2;p.z-=Math.cos(th)*.2}else hr=1}
+  if(p.y<=GY+.037){p.y=GY+.037;pts.push(p.clone());break}
+  pts.push(p.clone())}
+ return{pts,dt,t,land:p.clone(),hr,wall}}
+
+/* ---------- 計算：コース → 当てる所 → スイングの調整 → 当たり → 打球 ---------- */
+let PT=null,HIT=null,SW=null,dirty=true,lastCalc=0;
+const XC0=.58,ZB0=.80,KX=.68;                               // 真ん中の球を打つ位置（投手方向 53cm 前）。内角ほど前、外角ほど引きつける
+const LIFTV={0:{2:{ll:{x:10,y:-11,k:-20,fp:16},hip:{yaw:6}},3:{ll:{y:-6,fp:12}}},
+ 2:{1:{ll:{y:8,x:-4},hip:{yaw:-4}},2:{ll:{x:-6,y:32,z:10,k:-10,fp:-22},hip:{yaw:-10,roll:-3},sp:{y:-4}},3:{ll:{y:16,x:-8}},4:{ll:{y:2}}},
+ 3:{0:{ll:{x:8}},1:{ll:{x:10,y:-1,k:-10,fp:-8}},2:{ll:{x:22,y:-12,k:-20,fp:20},hip:{yaw:8,x:3}},3:{ll:{x:-4,y:-8,fp:13},hip:{x:-6}},4:{ll:{x:-18,y:-1,fp:10},hip:{x:-6}},
+  5:{ll:{x:-18},hip:{x:-6}},6:{ll:{x:-18},hip:{x:-6}},7:{ll:{x:-18},hip:{x:-6}},8:{ll:{x:-18},hip:{x:-6}},9:{ll:{x:-18},hip:{x:-6}},10:{ll:{x:-18},hip:{x:-6}},11:{ll:{x:-18},hip:{x:-6}}}};   // ノーステップは広く構えてほとんど踏み出さない
+function stanceMD(){const g=sv;
+ for(const[ki,w]of[[0,1],[1,1],[2,1],[3,1],[4,1],[5,.6],[6,.2]])addD(MD[ki],{bt:{y:g('gy'),x:g('gx'),z:g('gz'),el:g('ba'),az:g('bl')}},w);
+ for(let ki=0;ki<K.length;ki++)addD(MD[ki],{hip:{y:g('cog')}},ki<10?1:ki===10?.8:.6);
+ const wd=g('wd');for(let ki=0;ki<K.length;ki++)addD(MD[ki],{rl:{x:-wd/2},ll:{x:ki<2?wd/2:ki<4?wd/3:wd/4}},1);
+ const op=g('op')/100;for(const[ki,w]of[[0,1],[1,1],[2,.6],[3,.25]])addD(MD[ki],{ll:{z:-20*op,fy:28*op},hip:{yaw:12*op},sp:{y:-8*op}},w)}
+/* スイングの軌道：インパクト前後のバットの向きを、傾けたスイング面の上に置き直す */
+const AA_D=[-10,6,16];
+function planeDir(azc,elc,aa,ad,phi){const b=dirV(azc,elc),v=new V3(Math.cos(aa*D2R)*Math.cos(ad*D2R),Math.sin(aa*D2R),-Math.cos(aa*D2R)*Math.sin(ad*D2R));
+ v.sub(b.clone().multiplyScalar(v.dot(b))).normalize();const q=b.multiplyScalar(Math.cos(phi*D2R)).sub(v.multiplyScalar(Math.sin(phi*D2R)));return[Math.atan2(-q.x,q.z)/D2R,Math.asin(clamp(q.y,-1,1))/D2R]}
+function swingMD(ip){if(ST.sw===1||ip<2||ip>K.length-2)return;const k=K[ip].bt,aa=AA_D[ST.sw];
+ for(const[ki,phi]of[[ip-2,155],[ip-1,56],[ip+1,-55]]){const a=planeDir(k.az,k.el,aa,3,phi),o=planeDir(k.az,k.el,AA_D[1],3,phi);addD(MD[ki],{bt:{az:((a[0]-o[0]+540)%360)-180,el:a[1]-o[1]}},1)}
+ const s=ST.sw===0?1:-1;addD(MD[ip-2],{bt:{y:6*s}},1);addD(MD[ip-1],{bt:{y:5*s}},1);addD(MD[ip+1],{bt:{y:-4*s}},1);for(const ki of[ip-1,ip,ip+1])addD(MD[ki],{sp:{r:6*s}},1)}
+function addD(o,d,s){for(const p in d){o[p]=o[p]||{};for(const k in d[p])o[p][k]=(o[p][k]||0)+d[p][k]*s}}
+const ballChar=w=>{const v=w.clone();return new V3(v.z-BZ,v.y-GY,(BX*ST.bat-v.x)*ST.bat)};   // 球場の座標 → 打者の座標（+x 投手方向, +y 高さ, +z 本塁方向）
+function sweetL(){return POSE.knob.clone().addScaledVector(POSE.b,SWEET)}
+function compute(){ROOT.updateMatrixWorld(true);
+ const ip=kIdx(IMPACT),tc=K[ip].t,tx=COLX[ST.c[0]],ty=ROWY[ST.c[1]];
+ PT=aimPitch(ST.pt,tx,ty);const pts=PT.sim.pts;
+ // ボールがホームを通る所の横の位置から、当てる深さを決める
+ const atPlate=atT(pts,DT,tAtZ(pts,DT,PF)),cP=ballChar(atPlate);
+ const adapt=ST.adapt&&1,xc=adapt?XC0+KX*(ZB0-cP.z):XC0,tHit=tAtZ(pts,DT,BZ+xc),ballC=atT(pts,DT,tHit);
+ // ストレートを待つ：ストレートが来るつもりで振るので、遅い球ほど来るのが遅れてバットが早く出る
+ let lag=0;if(ST.wait&&ST.pt!==0){const F=aimPitch(0,tx,ty);lag=tHit-tAtZ(F.sim.pts,DT,BZ+xc)}
+ PT.tHit=tHit;PT.ballC=ballC;PT.lag=lag;PT.tRel=tc-tHit-ST.tm/1000+lag;
+ // 足の使い方とコースの分を上乗せ
+ MD=K.map(()=>({}));const LV=LIFTV[ST.lift];if(LV)for(const ki in LV)addD(MD[ki],LV[ki],1);
+ stanceMD();swingMD(ip);
+ if(ST.fin)addD(MD[ip+3],FIN1,1);   // 片手：バットを持つ手はもっと高く、バットは水平に近く
+ const bc=ballChar(ballC),dy=adapt?bc.y-.765:0,dz=adapt?ZB0-bc.z:0;
+ const near=[[kIdx(LAUNCH),.25],[ip-2,.8],[ip-1,1],[ip,1],[ip+1,1],[ip+2,.5],[ip+3,.2]];   // スイング面の部分はまとめて動かす
+ // 低めは腰を落として体を傾け、バットの先を下げる。外角は本塁側へ踏み込んで体を寄せ、内角は開いて前でさばく
+ for(const[ki,w]of near)if(ki>=0&&ki<K.length)addD(MD[ki],{hip:{y:38*dy,yaw:30*dz,z:-30*dz},sp:{r:62*dy,p:-22*dy-30*Math.min(0,dz)},bt:{az:-70*dz,el:47*dy},ll:{z:-35*dz}},w);
+ for(const[ki,w]of[[kIdx('つま先着地'),.8],[kIdx(LAUNCH),1],[ip+3,1]])if(ki>=0)addD(MD[ki],{ll:{z:-35*dz}},w);
+ if(ip>0)addD(MD[ip-1],{bt:{el:20*dy}},1);if(ip<K.length-1)addD(MD[ip+1],{bt:{el:-20*dy}},1);   // 低めほどすくい上げる角度が大きい
+ // インパクトの瞬間に芯がボールに届くよう、グリップの位置を合わせる（実際に姿勢を作って3回直す）
+ const tgt=toL(ballC.clone().add(new V3(0,-ST.mt/1000,0)));
+ if(adapt){const save0=LOOK.clone();LOOK.copy(toL(ballC));
+  for(let it=0;it<4;it++){applyPose(sample(tc));const e=tgt.clone().sub(sweetL()).multiplyScalar(100);addD(MD[ip],{bt:{x:e.x,y:e.y,z:e.z}},1)}
+  const g=MD[ip].bt;for(const[ki,w]of[[ip-2,.6],[ip-1,1],[ip+1,1],[ip+2,.5],[ip+3,.2]])if(ki>=0&&ki<K.length)addD(MD[ki],{bt:{x:(g.x||0)*w,y:(g.y||0)*w,z:(g.z||0)*w}},1);LOOK.copy(save0)}
+ // スイングの計測（芯の速さ・軌道）
+ const ssAt=t=>{applyPose(sample(t));return toW(sweetL())};
+ const v1=ssAt(tc+.001).sub(ssAt(tc-.001)).multiplyScalar(500),p40=ssAt(tc-.04),p20=ssAt(tc-.02),p0=ssAt(tc);
+ const nrm=new V3().crossVectors(p20.clone().sub(p40),p0.clone().sub(p20)).normalize();
+ SW={spd:v1.length()*3.6,aa:Math.asin(clamp(v1.y/v1.length(),-1,1))/D2R,tilt:Math.acos(Math.abs(nrm.y))/D2R,time:tc-K[kIdx(LAUNCH)].t};
+ // 当たり：スイングを 2.5ms ごとに作り、その間を細かく見てボールとバットが触れる瞬間を探す
+ const sm=[];for(let t=tc-.075;t<=tc+.05;t+=.0025){applyPose(sample(t));const w=batW();sm.push({t,k:w.k,b:w.b})}
+ HIT=null;let best={g:1e9};const bp=new V3(),bb=new V3(),q=new V3();
+ for(let i=0;i<sm.length-1&&!HIT;i++)for(let j=0;j<10;j++){const u=j/10,t=sm[i].t+(sm[i+1].t-sm[i].t)*u;if(t<PT.tRel)continue;
+  bp.copy(sm[i].k).lerp(sm[i+1].k,u);bb.copy(sm[i].b).lerp(sm[i+1].b,u).normalize();const c=atT(pts,DT,t-PT.tRel);
+  const s=clamp(q.copy(c).sub(bp).dot(bb),0,BATL),cp=bp.clone().addScaledVector(bb,s),d=c.distanceTo(cp),gap=d-RB-batR(s);
+  if(gap<best.g)best={g:gap,t,s,dy:c.y-cp.y};
+  if(gap<=0){HIT={t,s,c,cp,n:c.clone().sub(cp).normalize(),i,u};break}}
+ if(HIT){const at=(t)=>{const f=clamp((t-sm[0].t)/.0025,0,sm.length-1.001),i=Math.floor(f),u=f-i;const k=sm[i].k.clone().lerp(sm[i+1].k,u),b=sm[i].b.clone().lerp(sm[i+1].b,u).normalize();return k.addScaledVector(b,HIT.s)};
+  const vb=at(HIT.t+.001).sub(at(HIT.t-.001)).multiplyScalar(500),vi=atT(pts,DT,HIT.t-PT.tRel+.001).sub(atT(pts,DT,HIT.t-PT.tRel-.001)).multiplyScalar(500);
+  const sp=PT.sp,vh=vi.clone().normalize(),wi=sp.wt.clone().multiplyScalar(sp.rate*sp.eff).addScaledVector(vh,sp.rate*Math.sqrt(Math.max(0,1-sp.eff*sp.eff)));
+  const qq=clamp(.205-5.5*(HIT.s-SWEET)**2,.02,.205),n=HIT.n,vr=vi.clone().sub(vb),vnm=vr.dot(n),vn=n.clone().multiplyScalar(vnm),vt=vr.clone().sub(vn);
+  // 接点のすべり。バットの周り方向は転がるまで摩擦が効き、バットの軸に沿った方向はあまり効かない（横回転を作りすぎないため）
+  const bax=sm[HIT.i].b,ut0=vt.clone().add(new V3().crossVectors(wi,n.clone().multiplyScalar(-RB))),ua=bax.clone().multiplyScalar(ut0.dot(bax)),ut=ut0.clone().sub(ua).add(ua.multiplyScalar(.35));
+  const jt=Math.min(ut.length()/3.5,.5*(1+qq)*Math.abs(vnm)),uh=ut.lengthSq()>1e-9?ut.clone().normalize():new V3();
+  const vt2=vt.clone().addScaledVector(uh,-jt),w2=wi.clone().add(new V3().crossVectors(n,uh).multiplyScalar(2.5*jt/RB));
+  const vo=vb.clone().addScaledVector(vn,-qq).add(vt2),fl=flyBall(HIT.c,vo,w2);
+  const hv=Math.hypot(vo.x,vo.z),la=Math.atan2(vo.y,hv)/D2R,lnd=fl.land.clone().sub(HB),dist=Math.hypot(lnd.x,lnd.z),spray=Math.atan2(lnd.x,lnd.z)/D2R,sprayV=Math.atan2(vo.x,vo.z)/D2R;
+  const wn=w2.clone().sub(vo.clone().multiplyScalar(w2.dot(vo)/vo.lengthSq()));const back=wn.dot(new V3().crossVectors(vo,UPV).normalize());   // 逆回転の軸＝進む向き×上
+  Object.assign(HIT,{vb,vi,vo,fl,ev:vo.length()*3.6,la,dist,spray:la<10?sprayV:spray,rpm:wn.length()*60/(2*Math.PI),back:back*60/(2*Math.PI),q:qq,off:(HIT.s-SWEET)*100,cz:(HIT.c.z-PF)*100})}
+ else HIT=null;PT.miss=best;
+ applyPose(sample(T));showStats();setBall();lastCalc=performance.now()}
+function sprayName(a,la){const s=a*ST.bat;   // s: + 引っ張り（右打ちは三塁側）
+ if(Math.abs(a)>45)return 'ファウル';
+ if(la<10){return s>30?(ST.bat>0?'三塁線':'一塁線'):s>12?(ST.bat>0?'三遊間':'一二塁間'):s>-12?'センター方向':s>-30?(ST.bat>0?'一二塁間':'三遊間'):(ST.bat>0?'一塁線':'三塁線')}
+ const L=['レフト線','レフト','左中間','センター','右中間','ライト','ライト線'],i=a>33?0:a>20?1:a>8?2:a>-8?3:a>-20?4:a>-33?5:6;return L[i]}
+function showStats(){const f=(v,d=0)=>v.toFixed(d),row=([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`;
+ $('stats').innerHTML=[['バットの速さ',f(SW.spd)+'<small>km/h（'+f(SW.spd/1.609)+'mph）</small>'],['スイング時間',f(SW.time,3)+'<small>秒</small>'],['軌道の傾き',f(SW.tilt)+'<small>°</small>'],['アタックアングル',f(SW.aa)+'<small>°</small>']].map(row).join('');
+ let head='',big='';
+ if(HIT){const h=HIT,tp=sprayName(h.spray,h.la),foul=Math.abs(h.spray)>45;
+  const kind=foul?'ファウル':h.fl.hr?'ホームラン':h.fl.wall?'フェンス直撃':h.la<10?'ゴロ':h.la<25?'ライナー':h.la<50?'フライ':'ポップフライ';
+  head=`${kind}<b>　${foul?'':tp+'　'}${f(h.dist)}m</b>`;big=`${kind}<small>${f(h.ev)}km/h・${f(h.la)}°・${f(h.dist)}m</small>`;
+  $('stats2').innerHTML=[['打球の速さ',f(h.ev)+'<small>km/h</small>'],['打球の角度',f(h.la)+'<small>°</small>'],['飛距離',f(h.dist)+'<small>m</small>'],['逆回転',f(Math.max(0,h.back))+'<small>回転/分</small>'],
+   ['当たった所',(Math.abs(h.off)<2?'芯':h.off>0?'芯より先 '+f(h.off)+'cm':'芯より根元 '+f(-h.off)+'cm')],['ミートポイント','ベースの前縁から'+(h.cz>=0?'前 ':'後ろ ')+f(Math.abs(h.cz))+'<small>cm</small>']].map(row).join('')}
+ else{const m=PT.miss;head=`空振り<b>　${m.g<.5?'ボールの'+(m.dy>0?'下':'上')+'を '+f(m.g*100)+'cm':''}</b>`;big='空振り';$('stats2').innerHTML=''}
+ if(PT.lag>.001)head+=`<br><span style="font-size:12.5px;color:var(--mut);font-weight:500">ストレートのつもりで振ったので、バットが ${f(PT.lag*1000)}ミリ秒 早く出ています</span>`;
+ $('res').innerHTML=head;$('big').innerHTML=big;$('big').dataset.v=big}
+
+/* ---------- 表示：投球と打球の線、ボール ---------- */
+const ball=new THREE.Mesh(new THREE.SphereGeometry(RB,18,14),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.4}));ball.castShadow=true;S.add(ball);
+const mkLine=(n,col,op)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(n*3),3));g.setDrawRange(0,0);const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:col,transparent:true,opacity:op}));l.frustumCulled=false;S.add(l);return l};
+const pLine=mkLine(200,0xffd23f,.85),hLine=mkLine(400,0x7fd0ff,.95);
+const hDots=(()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(400*3),3));g.setDrawRange(0,0);
+ const p=new THREE.Points(g,new THREE.PointsMaterial({color:0x9fdcff,size:3.2,sizeAttenuation:false,transparent:true,opacity:.9,depthWrite:false}));p.frustumCulled=false;S.add(p);return p})();
+const halo=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.3,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,opacity:.75}));s.visible=false;S.add(s);return s})();
+const land=new THREE.Mesh(new THREE.RingGeometry(.9,1.3,32),new THREE.MeshBasicMaterial({color:0x7fd0ff,transparent:true,opacity:.85,side:THREE.DoubleSide}));land.rotation.x=-Math.PI/2;land.visible=false;S.add(land);
+function setBall(){if(!PT)return;const arr=pLine.geometry.attributes.position.array,pts=PT.sim.pts,end=HIT?HIT.t-PT.tRel:PT.sim.t,n=200;
+ for(let j=0;j<n;j++){const q=atT(pts,DT,end*j/(n-1));arr[j*3]=q.x;arr[j*3+1]=q.y;arr[j*3+2]=q.z}pLine.geometry.attributes.position.needsUpdate=true;pLine.material.color.setHex(PCOL[ST.pt]);
+ if(HIT){const a=hLine.geometry.attributes.position.array,f=HIT.fl,m=400;for(let j=0;j<m;j++){const q=atT(f.pts,f.dt,f.t*j/(m-1));a[j*3]=q.x;a[j*3+1]=q.y;a[j*3+2]=q.z}hLine.geometry.attributes.position.needsUpdate=true;
+  hDots.geometry.attributes.position.array.set(a);hDots.geometry.attributes.position.needsUpdate=true;land.position.set(f.land.x,GY+.02,f.land.z)}}
+const endT=()=>Math.max(dur(),HIT?HIT.t+HIT.fl.t+.6:0);
+function ballAt(t){if(!PT||t<PT.tRel)return null;if(HIT&&t>=HIT.t){const f=HIT.fl,u=t-HIT.t;return u<=f.t?atT(f.pts,f.dt,u):f.land}
+ const u=t-PT.tRel;return u<=PT.sim.t?atT(PT.sim.pts,DT,u):null}
+function lookAt(t){if(!PT)return toL(relP());if(t<PT.tRel)return toL(relP());
+ if(HIT&&t>=HIT.t){const a=toL(HIT.c),b=ballAt(t),u=clamp((t-HIT.t-.12)/.4,0,1);return u>0&&b?a.lerp(toL(b),u):a}
+ const p=ballAt(t);if(!p)return toL(PT.ballC);const l=toL(p);return l.x<-.1?toL(PT.ballC):l}
+
+/* ---------- 設定のボタン ---------- */
+$('ptype').innerHTML=PITCH.map((p,i)=>`<button class="chip" data-i="${i}">${p.n}<small style="font:500 11px Oswald;margin-left:4px;opacity:.75">${p.kmh}</small></button>`).join('');
+$('course').innerHTML=Array.from({length:25},(_,k)=>{const c=k%5,r=(k/5)|0,z=c>0&&c<4&&r>0&&r<4;return`<button class="cc${z?' z':''}" data-c="${c}" data-r="${r}" aria-label="コース ${r+1}段目 ${c+1}列目"></button>`}).join('');
+$('glove').innerHTML=GLOVES.map((g,i)=>`<button class="chip" data-v="${i}">${g.n}</button>`).join('');
+$('stance').innerHTML=STANCE.map(([k,lab,mn,mx])=>`<div class="sl wide"><label for="st_${k}">${lab}</label><input type="range" id="st_${k}" data-k="${k}" min="${mn}" max="${mx}" step="1"><output id="sto_${k}"></output></div>`).join('');
+function syncStance(){for(const[k,,,,f]of STANCE){$('st_'+k).value=sv(k);$('sto_'+k).textContent=f(sv(k))}}
+$('stance').oninput=e=>{const k=e.target.dataset.k;if(!k)return;ST.st[k]=+e.target.value;saveST();syncStance();if(k==='px'||k==='pz')applyBat();
+ T=K[k==='cog'||k==='px'||k==='pz'?kIdx(IMPACT):0].t;playing=false;$('play').textContent='▶';dirty=true};
+$('streset').onclick=()=>{ST.st={};saveST();syncStance();applyBat();dirty=true;toast('構えを元に戻しました')};
+function syncOpts(){syncStance();for(const id of['bat','lift','ph','adapt','wait','fin','sw','glove'])[...$(id).children].forEach(c=>c.classList.toggle('sel',+c.dataset.v===+ST[id]));
+ [...$('ptype').children].forEach((c,i)=>c.classList.toggle('sel',i===ST.pt));
+ [...$('course').children].forEach(c=>c.classList.toggle('sel',+c.dataset.c===ST.c[0]&&+c.dataset.r===ST.c[1]));
+ $('clab').textContent=ST.bat>0?'コース（捕手から見て。左が内角）':'コース（捕手から見て。右が内角）';
+ $('tm').value=ST.tm;$('tmv').textContent=(ST.tm===0?'ぴったり':ST.tm<0?'早い '+(-ST.tm):'遅い '+ST.tm)+(ST.tm?'ms':'');
+ $('mt').value=ST.mt;$('mtv').textContent=(ST.mt>=0?'下 ':'上 ')+Math.abs(ST.mt)+'mm';$('follow').textContent='打球を追う：'+(ST.follow?'オン':'オフ');$('follow').classList.toggle('sel',!!ST.follow);
+ const LN=['すり足：前足を上げずに、すべらせて踏み出します。','','高く上げる（一本足）：前足のひざを腰の高さまで上げて、軸足一本で立ってから踏み出します。','ノーステップ：前足のかかとを上げるだけで、ほとんど踏み出さずに打ちます。'];
+ const SWN=['ダウン：上からたたくようにバットを出します。打球は低くなり、ゴロやライナーが増えます。','','アッパー：下からすくい上げるようにバットを出します。打球が上がりやすく、フライが増えます。'];
+ const nt=[lr(LN[ST.lift]),SWN[ST.sw],ST.fin?'上の手を離す：バットが頭の後ろへ回るところで上の手を離します。離した手は開いたまま顔の横に残し、バットは下の手だけで頭の後ろに水平に収めます。':''].filter(Boolean).join('\n');
+ $('optnote').textContent=nt;$('optnote').hidden=!nt}
+const opt=(id,k,f)=>$(id).onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;ST[k]=+b.dataset.v;saveST();syncOpts();if(f)f();dirty=true};
+opt('bat','bat',applyBat);opt('lift','lift',()=>selectKey(kIdx('足を上げる')));opt('ph','ph');opt('adapt','adapt',renderSliders);opt('wait','wait');
+opt('fin','fin',()=>selectKey(kIdx('フォロースルー')));opt('sw','sw',()=>selectKey(kIdx('ヒッティングゾーン')));opt('glove','glove',()=>{paintGlove();T=0});
+$('ptype').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;ST.pt=+b.dataset.i;saveST();syncOpts();dirty=true};
+$('course').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;ST.c=[+b.dataset.c,+b.dataset.r];saveST();syncOpts();dirty=true};
+$('tm').oninput=e=>{ST.tm=+e.target.value;saveST();syncOpts();dirty=true};$('mt').oninput=e=>{ST.mt=+e.target.value;saveST();syncOpts();dirty=true};
+$('go').onclick=()=>{T=0;playing=true;followOn=false;$('play').textContent='❚❚'};
+$('follow').onclick=()=>{ST.follow=ST.follow?0:1;saveST();syncOpts()};
+function applyBat(){placeBatter();ROOT.position.set(BX*ST.bat,GY,BZ);ROOT.scale.z=ST.bat;ROOT.updateMatrixWorld(true);renderParts();renderSliders();mirrorCam()}
+syncOpts();renderKeys();renderParts();renderSliders();
+
+/* ---------- カメラ ---------- */
+const AIM=()=>new V3(BX*ST.bat*.55,GY+1.0,BZ+.35);
+const CAMS=[{n:'正面',a:-90,e:8,d:4.6,mir:1},{n:'投手側',a:0,e:10,d:5.5},{n:'捕手側',a:180,e:12,d:4.8},{n:'背中側',a:90,e:10,d:4.6,mir:1},{n:'真上',a:0,e:84,d:6},
+ {n:'投手目線',pos:new V3(0,1.55,-1.6),look:new V3(0,GY+.75,-18.3),fov:9},{n:'打球',ball:1}];
+let followOn=false,camSel=0,camA=-90*ST.bat,camE=8,camD=4.6,tA=camA,tE=camE,tD=camD;
+const camP=new V3(),camL=AIM();let camFov=35;
+$('cams').innerHTML=CAMS.map((c,i)=>`<button class="btn cam${i===camSel?' sel':''}" data-c="${i}">${c.n}</button>`).join('');
+function setCamSel(i){camSel=i;followOn=false;const c=CAMS[i];if(c.a!=null){tA=c.a*(c.mir?ST.bat:1);tE=c.e;tD=c.d}[...$('cams').children].forEach((x,j)=>x.classList.toggle('sel',j===i))}
+function mirrorCam(){const c=CAMS[camSel];if(c.a!=null){tA=c.a*(c.mir?ST.bat:1);camA=tA}}
+$('cams').onclick=e=>{const b=e.target.closest('[data-c]');if(b)setCamSel(+b.dataset.c)};
+let dr=null;cv.addEventListener('pointerdown',e=>{dr={x:e.clientX,y:e.clientY}});addEventListener('pointerup',()=>dr=null);
+addEventListener('pointermove',e=>{if(!dr)return;if(CAMS[camSel].a==null)return;tA-=(e.clientX-dr.x)*.4;tE=clamp(tE+(e.clientY-dr.y)*.25,-5,88);camA=tA;camE=tE;dr={x:e.clientX,y:e.clientY}});
+cv.addEventListener('wheel',e=>{e.preventDefault();tD=clamp(tD*(e.deltaY>0?1.1:.9),1.5,30)},{passive:false});
+function resize(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(cv);resize();
+{const a=camA*D2R,el=camE*D2R,L=AIM();camP.set(L.x+Math.sin(a)*Math.cos(el)*camD,L.y+Math.sin(el)*camD,L.z+Math.cos(a)*Math.cos(el)*camD)}
+
+/* ---------- ループ ---------- */
+let last=performance.now();
+function phaseName(t){let n=K[0].n;for(const k of K)if(t>=k.t-1e-4)n=k.n;return n}
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(ready&&dirty&&now-lastCalc>110){dirty=false;compute()}
+ const fast=HIT&&T>HIT.t+.25;                               // 打球が飛んでいる間は実時間
+ if(playing){T+=dt*(fast?Math.max(speed,1):speed);if(T>endT()){T=endT();playing=false;$('play').textContent='▶'}}
+ tr.value=Math.min(T,+tr.max);$('tlab').textContent=T.toFixed(3)+' 秒';$('phase').textContent=T>dur()?'打球':phaseName(T);
+ if(ready){LOOK.copy(lookAt(T));applyPose(sample(Math.min(T,K[K.length-1].t)));
+  const p=ballAt(T);ball.visible=!!p;if(p)ball.position.copy(p);
+  const pd=PT?(HIT?Math.min(1,(T-PT.tRel)/Math.max(.001,HIT.t-PT.tRel)):(T-PT.tRel)/PT.sim.t):0;pLine.geometry.setDrawRange(0,PT&&T>=PT.tRel?Math.max(2,Math.ceil(clamp(pd,0,1)*199)+1):0);
+  const hd=HIT&&T>=HIT.t?clamp((T-HIT.t)/HIT.fl.t,0,1):0,hn=hd>0?Math.max(2,Math.ceil(hd*399)+1):0;hLine.geometry.setDrawRange(0,hn);hDots.geometry.setDrawRange(0,hn);land.visible=hd>=1;
+  halo.visible=ball.visible;if(halo.visible){halo.position.copy(ball.position);const hs=cam.position.distanceTo(ball.position)*.016;halo.scale.set(hs,hs,1)}
+  $('big').classList.toggle('on',!!PT&&(HIT?T>=HIT.t+.05:T>=PT.tRel+PT.sim.t))}
+ // カメラ
+ const c=CAMS[camSel];let fov=35,lookT,posT;
+ if(ST.follow&&HIT&&T>HIT.t+.3&&playing&&c.a!=null)followOn=true;
+ if(c.ball||followOn){const b=ball.visible?ball.position:(HIT?HIT.fl.land:new V3(0,GY,HB.z+60));lookT=new V3(HB.x,GY,HB.z+55).lerp(b,.62);posT=new V3(BX*ST.bat*.25,GY+11,HB.z-17);fov=48}
+ else if(c.pos){posT=c.pos;lookT=c.look;fov=c.fov}
+ else{camA+=(tA-camA)*.12;camE+=(tE-camE)*.12;camD+=(tD-camD)*.12;const a=camA*D2R,el=camE*D2R;lookT=AIM();
+  posT=new V3(lookT.x+Math.sin(a)*Math.cos(el)*camD,lookT.y+Math.sin(el)*camD,lookT.z+Math.cos(a)*Math.cos(el)*camD)}
+ camP.lerp(posT,.14);camL.lerp(lookT,.14);camFov+=(fov-camFov)*.14;
+ cam.position.copy(camP);cam.lookAt(camL);if(Math.abs(cam.fov-camFov)>.01){cam.fov=camFov;cam.updateProjectionMatrix()}
+ if(DQ)DQ.update();
+ R.render(S,cam)}
+requestAnimationFrame(frame);
+window.__b={get K(){return K},get MD(){return MD},get T(){return T},set T(v){T=v},get ready(){return ready},get HIT(){return HIT},get SW(){return SW},get PT(){return PT},B,POSE,selectKey,
+ setA:(a,e,d)=>{camSel=0;tA=camA=a;tE=camE=e;if(d)tD=camD=d},cam:i=>{setCamSel(i)},compute:()=>compute(),
+ probe:t=>{LOOK.copy(lookAt(t));applyPose(sample(t));const f=n=>B[n].getWorldPosition(new V3());const bw=batW(),hb=s=>['Hand','HandMiddle1','HandIndex1','HandPinky1','HandThumb1','HandThumb3','HandIndex3'].map(k=>B[s+k].getWorldPosition(new V3()).toArray());return{hbL:hb('Left'),hbR:hb('Right'),bk:bw.k,bd:bw.b,g1:toW(POSE.knob.clone().addScaledVector(POSE.b,G1S)),g2:toW(POSE.knob.clone().addScaledVector(POSE.b,G2S)),knob:toW(POSE.knob),ss:toW(sweetL()),reach:POSE.reach,lh:f('LeftHand'),rh:f('RightHand'),head:f('Head'),la:f('LeftArm'),ra:f('RightArm'),le:f('LeftForeArm'),re:f('RightForeArm')}},
+ get model(){return model},get DQ(){return DQ},
+ set:(k,v)=>{ST[k]=v;syncOpts();if(k==='bat'||k==='st')applyBat();if(k==='glove')paintGlove();dirty=true},GL:()=>GL,camAt:(p,l,f)=>{CAMS.push({n:'dbg',pos:new V3(...p),look:new V3(...l),fov:f});camSel=CAMS.length-1;camP.set(...p);camL.set(...l);camFov=f}};
+}
+</script>
+</body>
+</html>

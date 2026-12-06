@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>走塁フォーム工房</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 走塁コーチの計測。静かで正確。
+IDEA: 塁間のハイスピード映像と、塁から塁までのタイムの計測シート。
+PICTURE: 上半分に球場を走る3Dの走者、下に操作盤（場面・コマ・スライダー・走り方）。
+COLOUR and TYPE: ナイターの濃紺、土色、計測の黄色。数字はOswald。投球・打撃・捕手フォーム工房と同じ見た目。
+LAYOUT: 縦持ち優先。上に映像、下はスクロールする操作盤。
+*/
+:root{color-scheme:dark;--bg:#0b1220;--pn:#121b2e;--ln:rgba(255,255,255,.12);--ink:#eef2f7;--mut:#9aa6b8;--acc:#ffd23f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 "Noto Sans JP",system-ui,sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}
+#view{position:relative;flex:0 0 54vh;touch-action:none}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;left:10px;top:max(8px,env(safe-area-inset-top));pointer-events:none;text-shadow:0 1px 3px #000}
+#hud h1{margin:0;font-size:17px;font-weight:900}
+#tlab{font:700 14px Oswald,"Noto Sans JP",sans-serif;color:var(--acc)}
+#phase{font-size:13px;font-weight:700}
+#big{position:absolute;left:10px;bottom:10px;pointer-events:none;text-shadow:0 2px 6px #000;font:900 22px "Noto Sans JP";opacity:0;transition:opacity .25s}
+#big.on{opacity:1}
+#big small{display:block;font:500 14px Oswald,"Noto Sans JP";color:var(--acc)}
+#cams{position:absolute;right:8px;top:max(8px,env(safe-area-inset-top));display:flex;flex-direction:column;gap:5px}
+#msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--mut)}
+#panel{flex:1;overflow-y:auto;background:var(--pn);border-top:1px solid var(--ln);padding:10px 12px calc(16px + env(safe-area-inset-bottom))}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.btn,.chip{min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--ln);background:rgba(255,255,255,.06);color:var(--ink);font:700 13.5px "Noto Sans JP";cursor:pointer;white-space:nowrap}
+.chip.sel,.btn.sel{background:var(--acc);color:#141414;border-color:var(--acc)}
+.btn.play{min-width:52px;font-size:18px}
+.cam{min-height:34px;padding:0 9px;font-size:12px;background:rgba(10,16,30,.72)}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible{outline:3px solid #7fd0ff;outline-offset:1px}
+h2{font-size:13px;color:var(--mut);margin:14px 0 6px;font-weight:700}
+.scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.scroll .chip{flex:none}
+.keych{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;min-width:64px;padding:4px 8px}
+.keych small{font:500 11px Oswald;opacity:.75}
+.keych.run{border-style:dashed}
+.plays{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.plays .chip{white-space:normal;line-height:1.25;padding:6px 10px;text-align:left;min-height:52px}
+.plays .chip small{display:block;font:500 11.5px "Noto Sans JP";opacity:.8}
+input[type=range]{width:100%;height:30px;accent-color:var(--acc)}
+#time{flex:1}
+[hidden]{display:none!important}
+.sl{display:grid;grid-template-columns:7.7em minmax(0,1fr) 4.5em;gap:8px;align-items:center;margin:2px 0}
+.sl label{font-size:13.5px}
+.sl output{font:500 14px Oswald,"Noto Sans JP";text-align:right;color:var(--acc)}
+.note{font-size:12.5px;color:var(--mut);margin:8px 0 0}
+details{margin-top:12px;border:1px solid var(--ln);border-radius:10px;padding:8px 12px}
+summary{font-weight:700;cursor:pointer;min-height:32px;display:flex;align-items:center}
+details ol{margin:6px 0 4px;padding-left:1.3em;font-size:13.5px}
+details li{margin:3px 0}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;row-gap:3px;font-size:12.5px;margin-top:8px}
+.stats div{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:6px;border-bottom:1px solid var(--ln);padding:2px 0}
+.stats span{color:var(--mut)}
+.stats b{margin-left:auto;font:500 14px Oswald,"Noto Sans JP",sans-serif;color:var(--acc);white-space:nowrap}
+.stats small{font-size:11px;margin-left:2px;color:var(--mut)}
+.opt{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:8px;align-items:start;margin-top:6px}
+.ol{font-size:12.5px;color:var(--mut);padding-top:11px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+textarea{width:100%;min-height:90px;background:#0a101c;color:var(--ink);border:1px solid var(--ln);border-radius:8px;font:12px monospace;padding:8px}
+</style>
+</head>
+<body>
+<div id="view">
+  <canvas id="c"></canvas>
+  <div id="hud"><h1>走塁フォーム工房</h1><div id="tlab">0.00 秒</div><div id="phase"></div></div>
+  <div id="big"></div>
+  <div id="cams"></div>
+  <div id="msg">モデルを読み込み中…</div>
+</div>
+<div id="panel">
+  <div class="row">
+    <button class="btn play" id="play" aria-label="再生">▶</button>
+    <input type="range" id="time" min="0" max="7" step="0.002" value="0" aria-label="時間">
+  </div>
+  <div class="row" style="margin-top:6px">
+    <span class="note" style="margin:0">速さ</span>
+    <div class="row" id="spd"></div>
+  </div>
+
+  <h2>場面（ランナーを一塁から本塁まで進める）</h2>
+  <div class="plays" id="plays"></div>
+  <div class="row" style="margin-top:6px"><button class="btn" id="all">▶ 4つの場面を続けて見る</button></div>
+  <div class="stats" id="stats"></div>
+
+  <h2>設定</h2>
+  <div class="opt"><span class="ol">相手投手</span><div class="row" id="ph"><button class="chip" data-v="1">右投手</button><button class="chip" data-v="-1">左投手</button></div></div>
+  <div class="opt"><span class="ol">投手のグローブ</span><div class="row" id="glv"><button class="chip" data-v="0">オレンジ</button><button class="chip" data-v="1">黒×白ステッチ</button></div></div>
+  <div class="opt"><span class="ol">ヘルメット</span><div class="row" id="bat"><button class="chip" data-v="1">右打ち（左耳）</button><button class="chip" data-v="-1">左打ち（右耳）</button></div></div>
+  <div class="opt"><span class="ol">カメラ</span><div class="row" id="follow"><button class="chip" data-v="1">走者を追う</button><button class="chip" data-v="0">止める</button></div></div>
+
+  <details>
+    <summary>この走者の動きで再現していること</summary>
+    <ol>
+      <li>一塁リード：足を肩幅の1.5倍ほどに開き、ひざを曲げて腰を落とす。手はひざの前に軽く下げ、目は投手</li>
+      <li>読みとスタート：投手が動いた瞬間に右足のつま先を二塁へ開き、左足を体の前で交差させて（クロスオーバー）低く飛び出す</li>
+      <li>走り：加速の最初は体を大きく前に倒し、速くなるほど起こす。足は体の真下近くに着き、地面に着いている間は滑らない。かかとをお尻へ引きつけ、ももを前へ上げ、ひじを曲げて腕を前後に振る</li>
+      <li>二塁の第二リード：投球に合わせて横へ2回すり足で出て、球が本塁に届くときに両足で着地して止まる</li>
+      <li>フライの判断：塁間の途中で止まり、体を半身にして打球を見上げる。落ちたら次の塁へ</li>
+      <li>ベースを回る：手前で外へふくらみ、左足でベースの内側の角を踏んで、体を内側へ倒しながら回る</li>
+      <li>ヘッドスライディング：3〜4m手前で低く飛び、胸とお腹で滑って、両手を伸ばしてベースに触れる</li>
+      <li>タッチアップ：右足をベースに置いて低く構え、打球を見上げる。捕った瞬間にベースを蹴って本塁へ</li>
+      <li>足からのスライディング：手前で後ろへ倒れ、右足を伸ばしてベースへ、左足はその下に曲げて入れる。両手は上げて突き指を防ぐ</li>
+    </ol>
+  </details>
+
+  <h2>コマ（タップでその瞬間へ）</h2>
+  <div class="scroll" id="keys"></div>
+
+  <h2 id="partsh">動かす部位</h2>
+  <div class="scroll" id="parts"></div>
+
+  <div id="sliders"></div>
+  <div class="sl" id="ktrow"><label for="kt">このコマの時刻</label><input type="range" id="kt" min="0" max="7" step="0.005"><output id="ktv"></output></div>
+
+  <h2>保存と共有</h2>
+  <div class="row">
+    <button class="btn" id="copy">フォームをコピー</button>
+    <button class="btn" id="paste">貼り付けて読み込む</button>
+    <button class="btn" id="reset">この場面を最初に戻す</button>
+  </div>
+  <textarea id="io" hidden aria-label="フォームのデータ"></textarea>
+  <div class="row" id="iorow" hidden style="margin-top:6px"><button class="btn sel" id="load">読み込む</button></div>
+  <p class="note">調整は自動でこの端末に保存されます。「フォームをコピー」したデータを送ってもらえれば、ゲームの走者にそのまま使います。</p>
+</div>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+if(!window.THREE||!THREE.GLTFLoader){$('msg').textContent='3Dエンジンを読み込めませんでした。再読み込みしてください。';throw 0}
+const V3=THREE.Vector3,Q=THREE.Quaternion,D2R=Math.PI/180,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)};

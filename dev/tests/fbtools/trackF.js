@@ -1,0 +1,1 @@
+(()=>{const F=(__g.FLD.find(F=>F.A&&F.key&&F.key.hip&&F.key.hip.pitch>60)||__g.FLD.find(F=>F.catch));if(!F)return 0;const h=F.rig.hipsWorld(),d=new THREE.Vector3(0,0,-18.5).sub(h).setY(0).normalize(),s=new THREE.Vector3(d.z,0,-d.x);__g.camO([h.x+d.x*7+s.x*5,-.25+3.2,h.z+d.z*7+s.z*5],[h.x,-.25+1.0,h.z],30);return 1})()

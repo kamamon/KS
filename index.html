@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>超リアル野球 高校球児編</title>
+<style>
+:root{--ink:#15233b;--ink2:#22365a;--bg:#e6eaec;--card:#fff;--line:#d3dadd;--mut:#64707e;--green:#2f7d4f;--teal:#2e9c8f;--clay:#b5673a;--gold:#c79a1b;--red:#c2402f;--warn:#d98a1f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif}
+#app{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:76px}
+h1,h2,h3,h4,p{margin:0}button{font:inherit;color:inherit;cursor:pointer}
+button{display:block;width:100%;border:0;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;padding:13px 14px;margin-top:10px}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button:active{transform:translateY(1px)}button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.pad{padding:18px 16px}.sub{color:var(--mut);font-size:13px;margin:2px 0 14px}
+h2{font-size:22px;letter-spacing:.02em}
+.title{padding:0 20px 30px;text-align:center}.title img{width:100%;max-width:340px;aspect-ratio:1;object-fit:cover;mix-blend-mode:multiply}
+.title .kick{letter-spacing:.3em;font-size:12px;color:var(--teal);font-weight:700}.title h1{font-size:40px;line-height:1.15;margin:2px 0 10px}
+.title .lead{color:var(--mut);font-size:14px;text-align:left;margin-bottom:12px}
+.f{margin:0 0 14px;font-size:13px;color:var(--mut);font-weight:700;display:block}
+.f input[type=text],.f input:not([type]){display:block;width:100%;margin-top:6px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+.f.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.f b{color:var(--ink);font-size:16px}
+input[type=range]{width:100%;accent-color:var(--green);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.chips button{width:auto;margin:0;padding:8px 13px;border-radius:99px;background:#fff;color:var(--ink);border:1.5px solid var(--line);font-weight:600;font-size:14px}
+.chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.opt{background:#fff;color:var(--ink);border:1.5px solid var(--line);text-align:left;margin-top:7px;padding:10px 13px}.opt.on{border-color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green)}
+.opt b{display:block}.opt span{font-size:12.5px;color:var(--mut);font-weight:500}
+.card{background:var(--card);border-radius:14px;padding:13px 14px;margin:12px 0;box-shadow:0 1px 0 rgba(21,35,59,.06)}
+.card h4{font-size:13px;color:var(--mut);margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline}.card h4 small{font-weight:500}
+.ab{display:grid;grid-template-columns:4.6em 1.7em 1fr 4.2em;gap:8px;align-items:center;padding:4px 0;font-size:14px}
+.ab b{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}.ab b small{font-weight:600;color:var(--mut)}.ab b small.up{color:var(--green);font-weight:700}
+.rk{font-style:normal;font-weight:800;text-align:center;border-radius:5px;font-size:13px;color:#fff;background:#8a94a0;line-height:1.5}
+.rS{background:var(--gold)}.rA{background:var(--red)}.rB{background:var(--clay)}.rC{background:var(--green)}.rD{background:var(--teal)}.rE{background:#5d7fa8}.rF{background:#7a8794}
+.bar{position:relative;height:9px;background:#e3e8ea;border-radius:9px}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:var(--green)}
+.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.45}
+.abe{padding:7px 0;border-top:1px solid #eef1f2}.abe:first-of-type{border:0}.abe div{display:flex;justify-content:space-between;font-size:13px}.abe label{display:grid;grid-template-columns:3.2em 1fr 2.2em;align-items:center;gap:8px;font-size:12px;color:var(--mut)}.abe input{margin:0}
+.sch{background:#fff;color:var(--ink);text-align:left;border:1.5px solid var(--line);padding:13px 14px;margin-top:11px;font-weight:500}
+.sch b{font-size:18px;display:block}.sch span{font-size:13px;color:var(--mut);display:block}.sch i{font-style:normal;font-size:12.5px;color:var(--green);font-weight:700;display:block;margin-top:7px}
+.tier{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.12em;color:#fff;border-radius:5px;padding:2px 8px;background:var(--ink)}
+.t-meimon{background:var(--gold)}.t-kyogo{background:var(--red)}.t-chuken{background:var(--green)}.t-jaku{background:#7a8794}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;margin-top:8px}.mini div{display:grid;grid-template-columns:3.6em 1fr;align-items:center;gap:6px;font-size:11.5px;color:var(--mut)}
+header{background:var(--ink);color:#fff;padding:14px 16px 13px;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid var(--teal)}
+header .date small{display:block;font-size:11.5px;letter-spacing:.14em;color:#9fb3cf}header .date b{font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}header .date i{font-style:normal;font-size:13px;margin-left:6px;color:#c9d6e8}
+header .who{text-align:right;font-size:12px;color:#c9d6e8}header .who b{display:block;font-size:15px;color:#fff}
+.role{display:inline-block;font-style:normal;font-weight:800;font-size:11px;border-radius:5px;padding:1px 8px;margin-top:3px;background:#51617d;color:#fff}.role.r2{background:var(--gold);color:#201a05}.role.r1{background:var(--teal)}
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px 0}
+.g{background:#fff;border-radius:12px;padding:9px 11px;font-size:12px;color:var(--mut);font-weight:700}.g b{float:right;color:var(--ink);font-variant-numeric:tabular-nums}.g .bar{margin-top:7px}
+.g.wide{grid-column:1/3;display:flex;justify-content:space-between;align-items:center}.pill{font-weight:800;border-radius:99px;padding:2px 11px;color:#fff;background:var(--green);font-size:12px}.pill.w1{background:var(--teal)}.pill.w2{background:var(--warn)}.pill.w3{background:var(--red)}
+.inj{margin:10px 16px 0;background:#fbe9e6;border:1.5px solid var(--red);color:#7c2015;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700}
+.today{margin:12px 16px 0;background:#fff;border-radius:16px;overflow:hidden}
+.today .top{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center;padding:12px 14px 4px}.today img{width:104px;height:104px;border-radius:12px;object-fit:cover;background:#dfe3e6}
+.today .lab{font-size:11.5px;font-weight:800;letter-spacing:.12em;color:var(--teal)}.today h3{font-size:19px;line-height:1.25}.today p{font-size:13px;color:var(--mut)}
+.today .acts{padding:2px 14px 14px}.grp{font-size:11.5px;font-weight:800;color:var(--mut);letter-spacing:.1em;margin:12px 0 0}
+.fa{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fa button{margin-top:7px;background:#f3f5f6;color:var(--ink);font-weight:600;font-size:14px;padding:11px 8px;text-align:left}.fa button small{display:block;font-weight:500;color:var(--mut);font-size:11.5px}
+.msgs{margin:12px 16px 0}.msgs p{background:#fff;border-left:4px solid var(--line);border-radius:8px;padding:8px 11px;margin-top:6px;font-size:13.5px}
+.msgs p.good{border-color:var(--green)}.msgs p.bad{border-color:var(--red)}.msgs p.big{border-color:var(--gold);font-weight:700}
+.auto{margin:14px 16px 0;font-size:12px;color:var(--mut);font-weight:700}.auto div{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:7px}.auto button{margin-top:6px;padding:9px 4px;font-size:13px;background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav div{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:520px}nav button{margin:0;border-radius:0;background:transparent;color:var(--mut);font-size:12.5px;padding:14px 0 13px;border-top:3px solid transparent}nav button.on{color:var(--ink);border-top-color:var(--teal)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:6px 4px;text-align:left;border-bottom:1px solid #eef1f2;font-variant-numeric:tabular-nums}th{color:var(--mut);font-size:12px}
+.me td{font-weight:800;color:var(--green)}.log p{font-size:12.5px;color:var(--mut);padding:5px 0;border-bottom:1px solid #eef1f2}
+#ovl{position:fixed;inset:0;background:rgba(15,25,45,.62);display:none;align-items:flex-end;justify-content:center;z-index:9}#ovl.on{display:flex}
+.dlg,.mg{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.dlg img{width:120px;height:120px;border-radius:14px;float:right;margin:0 0 6px 12px;background:#dfe3e6}.dlg h3{font-size:19px;line-height:1.3}.dlg .body{font-size:14.5px;margin-top:8px}.dlg .body p{margin-top:7px}.dlg .btns{clear:both;padding-top:4px}
+.sb{background:var(--ink);color:#fff;border-radius:12px;padding:11px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;margin-top:10px;font-weight:700}.sb b{font-size:32px;font-variant-numeric:tabular-nums}.sb small{display:block;font-size:11.5px;color:#9fb3cf;font-weight:500}
+.mg h3{font-size:18px}.mg p{font-size:13.5px;color:var(--mut);min-height:1.6em}
+#mgt{position:relative;height:54px;background:#e3e8ea;border-radius:12px;margin:14px 0 8px;overflow:hidden}#mgz{position:absolute;top:0;bottom:0;background:rgba(47,125,79,.35);border-left:2px solid var(--green);border-right:2px solid var(--green)}
+#mgb{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;border:3px solid var(--red)}
+#mgr{min-height:30px;font-size:22px;letter-spacing:.2em;font-weight:800}#mgr .mg1{color:var(--green)}#mgr .mg2{color:var(--warn)}#mgr .mg3{color:#9aa4ae}
+#mgtap{padding:26px;font-size:20px;background:var(--green);touch-action:manipulation}
+.end h1{font-size:26px;line-height:1.3}.end .res{background:var(--ink);color:#fff;border-radius:16px;padding:18px;margin:14px 0;text-align:center}.end .res small{color:#9fb3cf;letter-spacing:.2em;font-size:12px}.end .res b{display:block;font-size:26px;margin-top:4px;color:#f3d77a}
+.hint{display:block;font-size:12px;color:var(--mut);font-weight:400;margin-top:2px}.opt b em{float:right;font-style:normal;color:var(--teal);font-size:13px}
+.ptbar{position:sticky;top:0;z-index:3;background:var(--ink);color:#fff;border-radius:12px;padding:9px 12px;margin-top:12px;display:flex;align-items:baseline;gap:6px}.ptbar b{font-size:24px;font-variant-numeric:tabular-nums}.ptbar.neg b{color:#ff9d8f}.ptbar small{color:#9fb3cf}.ptbar button{margin:0 0 0 auto;background:rgba(255,255,255,.14)}
+button.mini{display:inline-block;width:auto;margin:0;padding:6px 11px;font-size:13px;border-radius:9px;min-width:40px}button.mini:disabled,button:disabled{opacity:.35}
+.pa{padding:6px 0 8px;border-top:1px solid #eef1f2}.pa:first-of-type{border:0}.pb{display:flex;align-items:center;gap:6px;margin-top:4px}.pb span{flex:1;text-align:center;font-size:12px;color:var(--mut)}
+.ar{padding:8px 0;border-top:1px solid #eef1f2}.ar:first-of-type{border:0}.ar>b{display:block;font-size:14.5px}.ar>b small{font-weight:400;color:var(--mut);margin-left:8px;font-size:12px}.ar.no>b{color:#7b8794}
+.arr{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12.5px;color:var(--mut)}.arr>span{width:3.4em}.arr.off{opacity:.4}.pips{flex:1;display:flex;gap:3px}.pips u{flex:1;max-width:22px;height:9px;border-radius:3px;background:#dde3e6}.pips.lv u.on{background:var(--teal)}.pips.k u.on{background:var(--gold)}
+button.tip{background:#eaf5f3;color:#1f6f66;border:1px solid #bfe1dc;font-size:13.5px;text-align:left;margin:10px 16px 0;width:calc(100% - 32px)}
+.pp{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);margin:8px 0 0;padding:11px 14px}.pp b{font-size:15px}.pp small{grid-column:1;color:var(--mut);font-size:12px;font-weight:400}.pp .bd{grid-column:2;grid-row:1;display:flex;gap:3px}.pp .bd u{width:14px;height:8px;border-radius:3px;background:#dde3e6}.pp .bd u.on{background:var(--clay)}.pp .bd u.ng{background:#5b6672}.pp em{grid-column:2;grid-row:2;font-style:normal;font-size:12px;color:var(--mut);text-align:right}.pp.away{opacity:.55}.stm{font-style:normal;font-size:11px;font-weight:600;color:var(--clay);border:1px solid currentColor;border-radius:99px;padding:1px 7px;margin-left:8px;vertical-align:1px;white-space:nowrap}
+.dlg .btns button small{display:block;font-size:11.5px;font-weight:400;opacity:.8;margin-top:2px}
+.gsp{flex:1}.g.wide{gap:8px}.pill.c0{background:var(--red)}.pill.c1{background:var(--warn)}.pill.c2{background:#8a95a1}.pill.c3{background:var(--teal)}.pill.c4{background:var(--green)}
+.cnd{font-weight:800}.cnd.c0{color:var(--red)}.cnd.c1{color:var(--warn)}.cnd.c3{color:var(--teal)}.cnd.c4{color:var(--green)}
+.tr{display:inline-block;font-size:12.5px;font-weight:700;color:var(--ink);background:#eef3f5;border:1px solid var(--line);border-radius:8px;padding:2px 9px}.tr.ng{color:var(--red);border-color:#e5b8b0;background:#fbefed}.trs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.npp{background:#f4f1e8;border:1px solid #d9d2bf;border-radius:6px;padding:12px 14px;font-family:serif}.npp small{color:#7a715c;font-size:11.5px}.npp h3{font-size:18px;line-height:1.35;margin:6px 0 8px;border-bottom:2px solid #2a2a2a;padding-bottom:6px;color:#1a1a1a}.npp p{font-size:13.5px;line-height:1.75;margin:0;color:#2a2a2a}
+.nws{display:block;width:100%;text-align:left;background:#f4f1e8;color:#1a1a1a;border:1px solid #d9d2bf;border-radius:8px;margin:8px 0 0;padding:9px 12px;font-weight:700;font-size:13.5px;font-family:serif}.nws small{display:block;font-weight:400;color:#7a715c;font-size:11px;margin-bottom:2px}
+.alb{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;padding:8px 0;border-bottom:1px solid #eef1f2}.alb small{color:var(--mut);font-size:11.5px;grid-row:1/3;white-space:nowrap;padding-top:2px}.alb b{font-size:14px}.alb span{font-size:12.5px;color:var(--mut)}
+#gm{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column}#gm.on{display:flex}
+.gmh{background:var(--ink);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;justify-content:space-between;align-items:baseline}.gmh b{font-size:17px}.gmh span{font-size:15px;font-weight:700;color:#f0c64a}
+#gmS,.lsw{overflow-x:auto}#gmS{background:#fff;border-bottom:1px solid var(--line);padding:6px 8px}
+table.ls{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}table.ls th,table.ls td{padding:4px 2px;text-align:center;min-width:19px;border:0}table.ls tr:first-child th{color:var(--mut);font-weight:500;font-size:11px}
+table.ls th:first-child{text-align:left;max-width:5.6em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;padding-right:4px}table.ls tr.my th:first-child{color:var(--teal)}table.ls td:nth-last-child(2){border-left:1px solid var(--line);font-size:14px}table.ls td:last-child{color:var(--mut)}
+.lsw{background:#f3f5f6;border-radius:10px;padding:6px 8px;margin-top:10px}
+#gmN{display:flex;align-items:center;gap:16px;padding:8px 16px;min-height:56px;font-size:13px}#gmN small{display:block;color:var(--mut);font-size:11px}#gmN .oc i{display:inline-block;width:13px;height:13px;border-radius:50%;border:1.5px solid #8793a1;margin-right:5px;background:#fff}#gmN .oc i.on{background:var(--red);border-color:var(--red)}#gmN .pn{margin-left:auto;text-align:right}#gmN .pn b{font-size:17px}
+#gmLog{flex:1;overflow-y:auto;padding:4px 16px 10px;font-size:14px;-webkit-overflow-scrolling:touch}#gmLog p{margin:0;padding:3px 0;color:#3c4a5c}#gmLog p.hd{margin-top:10px;font-weight:700;color:var(--ink);border-bottom:1px solid var(--line)}#gmLog p.sc{color:var(--clay)}#gmLog p.me{color:var(--teal);font-weight:700}
+#gmA{background:#fff;border-top:1px solid var(--line);padding:8px 16px calc(12px + env(safe-area-inset-bottom))}#gmA button{margin-top:6px}.gmt b{display:block;font-size:16px}.gmt small{color:var(--mut);font-size:12.5px}.gm2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gm2 button{font-size:13px;padding:10px 6px}
+.pas{font-size:13px;color:var(--mut)}
+#m3d{position:fixed;inset:0;z-index:30;visibility:hidden;pointer-events:none;background:#0d1626}#m3d.on{visibility:visible;pointer-events:auto}#m3d iframe{width:100%;height:100%;border:0;display:block}
+#m3dl{position:absolute;inset:0;background:#0f192d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}#m3dl b{font-size:19px}#m3dl small{font-size:13px;opacity:.75}
+#m3dl .ld{width:210px;height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}#m3dl .ld i{display:block;height:100%;width:4%;background:var(--gold);transition:width .3s}
+#m3dx{width:auto;margin-top:22px;background:transparent;border:1.5px solid rgba(255,255,255,.45);font-size:13px;font-weight:400;padding:10px 16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div id="app"></div><div id="gm"></div><div id="ovl"></div><div id="m3d"></div>
+<script>
+'use strict';
+/* ===== 超リアル野球 高校球児編（育成モード）v1 =====
+   1日単位で進む。練習→練習後の行動→翌日。金曜は紅白戦、土曜は練習試合、公式戦は年間の日程どおり。
+   試合は1試合ぶんを実際の形（イニング・打順・走者・継投）で進める。自分の打席・投げる回は3Dの試合（match.html を枠の中で開く）で操作できる。ミニゲーム・おまかせなら計算のみ。 */
+const $=s=>document.querySelector(s),R=(a,b)=>a+Math.random()*(b-a),RI=(a,b)=>Math.floor(R(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const pois=l=>{const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1},esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='hsb_career_v1',AB={con:'ミート',pow:'パワー',spd:'走力',arm:'肩力',fld:'守備',sta:'スタミナ',men:'メンタル',vel:'球速',ctl:'制球',brk:'変化球'};
+const KEYS_F=['con','pow','spd','arm','fld','sta','men'],KEYS_P=['vel','ctl','brk','sta','con','pow','spd','fld','men'];
+const rank=v=>'GFEDCBAS'[clamp(Math.floor(v/12.5),0,7)],num=(k,v)=>k==='vel'?Math.round(108+v*.62):Math.floor(v),fmt=(k,v)=>num(k,v)+(k==='vel'?'<small>km/h</small>':'');
+const POS=[['投手','P'],['捕手','C'],['一塁手','1B'],['二塁手','2B'],['三塁手','3B'],['遊撃手','SS'],['外野手','OF']],HANDS=[['右投右打','右投右打'],['右投左打','右投左打'],['右投両打','右投両打'],['左投左打','左投左打'],['左投右打','左投右打'],['左投両打','左投両打']];
+const TYPES=[{id:'soku',n:'即戦力型',d:'今の力が高い。伸びしろは控えめで、1年目に伸びやすい',cur:7,pot:-6,g:[1.25,1,.8]},{id:'bal',n:'バランス型',d:'今の力も伸びしろも標準',cur:0,pot:0,g:[1,1,1]},{id:'sozai',n:'素材型',d:'今は未完成。伸びしろが大きく、3年目に伸びやすい',cur:-7,pot:8,g:[.8,1,1.3]}];
+const SPEC_F=[{n:'巧打',k:{con:8,spd:3}},{n:'長打',k:{pow:9}},{n:'俊足',k:{spd:9,fld:2}},{n:'堅守',k:{fld:8,arm:4}}],SPEC_P=[{n:'本格派',k:{vel:9}},{n:'技巧派',k:{ctl:6,brk:6}},{n:'スタミナ型',k:{sta:9,ctl:2}}];
+/* ----- 選手づくり：ポイントの割り振り -----
+   中学時代の実績（JH）で使えるポイントが大きく変わる。実績が低いほどポイントは少ないが、伸びしろ（潜在能力）は大きい。
+   能力を1上げるポイントは、今の値が高いほど重い（stepCost）。投手の変化球はストレートだけから始まり、球種ごとに変化量（1〜7）とキレ（0〜5）を上げる。
+   変化球は「変化球ポイント（BP）」で数える：能力の「変化球」＝10＋3×BP。入学後は、変化球の能力が練習で3伸びるたびに1BP を好きな球に割り振れる */
+const JH=[{id:'zenkoku',n:'全国大会で活躍',d:'全国に名前を知られた選手。入学前から注目され、期待も大きい',pt:300,pot:-3,ev:8,fame:6},{id:'ken',n:'県大会の上位',d:'県内では名の通った選手',pt:235,pot:0,ev:4,fame:2},{id:'chiku',n:'地区大会どまり',d:'チームの主力だったが、目立つ実績はない',pt:175,pot:3,ev:0,fame:0},
+ {id:'hikae',n:'控え・無名',d:'公式戦の経験は少ない。そのぶん伸びしろがある',pt:120,pot:6,ev:-3,fame:0},{id:'shoshin',n:'高校から野球を始める',d:'経験はほとんどない。伸びしろは最も大きい',pt:70,pot:9,ev:-6,fame:0}];
+const PITS=[['st','ストレート',0],['tw','ツーシーム',1],['ct','カットボール',2],['sl','スライダー',3],['cv','カーブ',4],['fk','フォーク',5],['ch','チェンジアップ',6]];
+const stepCost=v=>v<40?1:v<55?2:v<70?3:5,lvBP=n=>n===0?2:n<4?1:2,kBP=n=>n<3?1:2,brkOf=bp=>10+3*bp,bpOf=b=>Math.max(0,Math.floor((b-10)/3+1e-6));
+function arsBP(a){let t=0;for(const id in a||{}){const p=a[id];for(let i=0;i<(p.lv||0);i++)t+=lvBP(i);for(let i=0;i<(p.k||0);i++)t+=kBP(i)}return t}
+// 変化球を1段階変える。f：'lv'（変化量）か 'k'（キレ。ストレートはノビ）、d：±1、avail：使える変化球ポイント。返り値：変えられたか
+function arsStep(a,id,f,d,avail){const p=a[id]||(a[id]={lv:0,k:0});let ok=true;
+ if(d>0){if((f==='lv'?(id==='st'||p.lv>=7):(p.k>=5||(id!=='st'&&!p.lv)))||(f==='lv'?lvBP(p.lv):kBP(p.k))>avail)ok=false;else p[f]++}
+ else if(!p[f])ok=false;else{p[f]--;if(f==='lv'&&!p.lv)p.k=0}
+ if(!p.lv&&!p.k)delete a[id];return ok}
+// 変化球ポイント bp を、よくある形で割り振る（前の版の記録や、確かめ用）
+function autoArs(bp){const a={},seq='sl.lv sl.lv cv.lv st.k sl.lv cv.lv fk.lv sl.k sl.lv fk.lv cv.lv st.k fk.lv sl.k ch.lv cv.k sl.lv fk.k ch.lv fk.lv st.k sl.lv cv.lv sl.k fk.lv tw.lv ch.lv fk.k sl.lv cv.k'.split(' ');
+ for(const x of seq){const[id,f]=x.split('.');arsStep(a,id,f,1,bp-arsBP(a))}return a}
+const arsList=a=>PITS.filter(p=>a&&a[p[0]]&&(p[2]===0?a[p[0]].k>0:a[p[0]].lv>0)).map(p=>({i:p[2],lv:a[p[0]].lv||0,k:a[p[0]].k||0}));
+const pointKeys=c=>c.pos==='P'?['vel','ctl','sta','men']:['con','pow','spd','arm','fld','sta','men'];
+function pointBase(c){const P=c.pos==='P',b={};for(const k in AB)b[k]=P?(['vel','ctl','sta'].includes(k)?22:k==='brk'?10:k==='men'?25:18):(['vel','ctl','brk'].includes(k)?15:k==='men'?25:22);
+ b.pow=clamp(Math.round(b.pow+(c.wt-68)*.22),8,60);b.spd=clamp(Math.round(b.spd-(c.wt-68)*.2),8,60);if(P)b.vel=clamp(Math.round(b.vel+(c.ht-175)*.15),8,60);return b}
+const jhOf=c=>JH.find(j=>j.id===c.jh)||JH[2],pointTotal=c=>jhOf(c).pt+(c.type==='soku'?25:c.type==='sozai'?-25:0);
+function pointUsed(c){const b=pointBase(c);let t=0;for(const k of pointKeys(c))for(let v=b[k];v<b[k]+(c.al[k]||0);v++)t+=stepCost(v);if(c.pos==='P')for(let v=10;v<brkOf(arsBP(c.ars));v++)t+=stepCost(v);return t}
+// いまの割り振りから、能力と潜在能力を作る
+function syncPoint(c){const P=c.pos==='P',b=pointBase(c),J=jhOf(c),T=TYPES.find(t=>t.id===c.type),ab={},pot={};
+ for(const k in AB){ab[k]=k==='brk'&&P?brkOf(arsBP(c.ars)):b[k]+(pointKeys(c).includes(k)?(c.al[k]||0):0);
+  const main=P?['vel','ctl','brk','sta'].includes(k):['con','pow','spd','arm','fld'].includes(k);let q=(main?72:k==='men'?78:58)+T.pot+J.pot+Math.max(0,ab[k]-36)*.4;
+  if(k==='pow')q+=(c.wt-68)*.25+(c.ht-172)*.15;if(k==='spd')q-=(c.wt-68)*.22;if(k==='vel')q+=(c.ht-175)*.4;if(k==='arm')q+=(c.ht-172)*.15;pot[k]=clamp(Math.round(q),ab[k]+6,99)}
+ c.ab=ab;c.pot=pot}
+// あと何 BP ぶん変化球を買えるか（ポイントの割り振りのとき）
+function pointBPleft(c){let r=pointTotal(c)-pointUsed(c),bp=arsBP(c.ars),n=0;for(;;){if(brkOf(bp+n+1)>80)break;let q=0;for(let x=brkOf(bp+n);x<brkOf(bp+n+1);x++)q+=stepCost(x);if(q>r)break;r-=q;n++}return n}
+const LIFTN=['すり足','小さく上げる','高く上げる','ノーステップ'],SWN=['ダウン','レベル','アッパー'],slotN=v=>v>35?'オーバースロー':v>-30?'スリークォーター':v>-80?'サイドスロー':'アンダースロー';
+const formTxt=(kind,f)=>!f?'標準のフォーム':kind==='bat'?`足：${LIFTN[f.lift==null?1:f.lift]}／軌道：${SWN[f.sw==null?1:f.sw]}${f.fin?'／振り終わりで上の手を離す':''}${Object.keys(f.st||{}).filter(k=>f.st[k]).length?'／構えを調整':''}`:`${slotN(f.slot||0)}／${f.start==='wind'?'ワインドアップ':f.start==='nowind'?'ノーワインドアップ':'セットポジション'}${f.lift?`／足を${f.lift>0?'高く':'低く'}上げる`:''}${f.twist?'／体をひねる':''}${f.stride?`／踏み出し${f.stride>0?'広め':'狭め'}`:''}${f.glove?`／グラブ${f.glove>0?'高め':'低め'}`:''}${f.tb?`／テイクバック${f.tb>0?'大きめ':'小さめ'}`:''}${f.pause?'／足を止める':''}${f.tempo?`／${f.tempo>0?'ゆったり':'速い'}始動`:''}`;
+const SCH=[
+ {id:'meimon',tier:'名門',name:'青嶺学院',desc:'春夏あわせて40回出場の伝統校。全国から選手が集まり、競争は最も激しい。',coach:1.3,fac:1.2,mate:1.15,strict:1.25,team:78,riv:5,ro:[58,8],bench:54,ev0:28,num:90,rg:.016,expo:1.2},
+ {id:'kyogo',tier:'強豪',name:'北陵実業',desc:'近年力をつけた私学。県ベスト4の常連で、甲子園を本気で狙う。',coach:1.15,fac:1.1,mate:1.08,strict:1.12,team:67,riv:4,ro:[51,8],bench:46,ev0:36,num:60,rg:.015,expo:1.05},
+ {id:'chuken',tier:'中堅',name:'県立東川',desc:'文武両道の公立校。3回戦あたりが定位置。努力しだいで早くから出番がある。',coach:1,fac:.95,mate:1,strict:1,team:52,riv:2,ro:[42,7],bench:36,ev0:46,num:35,rg:.013,expo:.9},
+ {id:'jaku',tier:'弱小',name:'県立浜風',desc:'部員は12人。初戦突破が目標。すぐ試合に出られるが、練習の質は自分しだい。',coach:.82,fac:.85,mate:.9,strict:.85,team:36,riv:1,ro:[30,6],bench:0,ev0:58,num:12,rg:.011,expo:.75}];
+const MENU={bat:{n:'打撃練習',img:'cage',ab:{con:1,pow:.7},mg:'timing',cost:1,d:'ケージで打ち込む'},fld:{n:'守備練習（ノック）',img:'rebound',ab:{fld:1,arm:.6},mg:'stop',cost:1,d:'ノックと送球の反復'},run:{n:'走塁・ダッシュ',img:'cones',ab:{spd:1,sta:.5},mg:'mash',cost:1.1,d:'ベースランニングと短距離'},
+ pit:{n:'投げ込み',img:'target',ab:{ctl:1,brk:.7,vel:.4},mg:'stop',cost:1.1,d:'ブルペンで的を狙う'},all:{n:'総合練習',img:'ground',ab:{con:.5,fld:.5,spd:.4,arm:.3},mg:'timing',cost:1,d:'シート打撃と連係'},
+ wrun:{n:'冬のランメニュー',img:'watch',ab:{sta:1.2,spd:.7,men:.3},mg:'mash',cost:1.25,d:'長距離走とインターバル走'},wgt:{n:'筋力トレーニング',img:'bag',ab:{pow:1.1,vel:.6,arm:.4},mg:'mash',cost:1.05,d:'冬の体づくり'},
+ adj:{n:'大会前の調整',img:'diamond',ab:{con:.3,fld:.3},mg:'timing',cost:.5,d:'軽めに動いて試合に備える'},camp:{n:'合宿の強化練習',img:'dugout',ab:{con:.8,pow:.6,fld:.8,spd:.6,sta:.8,ctl:.6},mg:'timing',cost:1.6,d:'朝から晩まで追い込む'}};
+const FREE=[{id:'swing',n:'素振り',s:'ミート・パワー',ab:{con:.7,pow:.5},hp:-11,g:'自主練'},{id:'shadow',n:'シャドーピッチング',s:'制球・変化球',ab:{ctl:.7,brk:.5},hp:-11,g:'自主練',p:1},{id:'wall',n:'壁当て・捕球',s:'守備・肩力',ab:{fld:.7,arm:.5},hp:-10,g:'自主練'},{id:'jog',n:'走り込み',s:'走力・スタミナ',ab:{spd:.6,sta:.8},hp:-13,g:'自主練'},{id:'gym',n:'筋トレ',s:'パワー・球速',ab:{pow:.8,vel:.4},hp:-12,g:'自主練'},{id:'note',n:'野球ノート',s:'メンタル・評価',ab:{men:.7},hp:-3,g:'自主練',ev:.3},
+ {id:'sleep',n:'早めに寝る',s:'体力を大きく回復',hp:20,load:-4,g:'休養'},{id:'care',n:'ストレッチ・アイシング',s:'疲れを抜く',hp:7,load:-13,g:'休養'},{id:'clinic',n:'整骨院・病院',s:'けがの治療・疲れを大きく抜く',hp:4,load:-24,heal:2,g:'休養',off:1},
+ {id:'mate',n:'チームメイトと過ごす',s:'部や学校の人との出会い',hp:5,g:'交流',evp:.5},{id:'town',n:'街へ出かける',s:'街での出会い・気分転換',hp:9,g:'交流',evp:.7,off:1},{id:'meet',n:'会いに行く',s:'知っている人と仲を深める',hp:-8,g:'交流',meet:1}];
+const SEI='佐藤 鈴木 高橋 田中 伊藤 渡辺 山本 中村 小林 加藤 吉田 山田 松本 井上 木村 清水 森 池田 橋本 石川 前田 藤田 岡田 長谷川'.split(' ');
+const TOUR=[{id:'spring',name:'春季大会',days:['4/24','4/29','5/3','5/4','5/5'],opp:[34,42,50,58,64]},{id:'summer',name:'夏の地方大会',days:['7/12','7/15','7/18','7/21','7/24','7/26'],opp:[32,40,48,56,63,70]},
+ {id:'koshien',name:'夏の甲子園',days:['8/7','8/11','8/14','8/17','8/19','8/21'],opp:[66,70,74,78,82,86],need:()=>S.ty.summer&&S.ty.summer.champ,big:2.2},{id:'autumn',name:'秋季県大会',days:['9/14','9/21','9/23','9/28','10/5'],opp:[34,42,50,58,64]},
+ {id:'region',name:'秋季地区大会',days:['10/19','10/20','10/26','10/27'],opp:[62,67,72,76],need:()=>S.ty.autumn&&S.ty.autumn.w>=4,big:1.4},{id:'jingu',name:'明治神宮大会',days:['11/15','11/17','11/19','11/20'],opp:[72,76,80,83],need:()=>S.ty.region&&S.ty.region.champ,big:1.8},
+ {id:'senbatsu',name:'春のセンバツ（招待）',days:['3/20','3/24','3/27','3/29','3/31'],opp:[66,70,75,80,84],need:()=>S.ty.region&&S.ty.region.w>=2,big:2.2}];
+let S=null,C=null,AUTO=false,NOTE=[],BUSY=false;
+/* ----- 基本 ----- */
+const SC=()=>SCH.find(x=>x.id===S.sch),isP=()=>S.pos==='P',today=()=>new Date(S.t),posName=p=>POS.find(x=>x[1]===p)[0];
+const grade=d=>{d=d||today();return clamp(d.getFullYear()-2027+(d.getMonth()>=3?1:0),1,3)};
+const ovrOf=(a,P)=>P?(a.vel*1.2+a.ctl+a.brk+a.sta*.6+a.men*.4)/4.2:(a.con*1.1+a.pow+a.spd*.8+a.arm*.5+a.fld*.9+a.men*.4)/4.7,ovr=()=>ovrOf(S.ab,isP());
+const effHp=()=>S.hp>=60?1:S.hp>=40?.85:S.hp>=20?.6:.35,hpAdd=x=>{S.hp=clamp(S.hp+x,0,100)},ev=x=>{S.eval=clamp(S.eval+(x>0?x*Math.max(.15,1-S.eval/105):x),0,100)};
+const effAb=()=>{const f=S.hp<25?.82:S.hp<45?.92:1,o={};for(const k in S.ab)o[k]=S.ab[k]*f;return o};
+function msg(t,c){S.msgs.push([t,c||'']);if(c==='bad'||c==='big'){S.log.unshift(dateStr()+' '+t.replace(/<[^>]+>/g,''));S.log.length=Math.min(S.log.length,60);if(AUTO)NOTE.push(t)}}
+const dateStr=d=>{d=d||today();return grade(d)+'年 '+(d.getMonth()+1)+'/'+d.getDate()};
+function gr(k,amt){if(!isP()&&(k==='vel'||k==='ctl'||k==='brk'))return 0;const cap=S.pot[k],cur=S.ab[k],f=Math.max(.06,1-Math.pow(cur/cap,3)),g=amt*f*TYPES.find(t=>t.id===S.type).g[grade()-1];S.ab[k]=Math.min(cap,cur+g);return g}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},mainKey=()=>isP()?'ctl':'con';
+/* ----- 選手づくり ----- */
+function presetAb(c){const P=c.pos==='P',T=TYPES.find(t=>t.id===c.type),sp=(P?SPEC_P:SPEC_F)[c.spec]||{k:{}},ab={},pot={};
+ for(const k in AB){const main=P?['vel','ctl','brk','sta'].includes(k):['con','pow','spd','arm','fld'].includes(k);let b=main?36:P?(k==='con'||k==='pow'?22:30):(k==='vel'||k==='ctl'||k==='brk'?15:32),p=(main?74:k==='men'?80:60)+T.pot+(sp.k[k]||0)*.8;b+=T.cur+(sp.k[k]||0);
+  if(k==='pow'){b+=(c.wt-68)*.22;p+=(c.wt-68)*.25+(c.ht-172)*.15}if(k==='spd'){b-=(c.wt-68)*.2;p-=(c.wt-68)*.22}if(k==='vel'){p+=(c.ht-175)*.4;b+=(c.ht-175)*.15}if(k==='arm')p+=(c.ht-172)*.15;
+  ab[k]=clamp(Math.round(b),8,80);pot[k]=clamp(Math.round(p),ab[k]+5,99)}return{ab,pot}}
+// 前の版の記録を今の形に直す
+function fixS(){if(!S)return;if(isP()&&!S.ars)S.ars=autoArs(bpOf(S.ab.brk));if(!S.form)S.form={};if(!S.rel)S.rel={}}
+function newState(c){const sch=SCH.find(x=>x.id===c.sch),o=ovrOf(c.ab,c.pos==='P');
+ S={v:1,scr:'main',tab:'main',name:c.name||'名無しの球児',pos:c.pos,hand:c.hand,ht:c.ht,wt:c.wt,ab:Object.assign({},c.ab),pot:Object.assign({},c.pot),ab0:Object.assign({},c.ab),type:c.type,sch:c.sch,t:new Date(2027,3,8,12).getTime(),day:0,hp:85,load:8,eval:sch.ev0+(o>=sch.ro[0]-6?8:0),role:'ベンチ外',inj:null,nInj:0,step:0,msgs:[],riv:[],ty:{},tp:RI(-3,3),
+  st:{o:{g:0,ab:0,h:0,hr:0,rbi:0,ip:0,er:0,k:0,w:0},p:{g:0,ab:0,h:0,hr:0,rbi:0,ip:0,er:0,k:0,w:0}},fame:0,hist:[],flags:{},seen:{},log:[]};
+ {const J=c.mode==='point'?jhOf(c):null;S.jh=J?J.id:null;if(J){S.eval=clamp(S.eval+J.ev,5,95);S.fame+=J.fame}S.ars=c.pos==='P'?JSON.parse(JSON.stringify(c.ars||autoArs(bpOf(c.ab.brk)))):null;S.form=JSON.parse(JSON.stringify(c.form||{}));S.rel={}}
+ fixLife();memo('in','入部',`${sch.name}の野球部へ。3年間が始まる。`);genRivals(true);reviewRole(true);msg(`${sch.name}の野球部に入部した。3年間の高校野球が始まる。`,'big');msg('まずは日々の練習と、毎週金曜の紅白戦でアピールしよう。');save()}
+/* ----- 日程 ----- */
+function tourAlive(t,i){if(t.need&&!t.need())return false;const y=S.ty[t.id];return y?y.alive&&y.w===i:i===0}
+const roundName=(t,i)=>{const n=t.days.length-i;return n===1?'決勝':n===2?'準決勝':n===3?'準々決勝':(i+1)+'回戦'};
+function dayInfo(d){const m=d.getMonth()+1,dd=d.getDate(),w=d.getDay(),key=m+'/'+dd,win=m===12||m<=2||(m===3&&dd<8),P=isP();
+ for(const t of TOUR){const i=t.days.indexOf(key);if(i>=0&&tourAlive(t,i))return{k:'tour',t,r:i,label:t.name+' '+roundName(t,i)}}
+ if((m===12&&dd>=30)||(m===1&&dd<=3))return{k:'off',label:'年末年始のオフ'};
+ if((m===8&&dd<=4)||(m===12&&dd>=26&&dd<=29))return{k:'prac',menu:'camp',label:m===8?'夏合宿':'冬合宿'};
+ if(w===1)return{k:'off',label:'オフの日'};
+ if(win)return{k:'prac',menu:['wgt','','wrun','wgt','wrun','wgt','wrun'][w],label:'冬の練習'};
+ if(w===5)return{k:'rw',label:'紅白戦'};if(w===6)return{k:'pg',label:'練習試合'};
+ const nx=new Date(d.getTime()+864e5),nk=(nx.getMonth()+1)+'/'+nx.getDate();if(TOUR.some(t=>{const i=t.days.indexOf(nk);return i>=0&&tourAlive(t,i)}))return{k:'prac',menu:'adj',label:'大会前日'};
+ return{k:'prac',menu:[P?'pit':'all','',P?'pit':'bat','fld','run'][w],label:'通常練習'}}
+/* ----- 序列（同じポジションの部員との争い） ----- */
+function genRivals(init){const sch=SC(),mk=g=>({n:pick(SEI),g,o:clamp(sch.ro[0]+R(-1,1)*sch.ro[1]+(g-2)*6,12,90),e:RI(40,62)});
+ if(init){S.riv=[];for(let i=0;i<sch.riv;i++)S.riv.push(mk(i%3===0?3:i%3===1?2:1))}else{const n=sch.riv>=4?RI(1,2):S.riv.length?RI(0,1):1;for(let i=0;i<n;i++)S.riv.push(mk(1))}}
+const myScore=()=>ovr()+(S.eval-50)*.22,rivScore=r=>r.o+(r.e-50)*.22;
+function reviewRole(silent){const sc=myScore(),rk=1+S.riv.filter(r=>rivScore(r)>sc).length,sch=SC(),old=S.role,role=rk===1?'レギュラー':(rk<=(isP()?3:2)||sc>=sch.bench)?'ベンチ入り':'ベンチ外';S.rk=rk;S.role=role;
+ if(role!==old&&!silent){const up=['ベンチ外','ベンチ入り','レギュラー'].indexOf(role)>['ベンチ外','ベンチ入り','レギュラー'].indexOf(old);msg(`<b>メンバー発表：${roleLabel()}</b>${up?'に昇格した！':'に降格した…'}`,up?'big':'bad');if(up)memo(role==='レギュラー'?'r2':'r1',role==='レギュラー'?(isP()?'エースの座をつかんだ':'レギュラーをつかんだ'):'初めてのベンチ入り','メンバー発表で名前を呼ばれた。');S.stop=1}}
+const roleLabel=()=>S.role==='レギュラー'?(isP()?'エース':'レギュラー'):S.role,teamPow=()=>SC().team+S.tp+(S.role==='レギュラー'?(ovr()-50)*.18:0);
+/* ----- けが ----- */
+function injuryCheck(w){if(S.inj||w<=0)return;if(has('kg'))w*=.7;const p=(.0008+Math.pow(Math.max(0,S.load-50),2)/26000+(S.hp<15?.02:0))*w;if(Math.random()>=p)return;
+ const r=Math.random(),sev=r<.68?0:r<.93?1:2,days=[RI(4,9),RI(14,28),RI(45,75)][sev],part=pick(isP()?['肩','ひじ','腰','わき腹']:['足首','太もも裏','腰','手首','ひざ']);
+ S.inj={part,days,sev};S.nInj++;ev(-1);S.stop=1;if(sev>0)memo(null,`けが（${part}）`,`全治およそ${days}日。グラウンドの外から、仲間の練習を見る日々。`);msg(`<b>けが：${part}を痛めた</b>（${['軽傷','中程度','重傷'][sev]}・全治およそ${days}日）。治るまで練習と試合には出られない。`,'bad')}
+function healed(){const i=S.inj;S.inj=null;let t='';if(i.sev>0){const k=pick(isP()?['vel','ctl','sta']:['spd','pow','fld']),d=i.sev===2?RI(2,3):1;S.ab[k]=Math.max(5,S.ab[k]-d);if(i.sev===2)S.pot[k]=Math.max(S.ab[k]+1,S.pot[k]-1);t=`ブランクで${AB[k]}が${d}下がった。`}msg(`<b>${i.part}のけがが治った。</b>${t}練習に復帰できる。`,'big');S.stop=1}
+/* ----- 練習 ----- */
+const pracF=()=>{const s=SC();return 1+(s.coach-1)*.6+(s.fac-1)*.5+(s.mate-1)*.5};
+function doPractice(q){const I=dayInfo(today()),M=MENU[I.menu],s=SC(),e=effHp(),k=pracF()*e*(q==null?1:1+q*.25),cost=22*s.strict*M.cost,up=[];
+ for(const a in M.ab)if(gr(a,.14*M.ab[a]*k)>.004)up.push(AB[a]);
+ hpAdd(-cost);S.load=clamp(S.load+cost*.3+(S.hp<30?5:0),0,100);ev(.07+(q!=null?q*.25:0)-(e<.6?.25:0));
+ msg(`${M.n}：${up.join('・')||'変化なし'}が伸びた。`+(q!=null?`（ミニゲーム ${q>.75?'◎ 効果アップ大':q>.4?'○ 効果アップ':'△'}）`:''),'good');
+ if(e<.85)msg(e<.6?'体力が残っておらず、練習の効率が大きく落ちた。':'疲れで練習の効率が少し落ちた。','bad');injuryCheck(M.cost);warn();S.step=1}
+function skipPractice(){hpAdd(24);S.load=clamp(S.load-10,0,100);ev(S.inj?.1:-1.4);if(S.inj)gr('men',.15);msg(S.inj?'別メニューでリハビリ。できることを続けた。':'練習を休んで体を休めた。監督の評価は少し下がった。',S.inj?'':'bad');S.step=1}
+function warn(){if(S.load>72)msg('<b>体が悲鳴を上げている。</b>このまま続けるとけがの危険が高い。','bad');else if(S.load>55)msg('体に張りがある。休養かケアを考えよう。')}
+async function doFree(id){const a=FREE.find(x=>x.id===id),s=SC(),e=effHp();
+ if(a.meet){if(!await meetPick())return;hpAdd(a.hp);S.step++;return}   // 会いに行く：相手を選ぶ（やめたら、行動は使わない）
+ if(a.ab){const up=[];for(const k in a.ab)if(gr(k,.09*a.ab[k]*e*(1+(s.fac-1)*.5))>.003)up.push(AB[k]);S.load=clamp(S.load+3,0,100);msg(`${a.n}：${up.join('・')||'変化なし'}が伸びた。`,'good');injuryCheck(.35)}else msg(a.n+'。'+a.s+'。');
+ hpAdd(a.hp);if(a.load)S.load=clamp(S.load+a.load*(S.flags.care?1.35:1),0,100);if(a.ev)ev(a.ev);if(a.heal&&S.inj){S.inj.days=Math.max(1,S.inj.days-a.heal);msg('治療を受けた。回復が早まった。','good')}
+ if(Math.random()<(a.evp||.07))await randomEvent(a.id);S.step++}
+/* ----- 出会い・イベント -----
+   人物（PEOPLE、150人）と親交（S.rel[番号]＝{b 親交 −40〜100, n 会った回数, d 最後に会った日, s 絆のイベントを見たか}）。
+   親交の段階（0 知り合い〜4 絆）が上がるほど、同じ人とのイベントの効果が大きくなり（BST）、深いイベントが出るようになる。段階4で一度だけ「絆」のイベント。
+   人にはそれぞれ得意分野 f（伸びる能力など）と、くせ risk がある：
+     tempt 遊びに誘う（乗ると体力・評価が下がる）／hard 練習がきつい（効果は大きいが疲れ・けがの危険）／jealous 張り合ってくる（こじれると親交が下がる）／
+     press 期待をかけてくる（重圧）／gossip 噂が広まる／luck 当たり外れがある
+   選び方を誤ると親交が下がり、−10 を下回ると険悪になって悪いイベントが出る。長く会わないと少しずつ疎遠になる。
+   出会う場所：自由行動の種類ごとに、出会いやすい分類が違う（WHERE）。「会いに行く」で、知っている人を選んで会える。 */
+const rivAvg=()=>S.riv.length?S.riv.reduce((s,r)=>s+r.o,0)/S.riv.length:30;
+// 名前(/呼び名)|役|分類|得意|くせ|条件|紹介|せりふ
+// 条件：s2 2学年上（自分が1年のときだけ）／s1 1学年上（2年まで）／k1 1学年下（2年から）／k2 2学年下（3年から）／g2・g3 自分が2年・3年から／P 投手だけ／F 野手だけ／fame5 注目度5以上／d60 入学60日後から
+const PEOPLE=`桐生 隼人|同級生・外野手|mate|spd|-||足が速く、いつも前向きなムードメーカー|「走るのだけは誰にも負けたくないんだ」
+真柴 大地|同級生・捕手|mate|ctl|-||配球の研究が趣味の、理屈っぽい捕手|「今の一球、意図を聞かせてくれ」
+氷室 蓮|同級生・投手|mate|vel|jealous||入学時から注目される本格派。負けず嫌い|「エースナンバーは渡さない」
+風間 悠斗|同級生・二塁手|mate|fld|-||守備の基本に誰よりも忠実|「グラブは下から、だろ」
+堂島 剛|同級生・一塁手|mate|pow|tempt||体は大きいが練習嫌い。食べ歩きに誘ってくる|「なあ、帰りにラーメン行こうぜ」
+柊 颯太|同級生・遊撃手|mate|con|jealous||同じ内野を争う技巧派|「レギュラーは一人だけだ」
+久我 陽向|同級生・外野手|mate|arm|-||強肩自慢。遠投ばかりしている|「見てろよ、ノーバウンドで届かせる」
+星野 航|同級生・投手|mate|brk|-||変化球の握りを研究するのが好き|「この握り、試してみる？」
+鳴瀬 拓海|同級生・三塁手|mate|men|-||声が大きく、試合でいちばん頼りになる|「声出していこう！」
+榊 優真|同級生・捕手|mate|sta|hard||体力おばけ。居残り練習に付き合わされる|「あと100本いこうぜ」
+能登 光|同級生・控え|mate|ev|-||プレーは控えめだが、道具とデータの管理は完璧|「スコア、つけておいたよ」
+葛西 慎|同級生・外野手|mate|pow|luck||当たれば飛ぶが、気分屋|「今日は振れてる気がする」
+三雲 樹|同級生・内野手|mate|spd|tempt||要領がよく、サボり方をよく知っている|「監督、今日は来ないらしいぜ」
+遠野 朔|同級生・投手|mate|ctl|-||無口な技巧派の左腕。黙々と壁に向かう|「…コースは、嘘をつかない」
+鷲尾 誠/鷲尾主将|主将・2学年上・遊撃手|sen|men|press|s2|チームをまとめる主将。背中で引っ張る|「このあと、ティーに付き合えよ」
+黒田 剣/黒田先輩|2学年上・エース|sen|vel|hard|s2|県内屈指の速球派。練習量が桁違い|「投げ込みは、裏切らない」
+大河内 力/大河内先輩|2学年上・四番|sen|pow|-|s2|スイングの音が違う主砲|「フルスイングしないと、何も始まらん」
+宇佐美 駿/宇佐美先輩|2学年上・中堅手|sen|spd|tempt|s2|俊足の一番打者。遊びにも詳しい|「息抜きも練習のうちだぞ」
+三好 慎吾/三好先輩|2学年上・捕手|sen|ctl|-|s2|投手の良さを引き出す女房役|「ミットだけ見て投げろ」
+藤堂 仁/藤堂先輩|2学年上・控え内野手|sen|fld|-|s2|出番は少ないが、ノックは誰より受ける|「出るやつの準備を手伝うのも、仕事だ」
+神崎 翼/神崎先輩|1学年上・投手|sen|brk|jealous|s1|変化球が武器の技巧派。下級生には厳しい|「先に抜かれるつもりはない」
+早乙女 涼/早乙女先輩|1学年上・二塁手|sen|con|-|s1|バットコントロールの名人|「当てるんじゃない、運ぶんだ」
+馬場 鉄平/馬場先輩|1学年上・三塁手|sen|sta|hard|s1|根性の人。走り込みが大好き|「限界は、決めたやつが負けだ」
+小早川 類/小早川先輩|1学年上・外野手|sen|arm|-|s1|矢のような返球が代名詞|「中継までじゃない、ホームまでだ」
+塚本 岳/塚本先輩|1学年上・一塁手|sen|pow|tempt|s1|食べることと筋トレが生きがい|「大盛り、いけるよな？」
+入江 湊/入江先輩|1学年上・副主将|sen|ev|press|s1|監督の信頼が厚い、几帳面な副主将|「日誌、ちゃんと出しているか」
+朝倉 陸|1学年下・投手|kou|vel|-|k1|中学で名の知れた速球投手。あなたを慕う|「先輩のフォーム、見せてください！」
+日向 蒼|1学年下・遊撃手|kou|fld|jealous|k1|生意気だが守備は本物|「ポジション、もらいますよ」
+宮地 晴|1学年下・捕手|kou|men|-|k1|素直で熱心。質問が止まらない|「今の場面、どう考えていましたか」
+稲葉 壮|1学年下・外野手|kou|spd|-|k1|陸上部から転向した俊足|「走るのは得意です。打つのは…これからです」
+本郷 丈|1学年下・一塁手|kou|pow|tempt|k1|体格は一番。甘いものに目がない|「先輩、帰りにたい焼きどうですか」
+瀬戸 光希|2学年下・投手|kou|ctl|-|k2|小柄な左腕。制球に光るものがある|「コントロールだけは負けません」
+片桐 迅|2学年下・二塁手|kou|con|-|k2|ミートがうまい期待の新入生|「全部ヒットにします」
+荒木 大和|2学年下・三塁手|kou|arm|luck|k2|粗削りだが肩は強い|「思い切り投げていいですか」
+結城 奏|2学年下・外野手|kou|men|-|k2|物静かだが芯が強い|「最後の夏、連れて行ってください」
+新庄 岬|2学年下・捕手|kou|sta|-|k2|体力と元気が取り柄|「何本でも受けます！」
+権藤 厳/権藤監督|監督|staff|ev|press||甲子園を知る厳格な監督。目は確か|「結果は、準備の差だ」
+白石 徹/白石部長|野球部長|staff|men|-||穏やかな物理教師。選手の話をよく聞く|「焦らなくていい。積み重ねなさい」
+八木 修/八木コーチ|打撃コーチ|staff|con|hard|F|元社会人野球の打者。素振りの鬼|「振った数だけ、うまくなる」
+菅野 丈治/菅野コーチ|投手コーチ|staff|ctl|-|P|フォームを理屈で教える|「力むな。体の順番で投げろ」
+永井 勝/永井コーチ|守備・走塁コーチ|staff|fld|hard||ノックの雨を降らせる|「あと一歩が、アウトとセーフを分ける」
+千葉 匠/千葉トレーナー|トレーナー|staff|care|-||体の使い方とケアの専門家|「疲れは、ためる前に抜く」
+大槻 寛/大槻コーチ|外部コーチ（OB）|staff|pow|-|g2|週末だけ来るOB。体づくりの担当|「体が変われば、野球が変わる」
+桜井 守/桜井先生|顧問（記録係）|staff|men|-||データで野球を語る数学教師|「数字は、うそをつかないよ」
+水野 花|マネージャー（同級生）|sup|hp|-||気配りの人。おにぎりが評判|「おつかれさま。ちゃんと食べてね」
+橘 結衣/橘先輩|マネージャー（1学年上）|sup|ev|press|s1|部の裏方を仕切る、しっかり者|「準備と片付けも、見られているよ」
+小野寺 芽依|マネージャー（1学年下）|sup|care|-|k1|アイシングとテーピングを勉強中|「巻き方、練習させてください」
+五十嵐 隼|応援団長|sup|men|-||声と気合いは学校一|「スタンドは任せろ」
+森下 琴音|吹奏楽部の部長|sup|men|-||応援曲の希望を聞いてくれる|「あなたの打席の曲、決めよう」
+浅野 ひかり|チアリーダー部|sup|fame|gossip||明るく顔が広い。噂話も早い|「野球部、最近すごいって聞いたよ」
+土屋 学|新聞部|sup|fame|gossip||校内新聞で野球部を追う|「一面、狙っていますから」
+長尾 忍|写真部|sup|con|-||連続写真でフォームを撮ってくれる|「この一枚、体の開きが早いかも」
+御影 零|鳴海工業・エース|rival|vel|-||同学年の最速右腕。口数は少ない|「打てるものなら、打ってみろ」
+九条 煌|白鷺学園・四番|rival|pow|-||中学時代から騒がれた強打者|「真っすぐ、待ってるぜ」
+不破 迅|桜坂学院・遊撃手|rival|fld|-||守備範囲の広さは県内一|「抜けると思った？」
+綾瀬 司|明峰学園・左腕|rival|brk|-||大きなカーブを操る技巧派|「タイミング、合ってないよ」
+鬼塚 烈|東雲商業・捕手|rival|arm|press||強肩強打。闘志をむき出しにする|「次は絶対に負けねえ」
+雪村 透|蒼天館・中堅手|rival|spd|-||塁に出すと手がつけられない俊足|「一歩目で勝負は決まる」
+獅子堂 豪|鷹ノ宮・エースで四番|rival|pow|press|g2|投げて打つ、チームの大黒柱|「一人で勝つつもりはない。でも負ける気もない」
+葉山 楓|双葉台・二塁手|rival|con|-||三振しない巧打者|「どんな球でも、当ててみせる」
+伊吹 颯|潮見ヶ浜・横手投げの右腕|rival|ctl|-||横から出し入れする制球派|「ボール一個の出し入れが、俺の野球だ」
+龍崎 蓮司|紅葉ヶ丘・三塁手|rival|men|-|g2|勝負どころで必ず打つ|「大事な場面ほど、楽しいだろ」
+天城 昴|鳴海工業・捕手|rival|ctl|-||御影の球を受ける頭脳派|「君の弱点、もう分かっているよ」
+白鳥 尚|白鷺学園・右腕|rival|sta|hard||連投を苦にしない鉄腕|「何球でも投げるさ」
+槙原 仁|桜坂学院・一塁手|rival|pow|luck||当たれば場外、粗い大砲|「三振かホームランだ」
+神代 律|明峰学園・主将|rival|ev|-|g2|チームを勝たせる術を知る|「個人の勝負は、チームの勝ちのためにある」
+陣内 暁|東雲商業・1学年下の剛腕|rival|vel|-|g2|1学年下に現れた怪物|「先輩たちの時代は、もう終わりです」
+比嘉 海斗|潮見ヶ浜・外野手|rival|arm|-||南の島から来た強肩|「うちの島じゃ、みんな遠くへ投げるんだ」
+堀内 義男/堀内先生|中学時代の監督|mentor|men|-||野球の楽しさを教えてくれた恩師|「野球を好きでいろ。それがいちばん強い」
+津田 浩/津田コーチ|少年野球のコーチ|mentor|con|-||最初にバットの握りを教えてくれた|「基本に戻れ。答えはそこにある」
+荻原 進/荻原監督|中学の硬式クラブの監督|mentor|ev|press||厳しさで知られた名将。今も気にかけてくれる|「高校で通用するか、見ているぞ」
+相馬 健太|中学時代の相棒|mentor|ctl|-||別の高校へ進んだ親友|「次に会うのは、球場だな」
+野々村 茂/野々村さん|近所の元高校球児|mentor|pow|-||庭でいつも素振りを見てくれたおじさん|「腰で振れ、腰で」
+宗像 清/宗像先生|中学の担任|mentor|men|-||進路に悩んだとき背中を押してくれた|「君が選んだ道だ。胸を張りなさい」
+安西 光/安西さん|中学の先輩（大学生）|mentor|sta|-||同じ中学から甲子園へ行った憧れの人|「3年間は、思ったより短いぞ」
+国分 昭/国分会長|少年野球連盟の会長|mentor|fame|-||地元の野球を支える名士|「君は、この町の誇りだ」
+父|会社員|fam|pow|press||元草野球の四番。無口だが試合は必ず見に来る|「…悪くなかったぞ」
+母|パート勤め|fam|hp|-||毎朝、弁当を作ってくれる|「おかわり、あるからね」
+兄|大学生|fam|con|tempt||元高校球児。今は遊びも教えてくる|「たまには息抜きしろよ」
+姉|看護学生|fam|care|-||体のことをよく知っている|「その痛み、放っておかないで」
+弟|小学生|fam|men|-||あなたに憧れて野球を始めた|「ぼくも、あんなふうになりたい！」
+妹|中学生|fam|men|gossip||口は悪いが、試合結果は全部知っている|「昨日の三振、見たから」
+祖父|元野球部|fam|men|-||昔の高校野球の話が大好き|「わしの頃はな…」
+祖母|料理上手|fam|hp|-||お守りと差し入れを欠かさない|「体だけは大事にね」
+叔父|営業マン|fam|fame|-||野球好き。会社で自慢して回っている|「今度、同僚を連れて見に行くからな」
+相沢 直樹|同じクラス（サッカー部）|school|spd|-||競技は違うが、走りでは張り合う仲|「50メートル、勝負しようぜ」
+広瀬 美月|同じクラス（陸上部）|school|spd|-||走り方を教えてくれる短距離選手|「腕の振りで、足は速くなるよ」
+岩崎 徹|同じクラス（柔道部）|school|pow|-||体の軸と受け身の達人|「力は、軸から出すんだ」
+松永 伸|同じクラス（帰宅部）|school|hp|tempt||ゲームと漫画の達人|「新作、出たんだけど」
+辻 悠里|同じクラス（学級委員）|school|ev|-||ノートを貸してくれる優等生|「テスト前だけ頼るの、禁止ね」
+北条 環|図書委員|school|men|-||スポーツ心理の本をすすめてくれる|「この本、試合前に読むといいよ」
+南 沙織/南先生|担任|school|ev|press||野球に理解はあるが、成績には厳しい|「赤点は、練習より先に片付けなさい」
+古賀 清志/古賀先生|保健室の先生|school|care|-||けがの相談に乗ってくれる|「痛いなら、痛いと言いなさい」
+林 春香/林先生|家庭科の先生|school|hp|-||食事の内容を見てくれる|「朝ごはん、抜いていないでしょうね」
+土井 正/土井先生|体育の先生|school|sta|hard||元陸上選手。体力測定に本気|「野球部なら、このくらい走れ」
+柴田 響|軽音楽部|school|men|tempt||ライブに誘ってくる|「今夜、うちのバンド出るんだ」
+大場 誠司|生徒会長|school|fame|-||壮行会を企画してくれる|「全校で応援するよ」
+麻生 千夏|水泳部|school|sta|-||肩まわりの柔らかさを教えてくれる|「水の中だと、肩が楽になるよ」
+氏家 悟|科学部|school|ctl|-||球の回転を計る装置を自作した|「君の球、計らせてくれない？」
+権田 松吉/権田のおやじ|定食屋の店主|town|hp|-||野球部には大盛りを出す|「食え食え、体が資本だ」
+川端 喜一/川端さん|スポーツ用品店の店主|town|fld|-||グラブの型付けの名人|「道具は、手入れで応えてくれる」
+三浦 作造/三浦さん|バッティングセンターの主人|town|con|-||元社会人野球の選手。ひとこと教えてくれる|「最後までボールを見ろ」
+児玉 留吉/児玉さん|銭湯の番台|town|care|-||疲れの抜ける入り方を教えてくれる|「熱いのとぬるいの、交互に入んな」
+榎本 さち/榎本のおばちゃん|駄菓子屋のおばちゃん|town|men|-||子どものころからの顔なじみ|「あんた、大きくなったねえ」
+飯島 透/飯島さん|床屋の主人|town|men|-||町の高校野球の生き字引|「40年前の決勝はな…」
+神主さん|神社の神主|town|men|luck||必勝祈願を受けてくれる|「最後は、人事を尽くした者に風が吹く」
+日下部 実/日下部さん|新聞販売店の主人|town|sta|-||朝の配達の道は、走るのにちょうどいい|「朝の空気は、うまいぞ」
+太田 幸子/太田さん|八百屋のおかみ|town|hp|-||野菜を持たせてくれる|「これ持っていきな」
+難波 竜/難波の大将|ラーメン屋の大将|town|pow|tempt||替え玉無料が合言葉|「食べ盛りは遠慮すんな」
+芦田 文/芦田さん|古本屋の店主|town|men|-||古い野球雑誌を取り置いてくれる|「昔の名投手の連続写真、あるよ」
+小松 巌/小松会長|町工場の社長（後援会長）|town|fame|press||野球部の後援会長。期待が大きい|「今年こそ、頼むぞ」
+的場 進/的場さん|タクシーの運転手|town|fame|gossip||町の噂は何でも知っている|「あんた、評判だよ」
+森 千代/森さん|公園で会う老婦人|town|men|-||毎朝、素振りを見ている|「毎日えらいねえ」
+根岸 徹/根岸さん|河川敷のグラウンドの管理人|town|fld|-||雨の日の整備の達人|「土は、水の抜き方で決まる」
+城戸 昇/城戸さん|草野球チームの監督|town|con|-||日曜の草野球に混ぜてくれる|「大人の変化球、打ってみるか」
+榊原 治/榊原先生|整骨院の先生|med|care|-||ケアのやり方を教えてくれる|「ケアを覚えれば、けがは減らせるよ」
+梶 一郎/梶先生|整形外科の医師|med|care|-||投げすぎ・使いすぎに厳しい|「痛みは、体からの手紙だ」
+早見 涼子/早見さん|理学療法士|med|fld|-||体の動かし方を根本から直す|「股関節が使えると、全部変わるよ」
+巽 剛/巽さん|ジムのトレーナー|med|pow|hard||筋力づくりの専門家。追い込みがきつい|「あと2回。そこからが筋トレだ」
+木下 彩/木下さん|管理栄養士|med|hp|-||食事で体を作る方法を教えてくれる|「練習後30分が勝負です」
+氷川 静/氷川先生|鍼灸師|med|care|luck||よく効くが、合う合わないがある|「少しひびきますよ」
+野上 葵/野上先生|ヨガの先生|med|ctl|-||呼吸と柔軟で軸を整える|「吐くときに、力は抜けます」
+橋爪 学/橋爪先生|スポーツ心理の先生|med|men|-||本番で力を出す方法を教える|「緊張は、準備ができた合図です」
+堂本 一馬/堂本さん|OBのプロ選手|pro|con|-|d60|母校の後輩を気にかける現役プロ|「一つだけ教える。あとは自分で盗め」
+嵐山 鉄也/嵐山さん|元プロの解説者|pro|men|-|d60|辛口だが愛がある|「高校生は、伸びるときは一晩で伸びる」
+岸田 誠/岸田スカウト|プロのスカウト|pro|fame|press|g2,fame5|スピードガンを手にネット裏に座る|「いいものは持っているね」
+蛭田 剛/蛭田スカウト|プロのスカウト（ベテラン）|pro|fame|-|g2,fame10|隠れた素材を見つける名人|「数字より、立ち姿を見るんだ」
+丹羽 智/丹羽監督|大学野球の監督|pro|ev|-|g2|進学という道を示してくれる|「うちで4年、やってみないか」
+薬師寺 徹/薬師寺さん|社会人野球の選手|pro|sta|hard|d60|仕事と野球を両立する鉄人|「言い訳は、時間のむだだ」
+榎 雄大/榎さん|独立リーグの選手|pro|men|-|d60|夢を追い続ける苦労人|「あきらめるのは、いつでもできる」
+戸田 健/戸田記者|地方紙の記者|pro|fame|gossip|fame3|高校野球を追い続ける|「いい記事を書かせてくれよ」
+槇 涼/槇さん|野球雑誌の書き手|pro|fame|gossip|g2,fame8|全国の有望選手を取材している|「君を特集に入れたいんだ」
+志村 正/志村さん|ベテランの審判員|pro|ctl|-||ストライクゾーンの本質を知る|「きわどい球は、捕手と作るものだ」
+韮崎 修/韮崎さん|用具メーカーの担当|pro|con|-|g2|バットとグラブの相談に乗る|「合う道具は、打球を変えますよ」
+朝比奈 亮/朝比奈さん|動作解析の研究者|pro|vel|-|d60|映像と数字でフォームを見る|「リリースがあと2センチ前なら、変わるよ」
+阿久津 鷹/阿久津さん|元甲子園の優勝投手|pro|brk|-|P|今は会社員。変化球の握りを教えてくれる|「指先の感覚は、言葉にしにくいんだがね」
+能勢 一郎/能勢さん|元プロの打撃職人|pro|pow|-|F|小さな体で本塁打を量産した|「飛ばすのは力じゃない。角度だ」
+赤井 蓮|中学時代の悪友|play|men|tempt||野球をやめた旧友。夜の街に詳しい|「まだ野球やってんの？ ちょっと遊ぼうぜ」
+金子 翔|ゲームセンターの常連|play|con|tempt||動体視力は本物。夜更かしも本物|「この得点、抜ける？」
+富樫 拓|バンドマン|play|men|tempt||ライブハウスに誘ってくる|「音楽も、勝負の世界だぜ」
+米田 寛|カラオケ仲間|play|hp|tempt||歌えば気は晴れるが、帰りは遅くなる|「もう1時間、延長な」
+黒沢 修二/黒沢さん|部をやめた元部員（1学年上）|play|pow|gossip|s1|力はあったが、野球部をやめた|「まじめにやって、何になる」
+桃井 玲|クラスの人気者|play|fame|gossip||遊びの輪の中心。写真を撮るのが好き|「今の、みんなに見せていい？」
+堤 健吾/堤さん|商店街でよく会う男|play|men|gossip||昔は名のある球児だったという|「俺みたいになるなよ」
+園田 快|釣り仲間|play|men|-||川でのんびり釣りをする同級生|「待つのも、練習になるだろ」
+小鳥遊 ひなた|幼なじみ|misc|men|-||家が隣。昔からいちばんの理解者|「小さいころから、ずっと見てるんだから」
+ジョン・ハリス/ジョン|留学生（アメリカ）|misc|pow|-||本場の野球を教えてくれる|「強く振る、それだけさ」
+陳 浩然/チェン|留学生（台湾）|misc|con|-||台湾の高校野球を知っている|「向こうでも、みんな甲子園を見ているよ」
+大塚 翔太/翔太|少年野球の小学生|misc|men|-||あなたのファン第1号|「ホームラン打って！」
+東郷 源/東郷老人|河川敷で会う老人|misc|pot|luck||正体不明。ときどき核心を突く|「若いの、肩の力を抜きなされ」`.split('\n').map((l,i)=>{const a=l.split('|'),nm=a[0].split('/');return{i,n:nm[0],call:nm[1]||(a[2]==='fam'?nm[0]:nm[0].split(' ')[0]),r:a[1],cat:a[2],f:a[3],risk:a[4]==='-'?'':a[4],cond:a[5]?a[5].split(','):[],d:a[6],q:a[7]}});
+const PCAT={mate:['同級生の部員','bat'],sen:['先輩','helmet'],kou:['後輩','ball'],staff:['指導者','board'],sup:['マネージャー・応援','water'],rival:['他校のライバル','score'],mentor:['恩師・中学時代','notice'],fam:['家族','bag'],school:['学校の人','notice'],town:['街の人','gate'],med:['体のケア','aid'],pro:['野球関係者','radar'],play:['遊び仲間','cage'],misc:['そのほかの出会い','diamond']};
+const STG=['知り合い','顔なじみ','親しい','信頼','絆'],BST=[1,1.25,1.55,1.9,2.2],BGAIN=[1,.9,.75,.62,.5],CD=7,RISKN={tempt:'誘いに乗りすぎると、体力と評価が下がる',hard:'練習がきつい。効果は大きいが、疲れとけがに注意',jealous:'張り合ってくる。こじれると親交が下がる',press:'期待が大きい。結果が出ないと重圧になる',gossip:'噂が広まりやすい',luck:'当たり外れがある'};
+const WHERE={mate:['mate','mate','sen','kou','sup','staff','school'],town:['town','town','play','misc','pro','med','rival','mentor','school'],clinic:['med'],sleep:['fam','fam','mentor'],note:['fam','mentor','staff','school'],care:['med','fam'],jog:['town','rival','mate'],gym:['sen','mate','med'],swing:['mate','sen','staff'],shadow:['mate','sen','staff'],wall:['mate','kou','staff'],prac:['staff','sen','mate','sup','kou']};
+// イベントのひな型：[出はじめる段階, 文, [選択肢, 効果, 結果の文]…]。効果は空白区切り：f 得意分野／a 主な技術／m メンタル／e 評価／F 注目度（ここまでは親交の段階で大きくなる）／h 体力／l 疲労／b 親交／i けがの判定／?確率 A || B
+const PEV={
+mate:[[0,'{n}が練習のあとに声をかけてきた。{q}',['一緒に練習する','f1 b6 h-7','{n}と居残りで練習した。'],['今日は帰る','h6 b-1','先に帰って体を休めた。']],[0,'部室で{n}と野球の話になった。',['とことん話す','m.8 b5','話しこんで、考え方が広がった。'],['聞き役に回る','b3 h3','{n}の話をじっくり聞いた。']],
+ [1,'{n}と帰り道が一緒になった。',['寄り道してフォームを見せ合う','f1.1 b6 h-5','互いのフォームを見せ合った。'],['まっすぐ帰る','h5 b1','早めに帰った。']],[2,'{n}が真剣な顔で言った。「二人で、限界までやってみないか」',['やる','f1.8 a.6 b9 h-14 l6 i.5','二人で追い込んだ。大きな手ごたえがあった。'],['今日はやめておく','b-3 h4','{n}は少し残念そうだった。']],
+ [3,'{n}と、最後の夏に向けた約束をした。',['「一緒に勝とう」','m1.6 e1 b8','言葉にしたことで、覚悟が決まった。'],['黙ってうなずく','m1 b5','言葉はいらなかった。']]],
+sen:[[0,'{n}に呼び止められた。{q}',['教えを受ける','f1.1 b6 h-8','{n}に付いて、遅くまで練習した。'],['「今日は失礼します」','h6 b-2','頭を下げて先に帰った。']],[0,'{n}が道具の手入れをしている。',['手伝う','e.8 b6 h-3','手伝いながら、手入れのこつを教わった。'],['自分の道具を磨く','a.5 b1','隣で自分の道具を磨いた。']],
+ [1,'{n}が自分の失敗談を話してくれた。',['真剣に聞く','m1 b6','同じ失敗をしないための話だった。'],['質問を重ねる','f.8 b4','具体的なこつまで聞き出した。']],[2,'{n}「お前に、俺のやり方を全部教える」',['受け取る','f2 e.8 b9 h-12 l5','{n}の技術を、体で覚えた。'],['「自分のやり方でやります」','m.6 b-5','{n}は苦笑いした。']],
+ [3,'{n}「俺たちの代で果たせなかったことを、頼む」',['「任せてください」','m1.8 e1.2 b8','先輩の思いを受け取った。'],['黙って頭を下げる','m1.2 b6','言葉が出なかった。']]],
+kou:[[0,'{n}が話しかけてきた。{q}',['教える','m.8 a.5 b7 h-5','教えることで、自分の理解も深まった。'],['「見て覚えろ」','b-2 a.3','背中で見せることにした。']],[0,'{n}が練習で伸び悩んでいる。',['一緒に原因を探す','m1 e.6 b7 h-6','親身になって付き合った。評価も上がった。'],['そっとしておく','b0','自分で乗り越えるのを待つことにした。']],
+ [1,'{n}に居残り練習の相手を頼まれた。',['付き合う','f1.1 b6 h-8','後輩の勢いに刺激を受けた。'],['先に帰る','h5 b-2','今日は断った。']],[2,'{n}「先輩と、同じグラウンドに立ちたいです」',['「なら、今から特訓だ」','f1.6 m.8 b9 h-12 l5','二人で遅くまで練習した。'],['「焦るな」','m.6 b4','落ち着かせてやった。']],
+ [3,'{n}が、あなたの背番号をじっと見ていた。',['「次は、お前だ」','m1.8 e1 b8','受け継ぐものができた。'],['何も言わない','m1 b4','背中で語ることにした。']]],
+staff:[[0,'{n}に呼ばれた。{q}',['指導を受ける','f1.2 e.5 b6 h-8','つきっきりで見てもらった。'],['「大丈夫です」','b-3','自分で解決することにした。']],[0,'{n}がグラウンドの隅からこちらを見ている。',['質問しに行く','f.9 e.6 b6','質問に、丁寧に答えてくれた。'],['練習を続ける','a.5 b1','黙々と練習を続けた。']],
+ [1,'{n}から課題を出された。',['すぐに取り組む','f1.2 e.8 b6 h-9','課題に向き合った。'],['あとで考える','b-2 h3','ひとまず持ち帰った。']],[2,'{n}「お前には、もう一段上を要求する」',['食らいつく','f2 e1 b9 h-14 l6 i.5','厳しい要求に必死で応えた。'],['「今のままで精一杯です」','e-1 b-5','{n}は何も言わなかった。']],
+ [3,'{n}が、珍しく笑った。「いい選手になったな」',['「まだまだです」','m1.6 e1.6 b8','認められた。それでも、上を目指す。'],['素直に喜ぶ','m1.2 e1.2 h6 b7','これまでの日々が報われた気がした。']]],
+sup:[[0,'{n}が声をかけてくれた。{q}',['ありがたく受ける','f1 h8 b6','支えてくれる人がいる。力が出た。'],['礼だけ言って練習に戻る','a.4 b1','気持ちだけ受け取った。']],[0,'{n}が忙しそうにしている。',['手伝う','e.8 b7 h-4','手伝いを買って出た。'],['邪魔しないでおく','b0 h3','そっとしておいた。']],
+ [1,'{n}が、あなたのプレーの感想を教えてくれた。',['素直に聞く','m.9 b6','外から見た言葉は、新鮮だった。'],['照れてはぐらかす','b2','うまく返せなかった。']],[2,'{n}「次の試合、いちばん大きな声で応援するから」',['「必ず結果で返す」','m1.6 f1 b9','背中を押された。'],['「いつも通りやるよ」','m1 b5','肩の力が抜けた。']],
+ [3,'{n}が、3年分の思いをこめたものを渡してくれた。',['大事に受け取る','m2 h10 b8','これ以上の支えはない。'],['「勝ってから受け取る」','m1.4 e.8 b6','必ず勝つと約束した。']]],
+rival:[[0,'{n}と偶然顔を合わせた。{q}',['言い返す','m.9 b6','負けられない相手がいる。気持ちに火がついた。'],['黙って握手を求める','m.6 b8','{n}は少し驚いた顔をした。']],[0,'{n}の活躍が新聞に載っていた。',['練習量を増やす','a1 h-9 b3 l3','負けていられない。練習に熱が入った。'],['自分は自分','m.6 b1','焦らず、自分のやるべきことを確かめた。']],
+ [1,'{n}から「合同で練習しないか」と連絡が来た。',['行く','f1.3 b8 h-10','ライバルの練習は、刺激だらけだった。'],['手の内は見せない','b-3 a.4','断って、自分の練習をした。']],[2,'{n}「一打席、本気で勝負しよう」',['受けて立つ','?55 m1.8 e.8 b9 || m.8 a.8 b6','勝負に勝った！ 大きな自信になった。||負けた…。この悔しさは忘れない。'],['公式戦までとっておく','m.6 b3','決着は、球場でつける。']],
+ [3,'{n}「お前がいたから、ここまで来られた」',['「こっちのせりふだ」','m2 f1.4 b8','認め合える相手がいることが、力になる。'],['「まだ終わっていない」','m1.6 a1 b6','最後の勝負に向けて、さらに練習した。']]],
+mentor:[[0,'{n}から連絡があった。{q}',['近況を話す','m1 b7','話すうちに、初心を思い出した。'],['短く切り上げる','b1 h3','忙しいと言って切り上げた。']],[0,'{n}が試合を見に来てくれていた。',['挨拶に行く','m.9 e.4 b7','「見ているぞ」その一言が力になった。'],['照れくさくて会わずに帰る','b-1','次は挨拶しよう、と思った。']],
+ [1,'{n}に、今の悩みを打ち明けた。',['助言をもらう','f1.2 m.8 b7','昔と変わらない言葉に救われた。'],['自分で答えを出す','m1 b3','話すうちに、自分で答えが見えた。']],[2,'{n}「初めて会った日のことを覚えているか」',['「覚えています」','m1.8 f1 b9','原点を思い出した。迷いが消えた。'],['「忘れました」と笑う','m1 h5 b6','二人で笑った。肩が軽くなった。']],
+ [3,'{n}「もう教えることはない。あとは楽しめ」',['「ありがとうございました」','m2.2 e1 b8','その言葉を胸に刻んだ。'],['「まだ教えてください」','f1.6 b8','{n}は笑って、もう一つだけ教えてくれた。']]],
+fam:[[0,'{n}が話しかけてきた。{q}',['ゆっくり話す','f1 h6 b6','家族と話して、気持ちが落ち着いた。'],['「疲れてるから」','h8 b-2','早めに部屋に戻った。']],[0,'{n}が試合の話を聞きたがっている。',['詳しく話す','m.8 b6','話しながら、自分のプレーを整理できた。'],['短く答える','b1 h3','ひとことだけ答えた。']],
+ [1,'{n}が練習に付き合うと言い出した。',['お願いする','f1.2 b7 h-6','家族と汗を流した。'],['「一人でやるよ」','a.5 b-1','一人で練習した。']],[2,'{n}が、黙って新しい道具を置いていった。',['大切に使う','f1.6 m1 b9','応えなければ、と思った。'],['礼を言いに行く','m1.2 b9 h4','照れくさそうな顔が返ってきた。']],
+ [3,'{n}「3年間、よく頑張ったな」',['「まだ終わってないよ」','m2 h8 b8','最後まで見ていてほしい。'],['「ありがとう」','m1.6 h12 b8','言葉にしたら、力が湧いた。']]],
+school:[[0,'{n}と学校で話した。{q}',['話に乗る','f1 b6','野球部の外にも、学べる相手がいる。'],['軽く流す','b0 h2','短く返して席に戻った。']],[0,'{n}がノートを見せてくれると言う。',['借りる','e.7 b5 h3','授業の遅れを取り戻せた。評価にも響く。'],['自分でやる','m.5 b1','自分の力でやることにした。']],
+ [1,'{n}が野球部の試合を見に来ると言う。',['「来てくれ」','m.9 F.4 b7','見てくれる人が増えると、力が出る。'],['「恥ずかしいから」','b-2','断ってしまった。']],[2,'{n}が、自分の得意なことを本気で教えてくれた。',['教わる','f1.8 b9 h-8','競技や立場は違っても、通じるものがある。'],['遠慮する','b-2','気持ちだけ受け取った。']],
+ [3,'{n}「卒業しても、ずっと応援している」',['「見ていてくれ」','m1.8 F.6 b8','同じ校舎で過ごした人の言葉は重い。'],['握手する','m1.4 h6 b8','固い握手を交わした。']]],
+town:[[0,'{n}に会った。{q}',['話を聞く','f1 b6','町の人の言葉には、年季が入っている。'],['会釈して通りすぎる','b0','軽く頭を下げた。']],[0,'{n}が「寄っていきな」と手招きしている。',['寄る','f.9 h7 b6','世話になった。体も心も軽くなった。'],['先を急ぐ','b-1','今日は先を急いだ。']],
+ [1,'{n}が手伝いを頼んできた。',['手伝う','m.8 b8 h-5','「助かったよ」お礼にいろいろ持たせてくれた。'],['練習があるので断る','a.4 b-2','断って練習に向かった。']],[2,'{n}が、とっておきを教えてくれた。',['教わる','f1.8 b9','長年の知恵を分けてもらった。'],['また今度','b-1','今日は時間がなかった。']],
+ [3,'{n}「この町のみんなが、あんたを応援している」',['「必ず応えます」','m1.8 F.8 b8','背負うものができた。それが力になる。'],['頭を下げる','m1.2 h8 b6','深く頭を下げた。']]],
+med:[[0,'{n}に体を見てもらった。{q}',['言われた通りにする','f1.2 b6','体の状態がよくなった。'],['自己流で済ませる','b-2','聞き流してしまった。']],[0,'{n}が体の使い方の癖を指摘してくれた。',['直す練習をする','a.9 b6 h-5','癖に気づけた。動きが変わってきた。'],['今は変えない','b0','大会の前なので、今は変えないことにした。']],
+ [1,'{n}が、家でできるケアを教えてくれた。',['毎日続ける','f1.4 l-6 b7','続けるうちに、体が軽くなってきた。'],['ときどきやる','l-3 b2','気が向いたときにやることにした。']],[2,'{n}「君の体に合わせたメニューを作った」',['取り組む','f2 l-8 b9 h-6','自分だけのメニュー。効果ははっきり出た。'],['チームの練習を優先する','b-3','今は手が回らなかった。']],
+ [3,'{n}「この体なら、3年の夏を戦い抜ける」',['「ありがとうございます」','f1.6 m1.2 l-10 b8','体への不安が消えた。'],['「上でも通用しますか」','m1.6 b6','{n}は力強くうなずいた。']]],
+pro:[[0,'{n}と話す機会があった。{q}',['食い入るように聞く','f1.2 b6','上の世界の言葉は、重みが違う。'],['緊張して聞けなかった','m.3 b2','何も聞けなかった…。']],[0,'{n}が練習を見ている。',['いつも通りやる','m.8 F.5 b5','落ち着いてプレーできた。'],['いいところを見せようとする','?50 F1.4 b7 || m-.6 b1','狙い通りのプレーを見せた。||力んで空回りした。']],
+ [1,'{n}がひとこと助言をくれた。',['すぐ試す','f1.5 b7 h-5','試してみると、感覚が変わった。'],['書きとめておく','m.6 b3','大事に書きとめた。']],[2,'{n}「本気で上を目指すなら、これをやりなさい」',['やり抜く','f2.2 b9 h-12 l5','上の世界の基準を知った。'],['自分には早い','b-3','今の自分には、まだ早いと思った。']],
+ [3,'{n}「上で待っている」',['「必ず行きます」','m2 F1.2 b8','目指す場所が、はっきり見えた。'],['黙って頭を下げる','m1.4 F.6 b6','その言葉を胸にしまった。']]],
+play:[[0,'{n}に会った。{q}',['少し付き合う','m.7 h4 b6','いい気分転換になった。'],['「練習があるから」','a.5 b-2','断って練習に向かった。']],[0,'{n}が面白い遊びを教えてくれると言う。',['やってみる','f.9 h3 b6','遊びの中にも、役に立つものがあった。'],['遠慮する','b-1','今日は遠慮した。']],
+ [1,'{n}と話していると、野球のことを忘れられる。',['のんびり過ごす','m1 h9 b7','頭が空っぽになった。明日からまた頑張れる。'],['早めに切り上げる','h4 b1','ほどほどで切り上げた。']],[2,'{n}「お前が野球をやっているのを見ると、こっちまで熱くなる」',['「見に来いよ」','m1.6 b9','遊び仲間が、いちばんの応援団になった。'],['照れ笑いする','m1 b5','照れくさかった。']],
+ [3,'{n}が、まじめな顔で言った。「俺も、何か始めてみる」',['「一緒に頑張ろう」','m2 b8','誰かの背中を押せたことが、うれしかった。'],['黙って肩をたたく','m1.4 b6','言葉はいらなかった。']]],
+misc:[[0,'{n}に会った。{q}',['話しこむ','f1 b7','思いがけない気づきがあった。'],['挨拶だけする','b1','挨拶を交わした。']],[0,'{n}がキャッチボールをしたがっている。',['付き合う','a.6 m.5 b7 h-3','ただのキャッチボールが、楽しかった。'],['また今度','b-1','今日は断った。']],
+ [1,'{n}が、あなたの試合を見たと言う。',['感想を聞く','m.9 b6','素直な感想が胸に残った。'],['照れてごまかす','b2','うまく返せなかった。']],[2,'{n}が、大事な話をしてくれた。',['じっくり聞く','f1.6 m1 b9','その話は、きっと一生忘れない。'],['聞き流す','b-3','あとで、ちゃんと聞けばよかったと思った。']],
+ [3,'{n}「あなたに会えて、よかった」',['「こちらこそ」','m2 h8 b8','出会いが、人を強くする。'],['笑ってうなずく','m1.4 b6','言葉より、笑顔で返した。']]]};
+// くせから出る、悪いほうへ転びうるイベント
+const PNEG={tempt:['{n}に遊びに誘われた。「今日くらい、いいだろ」',['行く','m.5 h-12 e-1.2 b7','遅くまで遊んでしまった。翌日の体が重い。監督の目も冷たい。'],['断る','b-4 a.3','断って練習した。{n}はつまらなそうだった。'],['「練習に付き合えよ」と誘い返す','?50 f.9 b5 h-6 || b-3','意外にも、{n}は付き合ってくれた。||「つまんねえやつ」と言われた。']],
+ hard:['{n}の練習は終わる気配がない。体は限界に近い。',['最後までやる','f1.9 b6 h-18 l12 i1.3','やり切った。得たものは大きいが、体は悲鳴を上げている。'],['「ここまでにします」','b-3 h-4','勇気を出して切り上げた。']],
+ jealous:['最近、{n}の態度がよそよそしい。あなたの評価が上がったのが面白くないらしい。',['正面から話す','?55 b10 m.8 || b-8 m-.5','腹を割って話せた。わだかまりが解けた。||言い合いになってしまった…。'],['結果で黙らせる','a.6 b-4','練習で見返すことにした。'],['気にしない','b-2','放っておくことにした。']],
+ press:['{n}「最近の結果は、どうなっている」期待が重くのしかかる。',['受け止める','?50 m1 b4 || m-.8 b2','期待を力に変えられた。||考えすぎて、気持ちが沈んだ。'],['聞き流す','b-4 h3','右から左へ聞き流した。']],
+ gossip:['{n}のまわりから、あなたの噂が広まっているらしい。',['気にせず練習する','m.6','噂より、練習だ。'],['{n}に文句を言う','b-8 e-.5','強く言いすぎてしまった。'],['うまく利用する','?45 F1.5 b3 || e-1.2 F.3','注目が、追い風になった。||「浮ついている」と監督の耳に入った。']],
+ luck:['{n}のすすめを試してみる？ 当たることもあれば、外れることもある。',['試す','?45 f2.6 b6 || h-6 b2','ぴたりとはまった！||今回は合わなかった…。'],['やめておく','b0','今回は見送った。']]};
+const PBAD={club:['{n}との間に、気まずい空気が流れている。練習にも身が入らない。',['こちらから謝る','b12 m.3','頭を下げた。少し、空気がやわらいだ。'],['そのままにする','m-.5 e-.6 b-2','気まずさが、プレーにも出てしまった。']],other:['{n}とは、すっかり気まずくなっている。',['こちらから声をかける','b12','思い切って声をかけた。'],['そのままにする','m-.3 b-1','心のどこかに引っかかったままだ。']]};
+// 専用の物語（18人・66話）。名前→{t 題, ch[章…]}。章＝{s 出はじめる親交の段階, g 学年, w その学校と対戦した回数, c そのほかの条件, t 題, x 文, o[[選択肢,効果,結果]…], alt{x,o}＝それまでの選び方が悪かったとき（r.v<0）の別の形}
+// 効果の符号は出来事と同じ。加えて v＝物語の流れ（＋は良い方向）、P＝得意な能力の上限、t＝特殊能力（TG の番号。野手と投手で別の能力）。文の {?A|B} は投手なら A、野手なら B。
+const AFTSUM=()=>{const m=today().getMonth();return m>=7||m<=2};
+const STORY={
+'真柴 大地':{t:'相棒の捕手',ch:[
+ {s:1,t:'捕手のノート',x:'真柴が、びっしり書きこんだノートを見せてくれた。相手校の打者の癖、投手の配球。「{?お前の球を、いちばん生かしたいんだ|打つほうにも、役に立つはずだ}」',o:[['一緒に研究する','f2 m1 b9 v1','夜遅くまで、二人でノートに向かった。野球の見え方が変わった。'],['「頭より体だ」と練習に誘う','a1.2 b3','真柴は苦笑いして、ミットを持った。']]},
+ {s:2,t:'正捕手争い',x:'真柴が正捕手争いに敗れ、背番号をもらえなかった。部室で一人、ミットを磨いている。',o:[['黙って隣に座る','m1.5 b10 v1','何も言わず、隣で自分の道具を磨いた。帰り際、真柴は「ありがとな」とだけ言った。'],['「次はお前の番だ」と励ます','m1 b6','「簡単に言うなよ」真柴は笑ったが、少し顔が明るくなった。'],['そっとしておく','b-4 v-1','声をかけられなかった。翌日、真柴は少しよそよそしかった。']]},
+ {s:3,g:2,t:'二人の特訓',x:'新チームになり、真柴が正捕手になった。「俺に足りないものを、全部言ってくれ。遠慮はなしだ」',o:[['本音でぶつかる','?70 f2.5 a1 b10 v1 || b-6 m-.5 v-1','言い合いになりかけたが、最後は笑い合った。互いの弱点が、はっきり見えた。||言いすぎた。真柴は黙ってしまった…。'],['いいところを伝える','f1.5 m1 b7','真柴は照れながらも、うれしそうだった。']]},
+ {s:4,g:3,t:'最後の夏へ',x:'最後の夏の前夜。真柴がグラウンドの真ん中に立っていた。「3年間、お前とやれてよかった。…まだ終わってないけどな」',o:[['「甲子園で言え」','f3 m2.5 P2 b12','二人で笑った。この相棒となら、どこまでも行ける。'],['がっちり握手する','f2.5 m3 P2 b12','言葉はいらなかった。']],
+  alt:{x:'最後の夏の前。真柴とは、どこかかみ合わないまま、ここまで来てしまった。',o:[['「今からでも、話そう」','m2 f1.5 b10','遅すぎることはなかった。夜のグラウンドで、初めて本音を言い合えた。'],['何も言わない','m-.8 b-4','わだかまりを残したまま、夏を迎える。']]}}]},
+'氷室 蓮':{t:'張り合う男',ch:[
+ {s:1,t:'負けず嫌い',x:'氷室は、練習のあとも一人で投げ込んでいる。あなたに気づくと言った。「見てるだけか。{?同じ投手だろ|打席に立てよ}」',o:[['受けて立つ','f2 m1 b8 v1 h-8','日が暮れるまで勝負を続けた。氷室の本気は、想像以上だった。'],['「無理はするなよ」と声をかける','m.5 b-3 v-1','「余計なお世話だ」氷室は背を向けた。']]},
+ {s:2,t:'隠しごと',x:'氷室が、肩の違和感を隠して投げ続けている。気づいているのは、あなただけだ。',o:[['監督に伝える','?60 e1.5 m1 b8 v1 || e1 b-12 v-2','氷室は怒ったが、早めの検査で大事には至らなかった。後日、「…助かった」とぼそりと言われた。||「裏切り者」氷室は口をきいてくれなくなった。それでも、けがは早く見つかった。'],['本人に「休め」と言う','m1 b6 v1','しぶしぶ、氷室は投げない日を作った。'],['黙っている','m-.5 b2 v-2','何も言えなかった。数週間後、氷室は離脱した。あのとき言っていれば…。']]},
+ {s:3,g:2,t:'本音',x:'背番号の発表の日。氷室が言った。「俺は、お前に勝ちたくて野球をやってる。…悪いか」',o:[['「最高のほめ言葉だ」','f2.5 m2 b10 v1','氷室は、初めて笑った。'],['「俺は、チームが勝てばいい」','e1.5 m1 b4','「そういうところが気に食わない」そう言う目は、笑っていた。']]},
+ {s:4,g:3,t:'二本の柱',x:'最後の夏。氷室が言った。「{?継投になったら、俺の後ろはお前だ。逆も同じだ|俺が投げる日は、お前が打て。それで勝てる}」',o:[['「任せろ」','f3 m2.5 P2 b12','張り合ってきた3年間が、チームのいちばんの武器になった。']],
+  alt:{x:'最後の夏。氷室とは、最後まで張り合うだけの関係だった。',o:[['「一緒に勝とう」と手を出す','?60 m2.5 f2 b15 || m-.5 b-3','氷室は長く黙ってから、その手を強く握った。「…遅いんだよ」||氷室は、手を見ただけで通りすぎた。'],['何も言わない','a1.5 b-5','互いに背を向けたまま、それぞれの練習を続けた。']]}}]},
+'鷲尾 誠':{t:'主将の背中',ch:[
+ {s:1,t:'主将の朝',x:'朝いちばんのグラウンドに、鷲尾主将が一人でいた。石を拾い、ラインを引いている。「主将の仕事は、誰も見ていないところにある」',o:[['明日から手伝う','e2 m1.5 b10 v1 h-5','毎朝、主将の隣でグラウンドを整えた。見える景色が変わった。'],['「自分は練習で貢献します」','a1.2 b2','「それも一つの答えだ」主将は静かに笑った。']]},
+ {s:2,t:'主将の弱さ',x:'鷲尾主将は、打撃の不振に苦しんでいた。誰にも弱みを見せない人が、バットを握ったまま動かない。',o:[['「打撃投手をやらせてください」','f2 m2 b10 v1 h-10','何百球も投げた。主将の打球が、少しずつ戻ってきた。'],['「主将なら大丈夫です」','m1 b3','「…ああ」主将は短く答えた。']]},
+ {s:3,c:AFTSUM,t:'託されたもの',x:'引退する鷲尾主将が、使いこんだ手袋を差し出した。「お前に持っていてほしい。俺たちが行けなかった場所へ、連れていってくれ」',o:[['受け取る','m3 e2 P2 b12 t6','手袋は、汗と土の匂いがした。'],['「自分の代で、必ず」と誓う','m2.5 e2.5 P2 b12','主将は、初めて後輩の前で涙を見せた。']]}]},
+'黒田 剣':{t:'エースの教え',ch:[
+ {s:1,t:'エースの練習量',x:'黒田先輩の練習は、誰よりも長い。「ついて来られるなら、来い。教えるのは一度だけだ」',o:[['ついて行く','f2.2 b9 v1 h-14 l6 i.6','吐きそうになりながら、最後までついて行った。「…根性だけはあるな」'],['見て盗む','f1.2 b4','離れたところから、先輩の動きを目に焼きつけた。']]},
+ {s:2,t:'エースの孤独',x:'大事な試合で打たれた夜。黒田先輩は一人、ブルペンの暗がりに座っていた。',o:[['黙って隣に座る','m2 b10 v1 t3','長い沈黙のあと、先輩は言った。「エースは、負けを全部一人で持って帰るんだ。…覚えとけ」'],['「先輩のせいじゃありません」','m1 b3','「わかったような口をきくな」それでも、先輩は少しだけ肩の力を抜いた。']]},
+ {s:3,c:AFTSUM,t:'受け継ぐ重さ',x:'引退の日。黒田先輩は、{?背番号1のユニフォーム|使いこんだグラブ}を手に言った。「重いぞ。だが、お前なら持てる」',o:[['「受け取ります」','f3 m2 P2 b12','ずしりと重かった。それは、3年分の重さだった。'],['「先輩を超えます」','f2.5 m2.5 P2 b12','「言ったな」先輩は、3年間でいちばんいい顔で笑った。']]}]},
+'権藤 厳':{t:'鬼監督の本心',ch:[
+ {s:1,t:'雷',x:'練習中、権藤監督の雷が落ちた。名指しで、全員の前で。「お前は、自分に甘い！」',o:[['「もう一本お願いします！」','e2 m1.5 b9 v1 h-8','日が暮れるまでノックを受けた。監督は最後に、小さくうなずいた。'],['黙って耐える','m1 b3','歯を食いしばって、練習に戻った。'],['言い返す','e-2 m.5 b-8 v-2','「…外で走ってこい」グラウンドの空気が凍りついた。']]},
+ {s:2,t:'監督室',x:'監督室に呼ばれた。机の上には、部員一人ひとりの細かいノートが積まれている。あなたのページは、びっしり埋まっていた。',o:[['「読ませてください」','f2 a1.5 b9 v1','自分でも気づかない癖まで書かれていた。この人は、全部見ている。'],['黙って頭を下げる','m1.5 b6','怒鳴り声の裏にあるものが、少しわかった気がした。']]},
+ {s:3,g:2,t:'昔の写真',x:'監督室の棚に、古い写真があった。あと一歩で甲子園を逃した、若いころの監督のチームだ。「…見たな。あと一つ、勝てなかったんだ」',o:[['「自分たちが連れていきます」','m2.5 e2 b10 v1','監督は何も言わず、写真を元の場所に戻した。その手は、少し震えていた。'],['黙って聞く','m2 b8','この人も、同じ場所を目指して戦った球児だったのだ。']]},
+ {s:4,g:3,t:'信頼',x:'最後の夏の前。権藤監督が言った。「お前の判断で動け。責任は俺が取る」3年間で、初めての言葉だった。',o:[['「はい」','e3 m3 P2 b12 t9','短い返事に、3年分の思いをこめた。']],
+  alt:{x:'最後の夏の前。権藤監督とは、最後までぶつかってばかりだった。「…お前は扱いにくい。だが、勝負どころで逃げたことは一度もないな」',o:[['「監督のおかげです」','m2.5 e2 b12','監督は鼻で笑った。それが、この人なりの照れ隠しだった。'],['「勝って見返します」','m2 a1.5 b6','「それでいい」監督は背を向けた。']]}}]},
+'水野 花':{t:'マネージャーの3年間',ch:[
+ {s:1,t:'スコアブック',x:'マネージャーの水野が、遅くまで部室でスコアブックをつけ直している。「みんなの数字、ぜんぶ覚えてるよ。あなたの苦手なところも」',o:[['教えてもらう','a2 m1 b9 v1','数字は正直だ。自分の課題が、はっきり見えた。'],['片づけを手伝う','e1 m1 b7','「助かる」水野は笑って、ペンを持ち直した。']]},
+ {s:2,t:'選手だったころ',x:'水野は、中学まで選手だったという。ひじのけがで、プレーをあきらめた。「だから、みんなには悔いを残してほしくないの」',o:[['「水野の分まで、やる」','m2.5 b10 v1','水野は、少し驚いた顔をして、それから大きくうなずいた。'],['キャッチボールに誘う','m2 f1.5 b10 v1','水野の球は、いまでもきれいな回転だった。「…やっぱり、野球が好き」']]},
+ {s:3,g:2,t:'お守り',x:'大会の前。水野が、部員全員のぶんのお守りを縫っていた。指には、ばんそうこうがいくつも。',o:[['一緒に仕上げる','e1.5 m2 b10 v1 h-4','不器用な針仕事に、水野は声を出して笑った。'],['「必ず勝つ」と約束する','m2 b6','「うん。信じてる」']]},
+ {s:4,g:3,t:'いちばん近くで',x:'最後の夏。水野が言った。「3年間、いちばん近くで見てきたよ。大丈夫。あなたは、やれる」',o:[['「見ててくれ」','m3 f3 P2 b12','支えてくれた人のために、勝ちたいと思った。']]}]},
+'九条 煌':{t:'宿命のライバル',ch:[
+ {s:1,t:'宣戦布告',x:'球場の通路で、九条に呼び止められた。「中学のころから、お前のことは知ってる。俺と同じ目をしてるからな。3年の夏までに、決着をつけようぜ」',o:[['「望むところだ」','m2 f1.5 b9 v1','負けられない相手ができた。'],['「興味ない」','a1 b-3','「つれないな」九条は肩をすくめたが、目は笑っていなかった。']]},
+ {s:2,w:1,t:'差',x:'白鷺学園の練習を、偶然見た。九条の打球は、ほかの誰とも音が違う。こちらに気づいた九条が、バットを差し出した。「振ってみろよ」',o:[['振る','?55 f2.5 m1.5 b10 v1 || f1.5 m-.5 b6 v1','会心の当たりが飛んだ。九条が口笛を吹いた。「…やるじゃねえか」||力んで空を切った。「まだまだだな」悔しさが、体の奥に残った。'],['「試合で見せる」','m1.5 b5','「言うねえ」九条はバットを肩にかついだ。']]},
+ {s:3,g:2,t:'夜の河川敷',x:'九条が不振だと聞いた。夜の河川敷に、一人でバットを振る姿があった。',o:[['黙って{?打撃投手をする|隣で振る}','f2.5 m2 b12 v1 h-8','何も言わず、日付が変わるまで付き合った。「…借りができたな」'],['見なかったことにする','m1 b2','ライバルの弱った姿は、見たくなかった。']]},
+ {s:4,g:3,w:2,t:'決着の夏',x:'最後の夏の開会式。九条が隣に並んだ。「お前がいたから、ここまで来た。勝ったほうが、負けたほうのぶんまで甲子園で暴れる。約束だ」',o:[['「約束だ」','m3 f3 P2 b12 t0','こぶしを合わせた。3年間の答えを、グラウンドで出す。']],
+  alt:{x:'最後の夏の開会式。九条は、こちらを見もしなかった。',o:[['こちらから声をかける','m2 f1.5 b12','「…遅えよ」九条は、やっと笑った。'],['背中をにらむ','a2 m1','言葉はいらない。結果で示す。']]}}]},
+'御影 零':{t:'孤高のエース',ch:[
+ {s:1,t:'無口な男',x:'試合のあと、鳴海工業の御影が一人で黙々と走っている。目が合うと、短く言った。「…走るか」',o:[['並んで走る','f1.5 m1.5 b9 v1 h-8','ひとことも話さなかった。それでも、何かが通じた気がした。'],['会釈だけする','b3','御影は小さくうなずいて、走り去った。']]},
+ {s:2,w:1,t:'投げる理由',x:'御影が珍しく口を開いた。「うちは部員が足りない。俺が投げなければ、試合にならない。だから、壊れるわけにいかないんだ」',o:[['体のケアを教え合う','f2 b10 v1 l-6 t7','互いのやり方を見せ合った。学ぶことが多かった。'],['「一人で背負うな」','m2 b8 v1','御影は答えなかったが、帰り際に小さく頭を下げた。']]},
+ {s:3,g:2,t:'決め球',x:'御影が、ボールを握って見せた。「{?お前には、見せておく|打てるものなら、打ってみろ}。俺の決め球だ」',o:[['食い入るように見る','f3 a1.5 b10 v1','握り、手首、指先。全部を目に焼きつけた。'],['「手の内は、試合で見る」','m2 b6','御影の口の端が、わずかに上がった。']]},
+ {s:4,g:3,t:'そこまで負けるな',x:'最後の夏。組み合わせ表を見て、御影が言った。「勝ち上がれば、当たる。…そこまで、負けるな」',o:[['「お前もな」','f3 m2.5 P2 b12','無口な男の、精一杯の言葉だった。']]}]},
+'堀内 義男':{t:'恩師の言葉',ch:[
+ {s:1,t:'一行の手紙',x:'中学時代の恩師、堀内先生から手紙が届いた。几帳面な字で、ひとことだけ。「基本を、ばかにするな」',o:[['基本の練習をやり直す','a2.5 m1 b9 v1 h-6','キャッチボール、素振り、走り方。一からやり直すと、崩れていたところが見えた。'],['返事を書く','m1.5 b8 v1','近況を便せん3枚に書いた。書きながら、自分の今が整理できた。']]},
+ {s:2,t:'中学のグラウンド',x:'久しぶりに、中学のグラウンドを訪ねた。堀内先生は、今も同じ場所でノックを打っていた。「来たか。後輩たちに、手本を見せてやれ」',o:[['全力で見せる','m2 F1 b10 v1','後輩たちの目が輝いた。先生は、うれしそうに腕を組んでいた。'],['後輩に教える','m2 a1.5 b10 v1','教えてみて、先生の言葉の意味がやっとわかった。']]},
+ {s:3,g:2,t:'最後の年',x:'堀内先生が、今年で監督を退くと聞いた。「教え子の中で、お前がいちばん手がかかった。だから、いちばん覚えている」',o:[['「見ていてください」','m3 b10 v1','先生は、何度もうなずいた。'],['「まだ教わりたいことがあります」','f2 a2 b10 v1','「欲張りなやつだ」先生は笑って、最後のノックを打ってくれた。']]},
+ {s:4,g:3,t:'スタンドから',x:'最後の夏。スタンドに、堀内先生の姿があった。試合の前に、短く言われた。「教えたことは、全部お前の中にある。楽しんでこい」',o:[['帽子を取って礼をする','m3.5 e1 P2 b12','野球を始めた日の気持ちを、思い出した。']]}]},
+'相馬 健太':{t:'別々の道',ch:[
+ {s:1,t:'別の高校',x:'中学で一緒に戦った相馬は、別の高校に進んだ。久しぶりに会うと、日に焼けて、体が一回り大きくなっていた。「そっちは、どうだ？」',o:[['近況を全部話す','m1.5 b9 v1','話は尽きなかった。'],['「負けてないぞ」と張り合う','a1.5 m1 b7 v1','「言うじゃねえか」中学のころと同じやりとりだった。']]},
+ {s:2,t:'知らせ',x:'相馬から連絡が来た。「レギュラーを取った。お前は？」',o:[['素直に祝う','m2 b10 v1','「次は、お前の番だろ」その言葉が、背中を押した。'],['「すぐに追いつく」','a2.5 b8 v1 h-6','その夜は、いつもより長く練習した。']]},
+ {s:3,g:2,t:'明るすぎる声',x:'相馬が、けがでメンバーを外れたと聞いた。電話の声は、明るすぎた。',o:[['会いに行く','m2.5 b12 v1 h-5','顔を見たとたん、相馬は黙った。それから、ぽつりぽつりと本音を話してくれた。'],['明るく合わせる','b3 v-2','最後まで、本当のことは聞けなかった。']]},
+ {s:4,g:3,t:'同じ空の下',x:'最後の夏。相馬は、ベンチに戻ってきた。「どっちが先に負けても、もう一方を応援しに行く。いいな？」',o:[['「決勝で会おう」','m3 f3 P2 b12','離れていても、同じ場所を目指している。']],
+  alt:{x:'最後の夏。相馬とは、あれから少し距離ができていた。それでも、試合の朝に短い連絡が来た。「勝てよ」',o:[['「お前もな」と返す','m2.5 f1.5 b12','たった一行のやりとりで、中学のころに戻れた。']]}}]},
+'父':{t:'無口な父',ch:[
+ {s:1,t:'古いバット',x:'物置で、古い木のバットを見つけた。グリップに、父の名前が彫ってある。その夜、父がぼそりと言った。「…振ってみるか」',o:[['父と素振りをする','f2 m1 b10 v1 h-5','父の素振りは、今でも鋭かった。'],['「木のバットは使わないよ」','a1 b-2','父は何も言わず、バットを物置に戻した。']]},
+ {s:2,t:'スタンドのいちばん後ろ',x:'母がそっと教えてくれた。「お父さんね、あなたの試合の日は、仕事を早く切り上げて見に行ってるのよ」',o:[['「知ってるよ」と父に言う','m2.5 b10 v1','父は新聞で顔を隠した。耳が赤かった。'],['知らないふりを続ける','m2 b8 v1','次の試合、スタンドのいちばん後ろに、父の姿を探した。']]},
+ {s:3,g:2,t:'父の夏',x:'父が、初めて自分の高校時代を話した。「最後の夏、俺は補欠だった。一度も打席に立てなかった。…だからお前には、口うるさくなる」',o:[['「代わりに、立つよ」','m3 f2 b12 v1','父は、長いこと黙っていた。'],['黙って聞く','m2.5 b10','父の背中が、いつもと違って見えた。']]},
+ {s:4,g:3,t:'玄関',x:'最後の夏の朝。玄関で、父が靴をそろえてくれていた。「悔いのないように。それだけだ」',o:[['「行ってきます」','m3.5 f3 P2 b12','いつもより、大きな声で言った。']]}]},
+'小鳥遊 ひなた':{t:'隣の家の応援団',ch:[
+ {s:1,t:'変わらない声',x:'練習の帰り、隣の家のひなたが窓から顔を出した。「今日も泥だらけ。小さいころから、全然変わらないね」',o:[['立ち話をする','m1.5 h5 b9 v1','野球と関係ない話で、頭が空っぽになった。'],['「疲れてるから」','h6 b-2','「はいはい、おつかれさま」']]},
+ {s:2,t:'見抜かれる',x:'調子が悪いことを、誰にも言っていなかった。ひなたは、ひと目で見抜いた。「無理して笑ってるとき、右の眉が上がるの。昔からだよ」',o:[['弱音を吐く','m3 h6 b10 v1','話したら、驚くほど楽になった。'],['「大丈夫だって」','m.5 b2 v-1','「うそつき」ひなたは、それ以上何も聞かなかった。']]},
+ {s:3,g:2,t:'ひなたの進路',x:'ひなたは、遠くの大学を目指すと言う。「あなたが毎日あんなに頑張るから、わたしも本気になれたんだよ」',o:[['「お互い、やり切ろう」','m3 b12 v1','目指すものは違っても、同じ方向を向いている。'],['「さびしくなるな」','m2 b10 v1','「試合は、ぜったい見に帰ってくるから」']]},
+ {s:4,g:3,t:'スタンドのいちばん前',x:'最後の夏。スタンドのいちばん前に、ひなたがいた。小さいころ、公園で初めてボールを投げ合った日と、同じ顔で笑っている。',o:[['帽子を振る','m4 h8 P2 b12','ずっと見ていてくれた人がいる。それだけで、力が湧いた。']]}]},
+'東郷 源':{t:'河川敷の老人',ch:[
+ {s:1,t:'半歩',x:'河川敷で練習していると、東郷老人が杖で地面に線を引いた。「足は、ここじゃ。半歩で、世界が変わる」',o:[['試してみる','?65 f2.5 b10 v1 || f1 b6 v1','動きが、がらりと変わった。この人は、何者なんだ…。||すぐにはなじまなかった。だが、何かをつかみかけている。'],['聞き流す','b-2','老人は、にこにこと川を眺めていた。']]},
+ {s:2,t:'古い切り抜き',x:'東郷老人が落とした、古い新聞の切り抜きを拾った。数十年前の甲子園。優勝校の監督の名は——東郷源。',o:[['「監督、だったんですか」','m2 b10 v1','「昔の話じゃよ」老人は切り抜きを懐にしまった。「だが、野球は今も面白い」'],['何も聞かずに返す','m1.5 b10 v1','老人は目を細めた。「聞かんのか。…いい子じゃな」']]},
+ {s:3,g:2,t:'グラウンドを去った理由',x:'「わしは、勝つことばかり教えて、選手をつぶしたことがある。だから、グラウンドを去った」東郷老人は、川を見ながら言った。「お前には、長く野球を続けてほしい」',o:[['「教えてください。全部」','f3 a2 b12 v1','その日から、河川敷が二人の教室になった。'],['「もう一度、監督をやればいい」','m2.5 b8','老人は声を出して笑った。「この年でか。…悪くないのう」']]},
+ {s:4,g:3,t:'免許皆伝',x:'東郷老人が、杖を置いてバットを握った。一度だけ振る。風が鳴った。「これが、わしの全部じゃ。持っていけ」',o:[['目に焼きつける','f4 m2 P3 b12','数十年分の野球を、受け取った。']]}]},
+'赤井 蓮':{t:'悪友',ch:[
+ {s:1,t:'夜の街',x:'赤井は、中学では同じチームの主力だった。今は夜の街をふらついている。「野球？ あんなの、やめて正解だったわ。お前も早く気づけよ」',o:[['「お前の球、まだ覚えてるぞ」','m1.5 b8 v1','赤井は一瞬、黙った。「…うるせえよ」'],['一緒に遊ぶ','m.5 h-12 e-1.5 b9 v-1','明け方まで付き合ってしまった。翌日の練習は、散々だった。'],['無視して帰る','b-5','背中に、赤井の笑い声が聞こえた。']]},
+ {s:2,t:'やめた理由',x:'赤井が、ぽつりと言った。「ひじをやったんだ。投げられなくなって、居場所がなくなった。それだけの話だ」',o:[['「野球は、投げるだけじゃない」','m2 b10 v1','赤井は答えなかった。だが、最後まで話を聞いていた。'],['何も言わず、隣に座る','m1.5 b8 v1','自動販売機の明かりの下で、長いこと並んで座っていた。'],['「言い訳だろ」','?35 m2 b12 v2 || b-15 v-2','赤井はこぶしを握って、それから力なく下ろした。「…わかってるよ、そんなこと」||「二度と顔を見せるな」赤井は去っていった。']]},
+ {s:3,g:2,t:'キャッチボール',x:'赤井から連絡が来た。「草野球のチームに、助っ人で呼ばれた。…キャッチボール、付き合えよ」',o:[['付き合う','f2 m2 b12 v1 h-5','赤井の球は、山なりだった。それでも、笑っていた。中学のころの顔だった。'],['「練習があるから」','b-6 v-1','「…だよな」電話は、すぐに切れた。']]},
+ {s:4,g:3,t:'スタンドの悪友',x:'最後の夏。スタンドの隅に、赤井がいた。草野球のユニフォームのままだ。「お前を見てたら、もう一回やりたくなった。責任取れよ。——勝て」',o:[['「見てろ」','m4 P2 b12','悪友は、いちばんやかましい応援団になった。']],
+  alt:{x:'最後の夏。赤井とは、遊び仲間のまま3年が過ぎた。「今日も来るだろ？ 試合なんて、どうせすぐ負けるって」',o:[['「今日は行かない。見に来い」','m2.5 e1 b6','赤井は目を丸くした。「…一回だけな」'],['行く','m-1 h-15 e-3 b5','大事な時期に、何をしているんだろう…。']]}}]},
+'岸田 誠':{t:'スカウトの目',ch:[
+ {s:1,t:'視線',x:'ネット裏に、岸田スカウトの姿があった。試合のあと、短く言われた。「数字は見ていない。苦しいときに、何をするかを見ている」',o:[['「見ていてください」','m2 F1.5 b9 v1','「いい返事だ」岸田スカウトは、手帳に何かを書きこんだ。'],['緊張で何も言えない','m.5 b4','頭を下げるのが精一杯だった。']]},
+ {s:2,t:'足りないもの',x:'岸田スカウトが、手帳を閉じて言った。「上で通用するには、一つ足りない。自分で、わかっているだろう」',o:[['弱点を口にする','a3 m1.5 b10 v1','「わかっているなら、いい」その日から、練習の中身を変えた。'],['「教えてください」','a2 b6','「それを自分で見つけるのが、プロだ」']]},
+ {s:3,g:3,t:'リスト',x:'岸田スカウトが、名刺を差し出した。「うちの球団は、君をリストに入れた。秋まで、けがだけはするな」',o:[['深く頭を下げる','F4 m3 P2 b12','夢だった場所が、手の届くところまで来た。']]}]},
+'榊原 治':{t:'体と向き合う',ch:[
+ {s:1,t:'体の地図',x:'整骨院の榊原先生が、あなたの背中を押しながら言った。「ここが硬いと、ここに負担が来る。体は全部つながっているんだよ」',o:[['毎日のストレッチを教わる','f2 a1 b9 v1','続けるうちに、動きが軽くなってきた。'],['「痛くなったら来ます」','b2','「痛くなってからでは遅いんだがね」']]},
+ {s:2,t:'寄せ書き',x:'榊原先生の治療室には、色あせた寄せ書きがある。「みんな、けがで泣いた子たちだ。泣かせたくないから、口うるさく言うんだよ」',o:[['体の記録をつけ始める','f2.5 m1.5 b10 v1','その日の張り、疲れ、眠り。書くことで、体の声が聞こえるようになった。'],['黙ってうなずく','m1.5 b7','けがをしない体も、実力のうちだ。']]},
+ {s:3,g:2,t:'3年分のカルテ',x:'榊原先生が、分厚いカルテを見せてくれた。入学のころからの、あなたの体の記録だ。「いい体になった。これなら、最後まで戦える」',o:[['「先生のおかげです」','f3 m2 l-20 P2 b12 t7','体への不安が、きれいに消えた。']]}]},
+'黒沢 修二':{t:'やめた先輩',ch:[
+ {s:1,t:'金網の外',x:'グラウンドの金網の外に、黒沢さんが立っていた。部をやめた、1つ上の先輩だ。あなたに気づくと、舌打ちして去ろうとする。',o:[['「見ていきませんか」','m1.5 b9 v1','黒沢さんは足を止めた。「…5分だけだ」'],['見送る','b1','黒沢さんは、一度だけ振り返った。']]},
+ {s:2,t:'バットだこ',x:'黒沢さんは、監督とぶつかって部をやめたという。「後悔なんかしてねえよ」そう言う手には、バットだこが残っていた。',o:[['「そのたこ、最近のですよね」','m2 b10 v1','「…うるせえ。素振りは、癖なんだよ」'],['打撃を教わる','f2.5 b10 v1','黒沢さんのスイングは、今でも部でいちばん速いかもしれない。']]},
+ {s:3,t:'戻る場所',x:'「…今さら、戻れると思うか」黒沢さんが、初めてこちらに聞いた。',o:[['「一緒に、監督に頭を下げます」','?70 e2.5 m3 f2 P2 b15 || e-1 m1.5 b10','監督は長く黙ったあと、言った。「…明日から、球拾いからだ」黒沢さんの目が、赤くなった。||監督は首を縦に振らなかった。それでも、黒沢さんは言った。「…ありがとな。すっきりした」'],['「自分で決めることです」','m1.5 b5','「…だよな」黒沢さんは、空を見上げた。']]}]},
+'朝倉 陸':{t:'背中を追う後輩',ch:[
+ {s:1,t:'生意気な1年',x:'1年生の朝倉は、入部早々に言い放った。「先輩たちより、俺のほうが上です」実力は本物だが、まわりから浮いている。',o:[['勝負を受ける','?60 m2 f1.5 b10 v1 || m1 a1.5 b8 v1','先輩の意地を見せた。朝倉は悔しそうに、でもうれしそうに言った。「もう一回、お願いします」||やられた。だが、朝倉は言った。「…先輩、手を抜かなかったですね」'],['「口より結果だ」と突き放す','e1 b-3','朝倉は口をとがらせた。']]},
+ {s:2,t:'初めての壁',x:'朝倉が、初めて試合で打ちこまれた。ベンチ裏で、帽子で顔を隠している。',o:[['自分の失敗談を話す','m2 e1.5 b10 v1','「先輩でも、そんなことがあったんですか」朝倉は、やっと顔を上げた。'],['「悔しいなら、練習だ」','a2 b6 h-6','二人で、暗くなるまで練習した。']]},
+ {s:3,g:3,t:'受け継ぐ',x:'最後の夏の前。朝倉が言った。「先輩が抜けたあとは、俺がこのチームを引っぱります。だから、いちばんいい背中を見せてください」',o:[['「目を離すなよ」','m3.5 e2 P2 b12','受け継ぐ者がいる。だから、最後まで走り切れる。']]}]}};
+// 特別な出来事（1話だけ・132人）。1行＝名前｜題｜文｜選択肢｜効果｜結果（選択肢は2〜3つ）。親交が「親しい」になると起こる
+`桐生 隼人｜朝の競走｜桐生が、朝練の前にスタートラインを引いていた。「30メートル、毎朝10本。付き合ってくれよ。一人だと、自分に勝ったかどうかわからないんだ」｜毎朝付き合う｜f3 m1 b10 h-8｜1か月後、二人ともタイムが縮んでいた。桐生は飛び上がって喜んだ。｜ときどき付き合う｜f1.5 b6｜気が向いた朝だけ、並んで走った。
+風間 悠斗｜100本の正面｜風間は、正面のゴロだけを100本受けていた。「派手なプレーはいらない。正面を100回、同じ形で捕る。それだけだ」｜隣で一緒に受ける｜f3 b10 h-7｜同じ形をくり返すうちに、グラブが勝手に出るようになった。｜見て学ぶ｜f1.5 b5｜足の運びが、毎回まったく同じだった。
+堂島 剛｜大盛りの誓い｜堂島が珍しく真剣な顔で言った。「このままじゃ、ただの大食いで終わる。食ったぶん、振る。見張っててくれ」｜食後の素振りに付き合う｜f3 b10 h-8｜腹をさすりながら、堂島は300回振った。打球の飛距離が、目に見えて変わった。｜食べ歩きだけ付き合う｜m.5 h6 e-1 b8｜うまかった。だが、二人とも練習に遅れて、監督ににらまれた。｜「自分でやれ」｜b-5｜堂島は、しょんぼりと丼を見つめた。
+柊 颯太｜負けたくない相手｜柊が言った。「{?投手のお前とは、争う場所が違う。それでも、いちばん負けたくないのはお前だ|どっちが出ても、恨みっこなしだ}。だから、手は抜くな。俺も抜かない」｜「望むところだ」｜?70 f3 m1.5 b12 || f2 m1 b6｜毎日の競い合いが、二人を引き上げた。柊が言った。「お前がいてよかった」||競い合ううちに、少しぎくしゃくもした。それでも、腕は確かに上がった。｜「チームのために、教え合おう」｜f2 e1 b8｜柊は少し考えて、自分のこつを見せてくれた。
+久我 陽向｜遠投勝負｜久我が、外野のフェンスを指さした。「あそこまで、ノーバウンドで届いたほうの勝ち。負けたら、相手のグラブを磨く」｜勝負する｜?50 f3 m1 b10 h-6 || f2 b8 h-6｜届いた！ 久我は悔しがりながら、ていねいにグラブを磨いてくれた。||あと少し届かなかった。久我のグラブを磨きながら、投げ方のこつを聞き出した。｜投げ方を教わる｜f2 b7｜「腕じゃない、体の回転で運ぶんだ」
+星野 航｜握りの研究会｜星野が、ノートいっぱいの握りの図を広げた。「全部で40通り試した。{?お前の指の長さなら、これが合うはずだ|打者の目から見て、どれがいちばんいやか教えてくれ}」｜とことん付き合う｜f3 a1 b10｜暗くなるまで、ああでもないこうでもないと言い合った。｜一つだけ試す｜f1.5 b6｜一つ試すだけでも、発見があった。
+鳴瀬 拓海｜声の理由｜鳴瀬は、どんな大差で負けていても声を出す。理由を聞くと、少し照れて言った。「中学の最後の試合、黙ったまま負けたんだ。あれだけは、二度といやだ」｜明日から一緒に声を出す｜m3 e1 b10 t6｜声を出すと、不思議と体も動く。ベンチの空気が変わった。｜黙ってうなずく｜m1.5 b6｜鳴瀬の声が、前よりも頼もしく聞こえた。
+榊 優真｜あと100本｜榊の「あと100本」が、今日も始まった。もう足は棒のようだ。それでも榊は、楽しそうに笑っている。｜最後まで付き合う｜f3.5 b10 h-18 l10 i1.2｜やり切った。立てなくなって、二人でグラウンドに寝転んだ。空がきれいだった。｜50本で切り上げる｜f1.5 b4 h-8｜「じゃあ、残りは明日な」榊はけろりとしていた。
+能登 光｜ベンチの目｜能登が、ぼろぼろのノートを見せてくれた。出場のない試合でも、相手の癖を全部書きとめている。「俺は、ここで戦うって決めたんだ」｜ノートを読みこむ｜f2.5 a2 b10｜相手の癖が頭に入った。能登の戦い方に、頭が下がる。｜「一緒に練習しよう」と誘う｜m2 b10｜能登は驚いて、それからうれしそうにグラブを持った。
+葛西 慎｜気分屋の一発｜葛西が言った。「今日の俺は当たる日だ。よく見て盗めよ。明日には忘れてるから」本当に当たっているときの葛西は、誰にも止められない。｜目に焼きつける｜?50 f3.5 b10 || f1 b6｜豪快なスイングの中に、体の使い方のこつがあった。自分の{?球|打球}まで変わった。||今日は外れの日だったらしい。空振りばかり見せられた。｜自分の練習をする｜a1.5 b2｜葛西の快音を聞きながら、自分の練習を続けた。
+三雲 樹｜サボりの達人｜三雲がささやいた。「監督は出張だ。今日は早く上がって、駅前に行こうぜ」ところが三雲は、誰も見ていない朝に一人で走っている。あなたは、それを知っている。｜「朝、走ってるだろ。一緒にやろう」｜f3 m1 b12｜三雲は真っ赤になった。「…誰にも言うなよ」それから、朝の仲間ができた。｜一緒に抜け出す｜m-.5 h8 e-2 b8｜楽しかった。だが、翌日には全部ばれていた。｜断る｜a1 b-3｜「まじめだなあ」三雲は一人で帰っていった。
+遠野 朔｜壁の印｜遠野がいつも投げている壁には、小さな印がいくつもついている。「…同じところに、10球続けて当てる。できたら、印を一つ消す」｜隣で挑戦する｜f3 m1 b10 h-6｜印は、なかなか消えなかった。それでも、指先の感覚が研ぎ澄まされていく。｜黙って見ている｜f1.5 b6｜遠野は、何も言わずに投げ続けた。それが、いちばんの手本だった。
+大河内 力｜思い切り｜大河内先輩が、あなたの{?投球|スイング}を見て言った。「きれいにまとまりすぎだ。一度、壊れるくらい思い切りやってみろ。俺が見ててやる」｜思い切りやる｜f3 m1 b10 h-6｜体がばらばらになりそうだった。だが、殻が一つ割れた気がする。｜「自分の形を大事にします」｜a1.5 b3｜「それも野球だ」先輩は笑った。
+宇佐美 駿｜一番打者の夜｜宇佐美先輩が言った。「今夜、うまい店に連れてってやる。…と言いたいが、その前に付き合え」連れて行かれたのは、真っ暗な校庭。先輩は毎晩、ここでスタートの練習をしているという。｜スタートの練習に付き合う｜f3 b10 h-6｜遊び人に見える先輩の、本当の顔を見た。｜「店のほうがいいです」｜h6 e-1 b6｜うまかったが、帰りが遅くなり、翌朝の練習がつらかった。
+三好 慎吾｜ミットの音｜三好先輩が、{?あなたの球を受けてくれた|捕る音を聞かせてくれた}。「いい音がする日は、だいたい勝つ。音で、その日の調子がわかるんだ」｜{?納得いくまで投げる|音にこだわって捕る練習をする}｜f3 b10 h-6 t11｜ミットの音が、少しずつ澄んできた。｜話だけ聞く｜m1.5 b6｜捕手の考え方が、少しわかった。
+藤堂 仁｜控えの誇り｜藤堂先輩は、試合に出ないまま最後の夏を迎える。それでも、誰よりも早く来てノックを受けている。「出るやつが困らないように、俺が全部の球を先に受けておくんだ」｜一緒にノックを受ける｜f3 m1.5 b12 h-7｜先輩の背中から、野球に向き合う姿勢を教わった。｜「先輩の分まで、やります」｜m2.5 e1 b10｜先輩は、黙って肩をたたいてくれた。
+神崎 翼｜抜かれる怖さ｜神崎先輩が、ぽつりと言った。「下から突き上げられるのは、怖いんだよ。だから、きつく当たった。…悪かったな」｜「教えてください。{?先輩の変化球|変化球の打ち方}」｜?65 f3.5 b12 || f1.5 b5｜先輩は、握りから全部見せてくれた。「抜けるものなら、抜いてみろ」||「…そこまでは教えない」先輩は笑ったが、一つだけこつをくれた。｜「負けませんよ」｜m2 b6｜「言うじゃないか」先輩の目が、少しやさしくなった。
+早乙女 涼｜置きにいく｜早乙女先輩が、{?キャッチボールの相手をしながら|トスを上げながら}言った。「{?力で投げようとするな|強く打とうとするな}。行ってほしいところへ、置きにいけ」｜言われた通りにくり返す｜f3 b10 h-5 t10｜狙ったところへ、{?投げ|打ち}分けられるようになってきた。｜自分のやり方と比べる｜f1.5 a1 b6｜違いがわかると、自分の形もはっきりした。
+馬場 鉄平｜坂道｜馬場先輩に、学校の裏の坂へ連れて行かれた。「ここを30本。吐いてからが本番だ」｜やり切る｜f3.5 m1.5 b10 h-18 l10 i1.2 t5｜30本目、先輩は隣で一緒に走ってくれた。「よし。お前は、もう大丈夫だ」｜20本でやめる｜f1.5 b3 h-10｜「次は、あと5本増やせ」先輩はそれだけ言った。
+小早川 類｜ホームまで｜小早川先輩が、外野の定位置から本塁へ矢のような球を投げた。「中継に返すのは、あきらめの野球だ。刺せると思ったら、迷うな」｜投げ方を教わる｜f3 b10 h-5｜ステップと腕の振り。送球の伸びが変わった。｜判断の仕方を聞く｜m2 a1 b7｜投げるか、止めるか。迷わないための準備を教わった。
+塚本 岳｜筋トレと大盛り｜塚本先輩が言った。「筋トレのあとは大盛りだ。両方やって、初めて体ができる。片方だけはだめだぞ」｜筋トレも大盛りも付き合う｜f3 b10 h-10 l5｜きつかったが、体が一回り大きくなった気がする。｜大盛りだけ付き合う｜h8 e-1 b6｜「お前、それはただの食いしん坊だ」先輩にまで、あきれられた。
+入江 湊｜野球日誌｜入江先輩が、あなたの野球日誌を読んで言った。「字がきれいになった。考えていることも、はっきりしてきた。…監督も、ちゃんと読んでいるぞ」｜毎日、ていねいに書き続ける｜f3 m1.5 b10｜書くことで、その日の課題がはっきりする。評価も上がった。｜「先輩の日誌を見せてください」｜a2 b8｜細かさに驚いた。副主将の目は、ここまで見ているのか。
+日向 蒼｜生意気の裏側｜日向が、珍しく小さな声で言った。「…先輩。{?けん制とフィールディング|グラブさばき}、教えてください。口だけだって、言われたくないんで」｜全部教える｜f2.5 m1.5 e1 b12｜教えながら、自分の守備も見直せた。日向は、何度も頭を下げた。｜「盗んで覚えろ」｜?50 m1.5 b6 || b-6｜日向は、次の日からあなたの後ろにぴたりとついた。||「…けちですね」日向はふくれてしまった。
+宮地 晴｜質問ノート｜宮地が、質問でびっしりのノートを持ってきた。「先輩のプレー、全部書きとめました。全部で63個、聞きたいことがあります」｜一つずつ答える｜m3 e1 b12 h-3｜答えるうちに、自分が何を考えてプレーしているのかが、はっきりした。｜「10個にしぼってこい」｜m1.5 b5｜宮地は、うなりながらノートをにらんだ。
+稲葉 壮｜陸上部の走り｜陸上部から来た稲葉が、あなたの走りを見て言った。「先輩、腕が横に振れています。もったいないです」｜走り方を教わる｜f3 b10 h-5｜後輩に教わるのは少し悔しいが、足は確かに速くなった。｜代わりに野球を教える｜m1.5 e1 b10｜教え合ううちに、いい相棒になった。
+本郷 丈｜たい焼きと素振り｜本郷が、たい焼きを二つ持って現れた。「先輩、一つどうぞ。その代わり、スイングを見てください。全然、当たらないんです」｜食べてから、みっちり見る｜f2.5 e1 b10 h3｜体格を生かす振り方を、一緒に考えた。体の使い方の勉強にもなった。｜たい焼きだけもらう｜h5 b-4｜本郷は、空の袋をさびしそうにたたんだ。
+瀬戸 光希｜小さな左腕｜瀬戸が言った。「体が小さいから、速い球は投げられません。だから、ここだけは誰にも負けたくないんです」構えたところへ、寸分たがわず球が来る。｜的当てで勝負する｜?55 f3 m1 b10 || f2 m1 b10｜先輩の意地で勝った。瀬戸は「もう一回！」と目を輝かせた。||負けた。1年生に教わることが、まだまだある。｜「その武器を磨け」と励ます｜m2 e1 b8｜瀬戸は、力強くうなずいた。
+片桐 迅｜全部ヒット｜「全部ヒットにします」と言っていた片桐が、初めての無安打に終わった。バットを持ったまま、動かない。｜打てなかった日の過ごし方を教える｜m2.5 e1 b10｜「先輩にも、そんな日があるんですね」片桐は、やっと笑った。｜黙ってトスを上げる｜f2.5 b10 h-5｜何も言わず、100球上げた。最後の一球は、きれいに飛んでいった。
+荒木 大和｜暴れる肩｜荒木の送球は、速いが、どこへ行くかわからない。「先輩、思い切り投げるので、受けてもらえますか」｜受ける｜?60 f3 e1 b10 || f1.5 b8 h-6｜球は、胸にずしりと来た。こつをつかんだ荒木の球は、本物だ。受けるほうの勉強にもなった。||何球かは体に当たった。痛い。だが、荒木の肩は本物だ。｜まず近い距離から教える｜m2 e1 b8｜あせらず、形から作ることにした。
+結城 奏｜静かな願い｜結城が、帰り道でぽつりと言った。「兄が、この学校の野球部でした。最後の夏は1回戦で負けて、泣いていました。…だから、先輩たちと勝ちたいんです」｜「一緒に行こう」｜m3.5 b12｜結城は、初めて大きな声で「はい！」と言った。｜黙って聞く｜m2 b8｜背負っているものは、人それぞれだ。
+新庄 岬｜何本でも｜新庄が、防具をつけたまま走ってきた。「先輩！ 何本でも受けますから、気がすむまで{?投げて|打って}ください！」｜気がすむまでやる｜f2.5 a2 b10 h-12 l5｜本当に、最後まで元気だった。こちらが先にばてた。｜ほどほどにして、体のケアを教える｜m1.5 e1 b8｜「元気なだけじゃ、3年もたないぞ」新庄は、真剣な顔でメモを取った。
+白石 徹｜物理の時間｜白石部長が、黒板に放物線をかいた。「打球も投球も、物理です。でも、いちばん大事なのは数式じゃない。昨日の自分より、1ミリ前に進むことです」｜話をじっくり聞く｜m3 b10｜あせりが、すっと消えた。｜物理の質問をする｜a2 m1 b8｜球の回転と軌道の関係が、少しわかった。
+八木 修｜1000本｜八木コーチが、バットを1本渡した。「今日は1000本だ。数えてやる。途中でやめてもいい。ただし、やめたことは一生覚えているぞ」｜1000本、振り切る｜f4 m1.5 b12 h-20 l12 i1.3｜手の皮がむけた。997、998、999…。1000本目は、音が違った。｜500本で止める｜f2 b3 h-10｜「半分か。まあいい。明日も500だ」
+菅野 丈治｜体の順番｜菅野コーチが、あなたの映像をコマ送りで見せた。「ここだ。腰より先に、肩が回っている。順番が一つ違うだけで、球は別物になる」｜直るまで付き合ってもらう｜f3.5 a1 b10 h-8｜足、腰、肩、腕。順番がそろった瞬間、指先に力が集まった。｜理屈をノートにまとめる｜f2 m1 b7｜頭で理解すると、体も少しずつついてくる。
+永井 勝｜ノックの雨｜永井コーチのノックが、右へ左へ飛んでくる。「あと一歩！ その一歩が出ないやつは、試合で泣く！」｜倒れるまで食らいつく｜f3.5 m1 b10 h-18 l10 i1.2｜泥だらけになった。最後の一球に飛びついたとき、コーチが初めて「よし」と言った。｜「あと10本でお願いします」｜f2 b4 h-9｜「…自分の体を知っているのは、悪いことじゃない」
+千葉 匠｜疲れの抜き方｜千葉トレーナーが、あなたの体を触って眉をひそめた。「ため込んでいるな。頑張るのと同じくらい、抜くのも技術だぞ」｜抜き方を一から教わる｜f3 m1 b10 t7｜入浴、ストレッチ、眠り方。翌朝の体が、まるで違った。｜「まだやれます」｜a1.5 l6 b-3｜「そう言うやつが、いちばん危ない」トレーナーは、ため息をついた。
+大槻 寛｜体が変われば｜週末だけ来る大槻コーチが、あなたの体つきを見て言った。「1年前の写真と比べてみろ。…変わっただろう。その体に合った{?投げ方|振り方}に、変えるときだ」｜新しい体に合わせて作り直す｜f3.5 b10 h-7｜力の伝わり方が、一段上がった。｜今の形を続ける｜a1.5 b4｜「それも一つの考えだ。ただ、体は正直だぞ」
+桜井 守｜数字の向こう｜桜井先生が、あなたの成績の表を広げた。「数字は、うそをつかない。でも、数字に出ないものもある。君は、チームが苦しい場面での成績がいい。気づいていたかい？」｜くわしく教えてもらう｜m3 a1 b10｜自分の強みを、初めて数字で知った。自信になった。｜「弱点も教えてください」｜a2.5 b8｜耳の痛い数字が並んだ。課題がはっきりした。
+橘 結衣｜裏方の目｜橘先輩が言った。「準備と片づけを見れば、その選手が伸びるかどうか、だいたいわかるの。あなたは…まだ、もう少しね」｜明日から、いちばん先に来る｜f3 m1 b10 h-4｜道具を並べ、水をくむ。見える景色が変わり、先輩の評価も変わった。｜「プレーで見せます」｜?45 e1.5 b4 || e-1 b-4｜練習で結果を出した。先輩は「…それも大事ね」と笑った。||口だけになってしまった。先輩の目が、冷たい。
+小野寺 芽依｜テーピングの練習｜小野寺が、テーピングの本を抱えて来た。「先輩の足首で、練習させてください。まだ下手ですけど、試合までに、うまくなりたいんです」｜練習台になる｜f2.5 m1 b10｜最初はゆるゆるだった。10回目には、足首がしっかり支えられていた。｜体のケアを一緒に勉強する｜f2 a1 b8｜本を読みながら、自分の体のことも学べた。
+五十嵐 隼｜スタンドの声｜応援団長の五十嵐が、のどをからして言った。「俺たちは、グラウンドに立てない。だから、声を届ける。苦しいときは、スタンドを見ろ」｜「必ず見る」と約束する｜m3.5 b10｜一人で戦っているのではない。それが、いちばんの力になる。｜応援の練習を見に行く｜m2 F.5 b8｜炎天下で、何時間も声を出していた。頭が下がる。
+森下 琴音｜自分の曲｜吹奏楽部の森下が、楽譜を見せてくれた。「あなたの{?登板|打席}のとき、この曲を吹くよ。聞こえたら、わたしたちもそこにいるって思って」｜曲を覚える｜m3 b10｜その旋律を聞くと、気持ちが落ち着くようになった。｜「勝って、何度でも聞かせて」と頼む｜m2.5 b10｜「じゃあ、何回でも吹けるようにしてね」
+浅野 ひかり｜噂の中心｜チアの浅野が言った。「野球部のこと、みんなに広めておいたよ。{?すごい投手|すごい打者}がいるって。…ちょっと、盛りすぎたかも」｜「期待に応える」と言う｜?50 F2.5 m1.5 b10 || F1 m-.6 b6｜次の試合、応援が倍になった。期待に応えられた。||期待が重くて、力んでしまった…。｜「ほどほどにして」と頼む｜m1 b5｜「えー、もう遅いよ」浅野は舌を出した。
+土屋 学｜一面の記事｜新聞部の土屋が、下書きを見せてくれた。見出しは「野球部の新星」。少し大げさだ。｜そのまま載せてもらう｜?50 F3 b10 || F1.5 e-1 b8｜記事は評判になり、応援が増えた。||「天狗になるなよ」と、監督に記事を突き返された。｜事実だけに直してもらう｜F1 e1 m1 b6｜地味な記事になった。だが、監督は「これでいい」とうなずいた。
+長尾 忍｜連続写真｜写真部の長尾が、あなたの連続写真を机に並べた。「いいときと悪いときで、ここが違う。自分では、気づきにくいでしょ」｜一枚ずつ見比べる｜f3.5 b10｜悪いときの癖が、はっきり写っていた。直すところがわかった。｜写真をもらって帰る｜f1.5 b6｜部屋の壁に、いいときの一枚を貼った。
+不破 迅｜抜けない打球｜試合のあと、不破が声をかけてきた。「打球がどこへ飛ぶかは、打つ前にだいたいわかる。俺は、いつも2歩先に動いてる。{?投手の配球|打者の構え}を見ればいい」｜読み方を聞く｜f3 a1 b10｜打球の方向を、打つ前に読む。守備の考え方が変わった。｜「次は、その上を行く」｜m2 b6｜「楽しみにしてる」不破は、にやりと笑った。
+綾瀬 司｜カーブの秘密｜綾瀬が、ボールを指でくるくる回しながら言った。「速い球は、いつか打たれる。でも、タイミングを外す球は、わかっていても打てない」｜握りを見せてもらう｜?60 f3.5 b10 t1 || f1.5 b6｜「一回だけだよ」綾瀬は、手首の使い方まで見せてくれた。||「企業秘密」綾瀬は笑って、少しだけヒントをくれた。｜{?自分の決め球の話をする|狙い球の話をする}｜m2 b8｜技巧派の考え方は、聞いているだけでおもしろい。
+鬼塚 烈｜むき出しの闘志｜鬼塚が、試合のあとに詰め寄ってきた。「今日のお前との勝負は、俺の負けだ。認める。だが、次は絶対に負けねえ。逃げるなよ」｜「いつでも来い」｜m3 b10 t3｜あの目を思い出すと、練習に力が入る。｜肩の強さの秘密を聞く｜?50 f3 b10 || m1 b3｜鬼塚は意外にも、ていねいに教えてくれた。「強いやつとやりたいだけだ」||「教えるか、ばか」当たり前だった。
+雪村 透｜一歩目｜雪村が、塁間に線を引いた。「速さは、足の速さじゃない。一歩目だ。投手のどこを見ているか、知りたいか？」｜教わる｜f3.5 b10 t4｜{?走者に何を見られているかがわかった。けん制と足の運びが変わった|投手の肩と膝。見るところがわかると、スタートが変わった}。｜「自分で見つける」｜m2 a1 b5｜雪村は、楽しそうにうなずいた。
+獅子堂 豪｜大黒柱｜鷹ノ宮の獅子堂は、投げて、打って、チームを背負っている。「全部、俺がやるしかないと思ってた。…お前のチームは、いいな。仲間を信じてる顔をしてる」｜「お前の仲間も、同じ顔をしてる」｜m3 b12｜獅子堂は、はっとした顔でベンチを振り返った。｜体づくりの話を聞く｜f3 b8｜投打の両方をこなす体は、けた違いの練習でできていた。
+葉山 楓｜三振しない男｜葉山が言った。「三振しないこつ？ かんたんだよ。2ストライクからは、別の打者になるんだ」｜くわしく聞く｜f3.5 b10 t2｜バットを短く持ち、打つ位置を体に近づける。{?打者にやられていやなことが、よくわかった|追いこまれてからの粘りが変わった}。｜「次の対戦が楽しみだ」｜m2 b6｜「お手やわらかに」葉山は、にこにこしていた。
+伊吹 颯｜ボール一個｜伊吹が、ホームベースの端にボールを置いた。「ここと、ここ。ボール一個ぶんの違いで、打者は手が出なくなる。俺は、それだけで生きてる」｜出し入れを見せてもらう｜f3.5 b10｜横手からの球が、ベースの端をかすめていく。{?制球の考え方が変わった|きわどい球の見極めが変わった}。｜速い球の話をする｜m1.5 b5｜「速さは、うらやましいよ。でも、俺は俺だ」
+龍崎 蓮司｜勝負どころ｜龍崎が言った。「大事な場面で震えるのは、ふつうだ。俺も震える。違うのは、震えたまま動けるかどうかだけだ」｜その言葉を胸に刻む｜m4 b10 t0｜次の勝負どころで、あの言葉を思い出した。｜「俺は震えない」と強がる｜m1.5 b6｜「じゃあ、もっとすごいな」龍崎は笑った。
+天城 昴｜弱点の表｜天城が、手帳を開いて見せた。あなたの弱点が、細かく書かれている。「見せても平気だよ。わかっていても、直せないのが弱点だからね」｜その場で全部覚える｜f3 a2 b10｜敵に教わるとは。だが、直すところは、はっきりした。｜「次に会うときは、書き直しになる」｜m2.5 b8｜「それは楽しみだ」天城は、眼鏡を押し上げた。
+白鳥 尚｜鉄腕の練習｜白鳥が言った。「連投できる体は、冬に作る。うちの練習、1日だけ混ざってみるか？ きついぞ」｜混ざる｜f3.5 b10 h-18 l10 i1.2 t5｜けた違いの走り込みだった。強さの理由が、体でわかった。｜話だけ聞く｜f1.5 b5｜練習の中身を、ノートに書きとめた。
+槙原 仁｜三振かホームラン｜槙原が、豪快に笑った。「俺は、当てにいったことがない。三振か、ホームランだ。お前も一度、{?何も考えずに投げてこい。俺が打席に立つ|何も考えずに振ってみろ}」｜{?思い切り投げる|何も考えずに振る}｜?50 f3.5 m1 b10 || f1 b6｜{?自分でも驚くような球が行った。槙原のバットが空を切った|打球は、見たこともないところまで飛んだ}。||{?力んで、とんでもないところへ行った|空振りで、しりもちをついた}。槙原は、腹を抱えて笑った。｜「俺は確実にいく」｜a1.5 b4｜「つまらんやつだな」槙原は、それでも楽しそうだった。
+神代 律｜勝たせる術｜明峰学園の神代は、派手な選手ではない。それでも、彼のチームは勝つ。「9人が、同じ絵を見ているかどうかだよ。うまい選手を集めるより、そのほうが強い」｜チームに持ち帰って話す｜f3 m1.5 b10｜ミーティングで話すと、監督が深くうなずいた。｜くわしく聞く｜m2 a1 b8｜声のかけ方、守備位置の合図。小さなことの積み重ねだった。
+陣内 暁｜1学年下の怪物｜陣内の球は、うなりを上げていた。「先輩たちの時代は、もう終わりです」そう言う目は、真剣だった。｜「終わらせてみろ」と{?投げ合う|打席に立つ}｜?50 f3 m2 b10 || f2 m1 b8｜先輩の意地を見せた。陣内は帽子を取った。「…まだ、終わってませんでした」||力でねじ伏せられた。だが、この悔しさは、いい燃料になる。｜球の速さの秘密を聞く｜f2.5 b6｜「毎日、タイヤを引いてます」意外と、地道な答えだった。
+比嘉 海斗｜浜の遠投｜比嘉が、遠くを見ながら言った。「島には、グラウンドが一つしかなかった。だから、浜で投げた。砂の上で投げると、足腰が勝手に強くなるんだ」｜砂の上の投げ方を教わる｜f3.5 b10 h-6｜足場が悪いほど、体の軸が大事になる。肩の使い方が変わった。｜島の野球の話を聞く｜m2 b8｜同じ野球でも、育ち方は人それぞれだ。
+津田 浩｜最初の握り｜少年野球の津田コーチが、小さなバットを出してきた。あなたが最初に握った1本だ。「覚えているか。最初の日、お前は握り方が逆だった」｜握りから見直してもらう｜f3.5 b10｜知らないうちに、握りが変わっていた。直すと、{?指のかかり|バットの出}が変わった。｜昔話をする｜m2.5 b10｜野球を始めたころの、ただ楽しかった気持ちを思い出した。
+荻原 進｜名将の採点｜中学のクラブの荻原監督が、試合を見に来ていた。「60点だ。技術は伸びた。だが、中学のころの思い切りがなくなった」｜「何が足りませんか」と聞く｜?60 f3 a2 b10 || m-.6 a2 b6｜厳しいが、的を射た言葉だった。迷いが晴れた。||言葉が頭から離れず、しばらく考えこんでしまった…。｜「次は100点を見せます」｜m2 b6｜「口で言うのは、ただだ」それでも監督は、少し笑った。
+野々村 茂｜腰で振れ｜野々村さんが、庭で待っていた。「腰で振れ、腰で。…と言い続けて10年だ。今日は、わしの知っていることを全部話す」｜全部聞く｜f3.5 b10 h-4｜足の裏から腰、腰から腕へ。力の通り道が、やっと体でわかった。｜「もう、わかってるよ」｜a1 b-3｜野々村さんは、少しさびしそうに笑った。
+宗像 清｜進路の日｜中学の担任の宗像先生に会った。「君が進路を決めた日のことを覚えているよ。迷って、迷って、最後は自分で決めた。あの顔は、よかった」｜今の迷いを打ち明ける｜m3.5 b10｜「あのときと同じだ。自分で決めなさい。君は、それができる」｜近況だけ話す｜m1.5 b6｜先生は、うれしそうに聞いてくれた。
+安西 光｜甲子園の土｜同じ中学から甲子園へ行った安西さんが、小さなびんを見せてくれた。中には、黒い土。「あそこは、最後まで走れたやつだけが立てる場所だった」｜夏を戦い抜く体の作り方を聞く｜f3.5 m1 b10｜夏の連戦をどう乗り切ったか。具体的な話が、何よりの教科書だ。｜土をじっと見る｜m3 b8｜いつか、自分の手ですくいたいと思った。
+国分 昭｜町の誇り｜少年野球連盟の国分会長が言った。「子どもたちに、話をしてやってくれんか。君のプレーを見て、野球を始めた子がいるんだ」｜野球教室を手伝う｜f3 m2 b10 h-4｜目を輝かせる子どもたちに、背すじが伸びた。地元の新聞にも載った。｜「大会が終わってから」｜m1 b3｜「そうか、そうだな。待っておるよ」
+母｜朝4時半｜ある朝、早く目が覚めた。台所には、もう明かりがついている。母が、弁当をつめていた。毎朝、この時間から。｜「いつもありがとう」と言う｜m2.5 f3 b12｜母は「どうしたの、急に」と笑った。その日の弁当は、いつもより重かった。｜黙って、弁当箱を自分で洗う｜m2 f2 b10｜その日から、弁当箱は自分で洗うことにした。
+兄｜兄の後悔｜兄が、缶コーヒーを片手に言った。「俺は高校のとき、遊びを優先して、最後の夏はベンチの外だった。お前には息抜きを教えてるつもりだったが…やりすぎるなよ」｜「練習を見てくれよ」と頼む｜f3.5 b12 h-4｜兄は、照れくさそうにグラブを持った。元球児の目は、確かだった。｜一緒に遊びに行く｜m1 h8 e-1 b8｜楽しかった。だが、兄の言葉が、少しだけ引っかかった。
+姉｜看護の教科書｜姉が、ぶ厚い教科書を開いて見せた。「肩とひじのところ、付せんを貼っておいたよ。あんたの体のこと、勉強のついでに調べたの」｜一緒に読む｜f3 m1 b10｜自分の体の仕組みを知ると、ケアの意味がわかった。｜「あとで読む」｜b2｜教科書は、机の上に積んだままになった。
+弟｜同じ背番号｜弟が、少年野球のユニフォームを着て見せた。背番号は、あなたと同じだ。「監督に頼んで、同じ番号にしてもらったんだ！」｜キャッチボールをする｜m3.5 b12 h-3｜弟の球は、まだ山なりだ。それでも、見られていると思うと、背すじが伸びる。｜頭をなでる｜m2 b8｜弟は、くすぐったそうに笑った。
+妹｜辛口の応援｜妹が、あなたの試合の成績を全部言えることを知った。「べ、別に応援してるわけじゃないから。友だちに聞かれるから、覚えてるだけ」｜「次は見に来いよ」｜m3 b10｜妹は「気が向いたらね」と言った。次の試合、いちばん前で見ていた。｜からかう｜?40 m2 b8 || b-8｜妹は真っ赤になって、クッションを投げてきた。それでも、少し仲よくなれた。||「もう知らない！」しばらく口をきいてくれなかった。
+祖父｜70年前の夏｜祖父の昔話が、今日は少し違った。「わしは、最後の夏に大事な場面で{?四球を出した|三振した}。70年たっても、夢に見る。お前は、悔いを残すなよ」｜最後まで聞く｜m3.5 b12｜悔いの重さを知っている人の言葉は、胸の奥まで届いた。｜「じいちゃんの分まで」と言う｜m3 b10｜祖父は、目を細めて何度もうなずいた。
+祖母｜手ぬいのお守り｜祖母が、手ぬいのお守りをくれた。中には、小さく折った紙。「けがをしませんように」と、ていねいな字で書いてある。｜かばんにつける｜f3 m1.5 b12｜不思議と、体が軽くなった気がする。｜好物を作ってもらう｜f3.5 b10｜祖母の料理は、どんな栄養食よりも力が出る。
+叔父｜会社の応援団｜叔父が、会社の同僚を10人連れて試合を見に来た。手作りの横断幕まである。少し、恥ずかしい。｜手を振って応える｜f3 m1.5 b10｜叔父たちは大騒ぎだった。おかげで、スタンドがにぎやかになった。｜見ないふりをする｜m.5 b-2｜叔父は、少ししょんぼりしていたらしい。
+相沢 直樹｜50メートル｜サッカー部の相沢と、ついに50メートルの勝負をすることになった。クラスのみんなが見ている。｜全力で走る｜?50 f3 m1.5 F.5 b10 || f2 b10｜胸の差で勝った！ 相沢は「次はサッカーで勝負だ」と悔しがった。||わずかに負けた。相沢の走りを見て、こつを一つ盗んだ。｜「野球で勝負だ」と逃げる｜m.5 b-2｜「ずるいぞ」クラスに笑いが起きた。
+広瀬 美月｜腕の振り｜陸上部の広瀬が、あなたの走りを動画に撮ってくれた。「上体が早く起きすぎ。スタートから10歩は、地面を見て」｜直るまで教わる｜f3.5 b10 h-5｜塁間のタイムが縮んだ。専門家の目は、さすがだ。｜動画だけもらう｜f1.5 b5｜自分の走りを、初めて外から見た。
+岩崎 徹｜軸｜柔道部の岩崎が、あなたの肩を軽く押した。それだけで、体がぐらつく。「軸がないと、力は逃げる。畳の上で、立ち方から教えてやるよ」｜道場で教わる｜f3.5 b10 h-5｜何度も転がされた。帰るころには、立ち方が変わっていた。｜話だけ聞く｜f1.5 b5｜体の中心を意識するだけでも、違いがある。
+松永 伸｜新作の夜｜松永が、新作のゲームを持ってきた。「今日、うちで徹夜でやろうぜ。…って言おうと思ったけど、試合、近いんだっけ」｜「試合のあとに、思い切りやろう」｜m2 f2 b10｜「じゃあ、勝って来いよ。負けたら、やらせないからな」いい約束ができた。｜徹夜する｜m1 h-15 e-1.5 b10｜最高に楽しかった。翌日の練習は、最悪だった。
+辻 悠里｜テスト前｜学級委員の辻が、ノートのコピーをくれた。大事なところに、赤い線が引いてある。「野球部が赤点で大会に出られないなんて、クラスの恥だからね」｜まじめに勉強する｜f3.5 m1 b10 h-3｜テストを乗り切った。監督も担任も、機嫌がいい。｜コピーだけもらっておく｜?50 f1.5 b4 || e-1.5 b-4｜一夜づけで、なんとかなった。||赤点すれすれだった。辻にも監督にも、しぼられた。
+北条 環｜一冊の本｜図書委員の北条が、古い本を差し出した。「負けた試合のあとに読む本、だよ。勝った人の話より、負けた人がどう立ち上がったかのほうが、役に立つと思って」｜読む｜m4 b10｜何度も読み返した。負けることが、前ほど怖くなくなった。｜感想を話し合う｜m3 b10｜本の話をすると、北条は別人のようによくしゃべった。
+南 沙織｜通知表｜担任の南先生に呼ばれた。「野球を頑張っているのは知っています。だからこそ、勉強も手を抜かないで。野球しか残らないのは、あとでつらいわよ」｜勉強の計画を立てる｜f3 m1.5 b10 h-3｜先生と一緒に、無理のない計画を作った。評価が上がった。｜「野球で生きていきます」｜?35 m2.5 b6 || e-1.5 m-.5 b-5｜「…その覚悟なら、応援するわ」先生は、長いため息をついた。||「甘い」と一喝された。監督にも話が伝わった。
+古賀 清志｜保健室｜保健室の古賀先生が言った。「野球部は、痛くても言わない子が多い。君もそうだろう。ここでは、強がらなくていいんだよ」｜正直に体の状態を話す｜f3.5 m1 b10｜小さな違和感のうちに、手当てができた。｜「大丈夫です」｜l5 b-2｜先生は、何も言わずに湿布を1枚くれた。
+林 春香｜食事の記録｜家庭科の林先生が、あなたの食事の記録を見て、赤ペンを走らせた。「練習量に、食べる量が追いついていません。このままだと、夏にやせますよ」｜献立を作ってもらう｜f3.5 b10｜食べる量と中身を変えた。練習の後半でも、ばてなくなった。｜「食べてます」と言い張る｜b-3｜先生は、赤ペンで大きく「？」と書いた。
+土井 正｜学校の記録｜体育の土井先生が、ストップウォッチを手に待っていた。「野球部の意地を見せろ。学校の記録を、抜いてみろ」｜記録に挑む｜?45 f3.5 F1 m1.5 b10 h-15 l6 || f2.5 b8 h-15 l6 i.8｜学校の新記録！ 先生は飛び上がって喜んだ。||あと一歩届かなかった。足がつりそうだ。｜ほどほどに走る｜f1 b-2 h-6｜「野球部は、そんなものか」先生は不満そうだった。
+柴田 響｜ライブの夜｜軽音楽部の柴田が、チケットをくれた。「今夜、うちのバンドが出る。お前の応援歌を作ったんだ。聞きに来いよ」｜1曲だけ聞いて帰る｜m3 b10｜へたくそだが、熱い歌だった。口ずさむと、力が出る。｜最後まで聞いて、打ち上げにも出る｜m2 h-12 e-1 b10｜楽しい夜だった。翌朝、起きられなかった。｜行かない｜b-6｜柴田のギターは、その夜、少し元気がなかったらしい。
+大場 誠司｜壮行会｜生徒会長の大場が、壮行会の台本を見せてくれた。「全校生徒の前で、ひとこと頼むよ。短くていい。本気のやつを」｜本気で話す｜?70 f3 m2 b10 || f1.5 m1 b8｜体育館が、割れるような拍手に包まれた。||緊張して、かんでしまった。それでも、温かい拍手が起きた。｜主将に任せる｜b2｜壇の下から、仲間の言葉を聞いた。
+麻生 千夏｜水の中｜水泳部の麻生が、プールサイドで手招きした。「オフの日に泳ぐと、肩が楽になるよ。野球部の人、みんな肩が硬いから」｜泳ぎ方を教わる｜f3 l-10 b10｜水の中では、肩がよく回る。疲れも、驚くほど抜けた。｜肩の体操だけ教わる｜f1.5 l-5 b6｜毎晩の体操に、一つ加えた。
+氏家 悟｜計ってみる｜科学部の氏家が、自作の装置を抱えてきた。「君の{?球の回転|スイングの速さ}を計らせて。データがあれば、もっとよくなるはずなんだ」｜何度も計ってもらう｜f3.5 b10 h-4｜数字で見ると、いいときと悪いときの違いが一目でわかった。｜「感覚でやるからいい」｜b-3｜氏家は、装置を抱えたまま肩を落とした。
+権田 松吉｜出世払い｜定食屋の権田のおやじが、山盛りのどんぶりを置いた。「代金は出世払いだ。プロになったら、色紙の1枚も書いてくれりゃいい」｜ありがたく食べる｜f3.5 m1 b12｜腹の底から、力が湧いてきた。この味は、一生忘れない。｜「ちゃんと払います」｜f2 e.5 b6｜「まじめなやつだ」おやじは、小鉢を一つおまけしてくれた。
+川端 喜一｜グラブの型｜スポーツ用品店の川端さんが、あなたのグラブを手に取った。「いい型になってきた。だが、ここが浅い。持ち主の捕り方の癖が、そのまま出るんだよ」｜型を直してもらい、捕り方も直す｜f3.5 b10｜グラブと捕り方が、ぴたりと合った。球が、吸いこまれるように入る。｜手入れの仕方を教わる｜f2 b8｜油の量、ひもの締め方。道具が応えてくれるようになった。
+三浦 作造｜最後の1球｜バッティングセンターの三浦さんが、閉店のあとにマシンを動かしてくれた。「金はいらん。そのかわり、最後の1球まで、目を切るな」｜閉店後に打ちこむ｜f3.5 b10 h-6｜「今のだ」三浦さんの声が飛ぶ。球の見え方が変わってきた。｜社会人時代の話を聞く｜m2 a1 b8｜仕事のあとに練習した日々の話は、重かった。
+児玉 留吉｜交互浴｜銭湯の児玉さんが、番台から声をかけた。「熱いのに3分、水に1分。それを3回だ。だまされたと思ってやってみな」｜言われた通りにする｜f3.5 h6 b10｜翌朝、足が軽い。昔からの知恵は、ばかにできない。｜熱い湯にだけ入る｜h4 b3｜それでも、いい湯だった。
+榎本 さち｜当たり棒｜駄菓子屋の榎本のおばちゃんが、古い写真を見せてくれた。泥だらけの小さな子が、アイスの当たり棒を掲げている。あなただ。「あんたは昔から、ここ一番で当てる子だったよ」｜昔話に付き合う｜m3.5 b12｜自分では忘れていたことを、覚えていてくれる人がいる。｜アイスを1本買う｜?30 m3 h5 b10 || m1.5 h5 b8｜当たりだった！ おばちゃんは手をたたいて喜んだ。||はずれだった。「大会まで、運はとっておきな」
+飯島 透｜40年前の決勝｜床屋の飯島さんが、はさみを動かしながら言った。「40年前、あんたの学校は決勝まで行ったんだ。最後は1点差。町じゅうが泣いたよ」｜くわしく聞く｜m3 a1 b10｜自分の着ているユニフォームの重さを、初めて知った。｜「今年は勝ちます」｜m2.5 F.5 b8｜「言ったね。町じゅうに言いふらすよ」
+神主さん｜おみくじ｜神主さんが言った。「おみくじを引いていきなさい。ただし、何が出ても、やることは同じですよ」｜引く｜?50 m3.5 b10 || m1 b8｜大吉だった。足取りが軽くなった。||凶だった。「凶は、これより下がないということ。あとは上がるだけです」｜引かずに手を合わせる｜m2.5 b8｜静かな境内で、気持ちが整った。
+日下部 実｜朝刊の道｜新聞販売店の日下部さんが言った。「配達の道を、一緒に走ってみるか。坂が3つある。うちの若いのは、これで足腰ができた」｜夜明け前に走る｜f3.5 b10 h-8｜夜明けの町を走るのは、気持ちがよかった。坂は、きつかった。｜道だけ教わる｜f1.5 b5｜自分の朝の走りに、坂を一つ加えた。
+太田 幸子｜野菜の袋｜八百屋の太田さんが、袋いっぱいの野菜を持たせてくれた。「うちの子も、昔は野球をやってたんだよ。あんたを見てると、思い出してねえ」｜話を聞いて、野菜を全部食べる｜f3.5 m1 b12｜苦手な野菜も残さず食べた。体の調子がいい。｜礼を言って受け取る｜f2 b8｜家に帰ると、母が喜んだ。
+難波 竜｜替え玉の掟｜ラーメン屋の難波の大将が、腕を組んだ。「替え玉5つで、ただにしてやる。ただし、明日の練習を休んだら、倍の値段だ」｜挑む｜?50 f3.5 h5 b10 || h-10 e-1 b8｜食べ切った！ 大将は「いい体になるぞ」と笑った。||4つ目で動けなくなった。翌日の練習は、腹が重くて散々だった。｜ふつうに1杯食べる｜f1.5 h4 b5｜うまい1杯で、十分だった。
+芦田 文｜昔の連続写真｜古本屋の芦田さんが、古い野球雑誌を取り置いてくれていた。50年前の名選手の連続写真が、何ページも続いている。｜閉店まで読みふける｜a3 m1.5 b10｜時代が違っても、いい動きは同じだ。大事なことは、昔から変わらない。｜買って帰る｜a2 b8｜「まいど。次も、探しておくよ」
+小松 巌｜後援会の夜｜小松会長が、後援会の集まりにあなたを呼んだ。大人たちが、口々に言う。「今年こそ」「頼むぞ」期待が、肩にのしかかる。｜「必ず応えます」と宣言する｜?50 F3 m2 b10 || F1.5 m-.8 b6｜言葉にしたことで、腹がすわった。||言ってしまった言葉が、あとから重くなってきた…。｜「精一杯やります」とだけ言う｜m1.5 F1 b6｜小松会長は、うなずいた。「それでいい」
+的場 進｜町の評判｜タクシーの的場さんが、窓を開けて言った。「あんたの評判、すごいよ。尾ひれもついてるけどね。プロのスカウトが毎日来てることになってる」｜笑って受け流す｜m2 F1.5 b8｜噂は噂だ。やることは変わらない。｜噂を広めてもらう｜?45 F3 b10 || F1 e-1.5 b6｜噂が噂を呼んで、本当に見に来る人が増えた。||「浮かれるな」監督の耳に入ってしまった。
+森 千代｜毎朝のベンチ｜公園の森さんは、毎朝、同じベンチであなたの練習を見ている。「うちの人も、野球が好きでねえ。いなくなってからも、ここに来ると、声が聞こえる気がするの」｜明日も、ここで練習する｜m3.5 b12｜誰かが見ていてくれる。それだけで、練習に気持ちが入る。｜隣に座って話を聞く｜m3 b12｜ご主人の思い出話は、やさしい野球の話だった。
+根岸 徹｜土の声｜河川敷の根岸さんが、トンボを渡してくれた。「グラウンドを自分でならすと、打球のはね方がわかるようになる。土の声を聞くんだ」｜毎週、整備を手伝う｜f3.5 e.5 b10 h-5｜土の固さで、はね方が変わる。守備の読みが変わった。｜話だけ聞く｜f1.5 b5｜次から、グラウンドの土を見るようになった。
+城戸 昇｜大人の変化球｜草野球の城戸さんが言った。「うちの投手は50歳だが、変化球だけは一級品だ。打ってみるか」遅い。なのに、当たらない。｜打てるまで粘る｜f3.5 b10 h-5｜{?打者を崩すとはどういうことか、打席で学んだ|ひきつけて打つこつを、体で覚えた}。｜守備で混ぜてもらう｜a2 m1 b8｜大人たちは、楽しそうに野球をしていた。
+梶 一郎｜体からの手紙｜整形外科の梶先生が、画像を指さした。「ここに、小さな炎症がある。今なら2週間で消える。無理をすれば、半年かかる。選ぶのは君だ」｜言われた通りに抑える｜f3.5 m1 l-15 b12｜2週間後、違和感はきれいに消えていた。｜「大会が近いんです」｜a2 l12 i1 b-4｜練習を続けた。痛みは、少しずつ増している気がする…。
+早見 涼子｜股関節｜理学療法士の早見さんが、あなたを床に寝かせた。「股関節が、半分しか使えていない。ここが動けば、投げるのも打つのも守るのも、全部変わるよ」｜毎日のメニューをもらう｜f3.5 a1.5 b10｜2週間で、一歩目が変わった。体の使い方の根本が変わった。｜その場だけやる｜f1.5 b4｜続けなければ、元に戻るらしい。
+巽 剛｜あと2回｜ジムの巽さんが、バーベルの横で腕を組んだ。「あと2回。そこからが筋トレだ。つぶれても、俺が支える」｜限界まで追いこむ｜f4 b10 h-18 l10 i1.1｜腕が震えた。上がった瞬間、巽さんが吠えた。「それだ！」｜余力を残してやめる｜f1.5 b3 h-8｜「安全第一も、悪くはない。伸びは遅いがな」
+木下 彩｜練習後30分｜管理栄養士の木下さんが、時計を指さした。「練習が終わって30分。ここで何を食べるかで、明日の体が決まります」｜毎日の補食を決める｜f3.5 a1 b10｜おにぎりと牛乳。小さな習慣で、疲れの残り方が変わった。｜メモだけ取る｜f1.5 b5｜できる日だけ、やってみることにした。
+氷川 静｜一本の鍼｜鍼灸師の氷川先生が言った。「少しひびきますよ。合えば、体が別人のように軽くなる。合わなければ、2、3日だるい」｜打ってもらう｜?55 f4 h10 b10 || h-10 b6｜体が、羽のように軽い。こんなに違うものか。||体がだるい。合わない日だったらしい。｜今日はマッサージだけ｜f2 b6｜それでも、十分に楽になった。
+野上 葵｜吐く息｜ヨガの野上先生が、静かに言った。「息を吐ききってください。もっと。…はい、今、肩が下がりましたね。それが、力の抜けた状態です」｜呼吸を覚える｜f3.5 m1.5 b10 t8｜{?投げる前|打席に入る前}に、一つ息を吐く。それだけで、体の軸が落ち着く。｜柔軟だけ教わる｜f2 l-5 b6｜体が、少しやわらかくなった。
+橋爪 学｜決まりごと｜スポーツ心理の橋爪先生が言った。「本番で力を出す人は、毎回、同じ動作をしています。あなただけの決まりごとを、作りましょう」｜一緒に作る｜m4 b10 t8｜{?帽子のつばに触れ、息を吐き、ミットを見る|バットで地面を2回たたき、息を吐き、投手を見る}。それだけで、いつもの自分に戻れる。｜「緊張しないので」と断る｜m.5 b-3｜「それは、すばらしい。本当なら、ですが」
+堂本 一馬｜一つだけ｜OBの堂本さんが、母校のグラウンドに顔を出した。「一つだけ教える。{?投げる前に、打者の足を見ろ。狙いは、足に出る|球は、目で追うな。来るところで待て}。あとは、自分で盗め」｜その一つを、ひたすら練習する｜f4 b10 h-5｜意味がわかるまで、1週間かかった。わかったとき、見える景色が変わった。｜練習を見て盗む｜a2.5 m1 b8｜プロの準備のていねいさに、驚いた。
+嵐山 鉄也｜辛口｜元プロの嵐山さんが、あなたのプレーを見て言った。「うまい。だが、こわくない。相手がいやがることを、何一つしていない」｜「どうすれば、こわくなれますか」｜m3 a2 b10 t9｜「迷わないことだ。迷いは、相手に見える」目の前が開けた気がした。｜むっとして言い返す｜?40 m2.5 b8 || m-.5 b-6｜「その顔だ。その顔で、やれ」嵐山さんは、うれしそうだった。||「言い返すなら、プレーでやれ」ぐうの音も出なかった。
+蛭田 剛｜立ち姿｜蛭田スカウトが、ネット裏から降りてきた。「数字はどうでもいい。{?マウンド|打席}での立ち姿がいい。40年やっていると、それだけでわかる」｜「何が見えるんですか」と聞く｜f3 m2.5 b10｜「自分を信じているかどうかだ」その言葉は、お守りになった。｜黙って頭を下げる｜f2.5 m1.5 b8｜蛭田スカウトは、手帳にひとこと書きこんだ。
+丹羽 智｜もう一つの道｜大学野球の丹羽監督が言った。「プロだけが道じゃない。うちで4年、体と頭を作ってからでも、遅くない。そういう選手を、何人も送り出してきた」｜くわしく話を聞く｜f3 m2 b10｜道は一つではない。そう思うと、肩の力が抜けた。｜「プロ一本です」と答える｜m2.5 F1 b6｜「その気持ちも、大事にしなさい」丹羽監督は、名刺を置いていった。
+薬師寺 徹｜仕事のあとで｜社会人野球の薬師寺さんは、朝から夕方まで働いて、夜に練習する。「時間がないから、1球も無駄にできない。お前らは、時間があるぶん、甘い」｜夜の練習に混ぜてもらう｜f3.5 m2 b10 h-16 l8 i1｜大人たちの練習は、短くて、濃かった。1球の重さが違う。｜話を聞くだけにする｜m2.5 b6｜明日からの練習の、1球ずつを大事にしようと思った。
+榎 雄大｜あきらめの悪い男｜独立リーグの榎さんは、30歳を過ぎても夢を追っている。「給料は安い。バスで寝る。それでも、野球ができる。お前は、野球が好きか？」｜「好きです」と答える｜m4 b10｜当たり前の気持ちを、口に出したのは久しぶりだった。｜練習を見せてもらう｜a2.5 m1.5 b8｜1球にかける必死さが、まるで違った。
+戸田 健｜取材ノート｜地方紙の戸田記者が、ノートを開いた。「記事にする前に、一つ聞かせてくれ。君は、どんな選手になりたい？」｜本音で答える｜?65 F3 m2 b10 || F1.5 m1 b8｜記事は、あなたの言葉をそのまま見出しにした。町で声をかけられることが増えた。||うまく言葉にならなかった。それでも、ていねいな記事になった。｜「書かないでください」｜m1 b-3｜「めずらしい子だな」戸田記者は、ペンを置いた。
+槇 涼｜全国の特集｜野球雑誌の槇さんが言った。「全国の有望選手の特集に、君を入れたい。ただ、載れば、相手校は君を研究してくる。それでもいいかい？」｜載せてもらう｜?55 F4 m1.5 b10 || F3 m-.8 b8｜全国に名前が出た。研究されても、それを上回ればいい。||載ってから、相手の攻め方が変わった。少し苦しい…。｜夏が終わるまで待ってもらう｜m2 e1 b6｜「わかった。その代わり、夏は必ず書かせてくれよ」
+志村 正｜審判の目｜審判の志村さんが、ホームベースの後ろに立たせてくれた。「ここから見ると、どう見える？ きわどい球は、{?投手と捕手で作る|見送り方で変わる}ものなんだよ」｜審判の位置から100球見る｜f3.5 b10｜{?どこに投げれば手が上がるかが、わかってきた|ストライクとボールの境目が、はっきり見えてきた}。｜規則の話を聞く｜m2 a1 b8｜知らなかった決まりが、いくつもあった。
+韮崎 修｜合う道具｜用具メーカーの韮崎さんが、{?グラブ|バット}をいくつも並べた。「重さ、長さ、握りの太さ。少し違うだけで、別の道具です。全部、試してみましょう」｜全部試す｜f3.5 b10 h-4｜これだ、という一つがあった。{?指先の感覚|打球の音}が違う。｜今の道具を見てもらう｜f2 b6｜「大事に使っていますね。なら、これが合っています」
+朝比奈 亮｜2センチ｜動作解析の朝比奈さんが、画面にあなたの骨組みを映した。「{?球を放す位置が、あと2センチ前なら|踏み出す足が、あと2センチ内側なら}、力が逃げない。数字で見ると、こうなる」｜2センチを直す練習をする｜f4 b10 h-6｜たった2センチ。それで、{?球の伸び|送球の強さ}が変わった。｜データだけもらう｜f2 b6｜数字を見ながら、自分で直してみることにした。
+阿久津 鷹｜優勝投手の指先｜元甲子園の優勝投手、阿久津さんが、ボールをそっと握らせてくれた。「指先の感覚は、言葉にしにくい。だから、手を添える。…この力加減だ」｜感覚を体に刻む｜f4 b12 h-4｜抜く、切る、押しこむ。指先に、新しい感覚が生まれた。｜甲子園の話を聞く｜m3 b10｜「あのマウンドは、広くて、静かだったよ」
+能勢 一郎｜角度｜元プロの能勢さんは、小さな体だ。それでも、打球は誰よりも遠くへ飛ぶ。「力で飛ばそうとするな。バットの入る角度だ。ここを、こう」｜角度を体に覚えさせる｜f4 b12 h-5｜打球が、すっと上がるようになった。力はいらなかった。｜現役時代の話を聞く｜m3 b10｜「小さいから無理だと、1000回は言われたよ」
+金子 翔｜動体視力｜ゲームセンターの金子が言った。「このゲーム、動体視力の訓練になるぜ。プロもやってるらしい。朝までやれば、完璧だ」｜30分だけやる｜f3 b10｜目が、速い動きに慣れた気がする。ほどほどが肝心だ。｜朝までやる｜f1.5 h-15 e-1.5 b10｜目はよくなったかもしれない。体は、ぼろぼろだ。
+富樫 拓｜舞台の上｜バンドマンの富樫が言った。「舞台に立つ前は、俺も吐きそうになる。でも、最初の音を出したら、消える。お前の最初の1球も、同じだろ」｜その話をじっくり聞く｜m3.5 b10｜違う世界の勝負の話が、不思議と役に立った。｜ライブハウスで朝まで過ごす｜m2 h-14 e-1.5 b10｜熱い夜だった。翌日は、練習にならなかった。
+米田 寛｜校歌｜カラオケ仲間の米田が、マイクを渡してきた。「お前の学校の校歌、歌えるか？ 甲子園で勝ったら、歌うんだろ。今から練習しとけよ」｜校歌を1回だけ歌って帰る｜m2.5 f2 b10｜大声で歌うと、すっきりした。勝って歌う日を、思い描いた。｜延長して歌い続ける｜f2 h-10 e-1 b10｜のどがかれた。翌日、声が出なくて監督に怒られた。
+桃井 玲｜一枚の写真｜クラスの桃井が、あなたの練習中の写真をみんなに見せていた。真剣な顔の一枚だ。「これ、すごくない？ 学校じゅうに広めたいんだけど」｜「いいよ」と言う｜?55 F3 m1 b10 || F1.5 e-1 b8｜写真は評判になり、試合を見に来る生徒が増えた。||遊んでいるときの写真まで広まり、監督に呼び出された。｜「練習の写真だけにして」と頼む｜F1.5 b6｜「はーい」桃井は、ちゃんと約束を守ってくれた。
+堤 健吾｜元球児｜商店街の堤さんが、缶コーヒーを飲みながら言った。「俺はな、昔、ドラフト候補だったんだ。天狗になって、練習をなめた。気づいたら、何も残ってなかった」｜最後まで聞く｜m4 b12｜「俺みたいになるなよ」その言葉の重さが、やっとわかった。｜「うそでしょう」と笑う｜?40 m2 b8 || b-8｜堤さんは、古い新聞の切り抜きを出した。本当だった。||堤さんは、黙って去っていった。悪いことをした。
+園田 快｜待つ時間｜釣り仲間の園田と、川に糸を垂らした。1時間、何も起きない。「あせるなよ。来るときは、来る。{?打者との勝負も|打席で球を待つのも}、同じだろ」｜のんびり待つ｜m3.5 h6 b10｜浮きが沈んだ。大きな魚だった。待つことの意味が、少しわかった。｜釣りながら野球の話をする｜m2.5 b8｜園田は野球を知らないのに、いちばん大事なことを言う。
+ジョン・ハリス｜本場のやり方｜留学生のジョンが、大きな体でバットを構えた。「アメリカじゃ、まず強く振ることを教わる。当てるのは、そのあとさ。投げるのも同じ。まず、強く」｜本場のやり方で練習する｜f3.5 b10 h-6｜思い切りやることの気持ちよさを、思い出した。｜日本のやり方を教える｜m2 a1 b10｜「細かい！ でも、おもしろいね」ジョンは目を丸くした。
+陳 浩然｜海の向こうの甲子園｜留学生のチェンが言った。「台湾でも、みんな甲子園を見ているよ。ぼくのおじいさんは、昔の台湾の代表の話を、何度もしてくれた」｜その話を聞く｜m3 f2 b10｜野球は、海を越えてつながっている。｜一緒に練習する｜f3.5 b10 h-5｜チェンの動きは、やわらかかった。
+大塚 翔太｜ファン第1号｜少年野球の翔太が、色紙とペンを持って走ってきた。「サインください！ プロになったら、高く売れるから！」正直だ。｜ていねいに書く｜m3.5 b12｜初めてのサインは、へたくそだった。翔太は、宝物のように抱えて帰った。｜「プロになってからな」｜m2.5 b8｜「じゃあ、ぜったいなってよ！」約束が一つ増えた。`.split('\n').forEach(l=>{const a=l.split('｜'),o=[];for(let i=3;i<a.length;i+=3)o.push([a[i],a[i+1],a[i+2]]);STORY[a[0]]={t:a[1],one:1,ch:[{s:2,t:a[1],x:a[2],o}]}});
+// 出来事（人に関係しないもの）
+const EV=[
+ {id:'meal',w:'監督',img:'bucket',t:'「体を大きくしろ」監督から、どんぶり飯3杯の食トレを言い渡された。',o:[['食べきる',()=>{S.wt=Math.min(110,S.wt+1);gr('pow',1);hpAdd(8);return'体重が1kg増え、パワーがついた。'}],['少なめにしてもらう',()=>{ev(-.8);return'評価が少し下がった。'}]]},
+ {id:'glove',w:'先輩',img:'glove',c:()=>grade()===1,t:'部室に、先輩のグラブが泥だらけのまま置かれている。',o:[['磨いておく',()=>{ev(1.4);return'気配りが監督の目に留まった。'}],['自分の道具を手入れする',()=>{gr('fld',.5);return'道具を大事にすると、守備も伸びる。'}]]},
+ {id:'rain',w:'',img:'notice',t:'雨でグラウンドが使えない。室内でできることは…',o:[['ミーティングで野球を学ぶ',()=>{gr('men',.9);ev(.4);return'野球の理解が深まった。'}],['階段ダッシュ',()=>{hpAdd(-8);gr('spd',.6);gr('sta',.6);return'下半身を鍛えた。'}]]},
+ {id:'rake',w:'',img:'rake',c:()=>grade()===1,t:'練習後、1年生でグラウンド整備。誰よりも丁寧にやる？',o:[['最後まで残ってならす',()=>{hpAdd(-5);ev(1.1);return'その姿勢が評価された。'}],['手早く済ませる',()=>{hpAdd(3);return'早めに帰った。'}]]}];
+const relOf=i=>S.rel[i]||(S.rel[i]={b:0,n:0,d:-99}),stageOf=b=>b>=90?4:b>=70?3:b>=45?2:b>=20?1:0,metN=()=>Object.keys(S.rel||{}).length;
+// いま出会える・会える人か（学年・ポジション・注目度など）
+function pOK(p){const g=grade();for(const c of p.cond){if(c==='s2'&&g!==1||c==='s1'&&g>2||c==='k1'&&g<2||c==='k2'&&g<3||c==='g2'&&g<2||c==='g3'&&g<3||c==='P'&&!isP()||c==='F'&&isP()||c==='d60'&&S.day<60||c.startsWith('fame')&&S.fame<+c.slice(4))return false}return true}
+// 得意分野が自分のポジションに合わないときは、近い能力に読みかえる
+const fKey=f=>!AB[f]?f:isP()?({con:'ctl',pow:'vel',spd:'sta',arm:'vel',fld:'ctl'}[f]||f):({vel:'arm',ctl:'fld',brk:'con'}[f]||f);
+const fName=f=>AB[fKey(f)]||{hp:'体力の回復',ev:'監督の評価',fame:'注目度',care:'疲れを抜く・けがの回復',pot:'技術とメンタル'}[f];
+function boon(f,x){const k=fKey(f);if(AB[k])gr(k,.042*x);else if(f==='hp')hpAdd(5*x);else if(f==='ev')ev(.09*x);else if(f==='fame')S.fame+=.08*x;else if(f==='care'){S.load=Math.max(0,S.load-5*x);if(S.inj&&x>=1.6)S.inj.days=Math.max(1,S.inj.days-1)}else{gr(mainKey(),.04*x);gr('men',.028*x)}}
+// 効果の文字列を当てはめる。st＝親交の段階
+function pfx(p,code,st){const k=BST[st];for(const tk of code.split(' ')){if(!tk)continue;const c=tk[0],v=parseFloat(tk.slice(1))||0;
+ if(c==='f')boon(p.f,v*k);else if(c==='a')gr(mainKey(),.038*v*k);else if(c==='m')v>0?gr('men',.028*v*k):S.ab.men=Math.max(8,S.ab.men+v*.6);else if(c==='e')ev(v>0?v*.09*k:v);else if(c==='F')S.fame=Math.max(0,S.fame+(v>0?v*.09*k:v));
+ else if(c==='h')hpAdd(v);else if(c==='l')S.load=clamp(S.load+v,0,100);else if(c==='b')relOf(p.i).b=clamp(relOf(p.i).b+(v>0?v*BGAIN[st]:v),-40,100);else if(c==='i')injuryCheck(v);else if(c==='v')relOf(p.i).v=(relOf(p.i).v||0)+v;else if(c==='t')grantTG(v);else if(c==='P'){const q=fKey(p.f),kk=AB[q]?q:p.f==='pot'?mainKey():'men';S.pot[kk]=Math.min(99,S.pot[kk]+v)}}}
+const pfill=(p,t)=>t.replace(/\{n\}/g,p.call).replace(/\{q\}/g,p.q).replace(/\{\?([^|}]*)\|([^}]*)\}/g,(m,a,b)=>isP()?a:b),pRoll=(code,res)=>{if(code[0]!=='?')return[code,res];const m=code.match(/^\?(\d+) (.*) \|\| (.*)$/),w=Math.random()*100<+m[1];return[w?m[2]:m[3],res.split('||')[w?0:1]]};
+// ひな型1つを出して、選んだ結果を当てはめる
+async function pRun(p,tp,kind){const r=relOf(p.i),st0=stageOf(r.b),fill=t=>pfill(p,t),o=tp.slice(2);
+ const i=AUTO?(kind==='neg'&&(p.risk==='tempt'||p.risk==='hard')?1:0):await dlg({img:PCAT[p.cat][1],title:`${p.call}（${p.r}）`,body:`<p>${fill(tp[1])}</p><p class="sub">親交：${r.b<-10?'険悪':STG[st0]}</p>`,btns:o.map(x=>fill(x[0])),note:false}),c=o[i];   // おまかせのときは、遊びの誘いときつすぎる練習は断る
+ const[code,res]=pRoll(c[1],c[2]);
+ pfx(p,code,st0);r.n++;r.d=S.day;msg(`${p.call}：${fill(res)}`,/(^| )(e-|m-|b-[2-9]|h-1\d)/.test(code)?'':'good');
+ const st1=stageOf(r.b);if(st1>st0)msg(`<b>${p.call}との親交が深まった（${STG[st1]}）。</b>これからは、より大きな効果が期待できる。`,'big');else if(r.b<-10&&st0===0&&kind!=='bad')msg(`${p.call}との関係が悪くなっている…。`,'bad')}
+// 絆のイベント（段階4で一度だけ）：得意分野が大きく伸び、限界も広がる
+async function pSpecial(p){const r=relOf(p.i),k=fKey(p.f);r.s=1;r.d=S.day;r.n++;memo('bond'+p.i,`${p.call}との絆`,p.q);let t;
+ if(AB[k]){S.pot[k]=Math.min(99,S.pot[k]+3);gr(k,.9);t=`${AB[k]}が大きく伸び、伸びる上限も広がった。`}else if(p.f==='hp'){S.flags.eat=1;hpAdd(30);t='これからは、毎日の体力の回復が少し増える。'}else if(p.f==='ev'){ev(3);t='監督の評価が大きく上がった。'}
+ else if(p.f==='fame'){S.fame+=2;t='注目度が大きく上がった。'}else if(p.f==='care'){S.flags.care=1;S.load=0;if(S.inj)S.inj.days=Math.max(1,S.inj.days-4);t='疲れがすっかり抜けた。これからは、ケアの効果が上がる。'}else{for(const x of(isP()?['vel','ctl','brk']:['con','pow','spd']))S.pot[x]=Math.min(99,S.pot[x]+2);gr('men',.8);t='眠っていた力が目を覚ました。伸びる上限が広がった。'}
+ gr('men',.4);await dlg({img:PCAT[p.cat][1],title:`${p.call}との絆`,body:`<p>${p.call}（${p.r}）とは、もう言葉がなくても通じ合える。</p><p>${p.q}</p><p><b>${t}</b></p>`,btns:['OK'],note:false});msg(`<b>${p.call}との絆。</b>${t}`,'big')}
+// 物語の次の章（いま起こせるなら）と、起こせないときの手がかり
+function stNext(p){const s=STORY[p.n],r=S.rel[p.i];if(!s||!r||r.b<-10)return null;const c=s.ch[r.c||0];
+ return c&&stageOf(r.b)>=c.s&&grade()>=(c.g||1)&&(r.w||0)>=(c.w||0)&&(!c.c||c.c())&&S.day-(r.cd==null?-99:r.cd)>=10?c:null}
+function stHint(p){const s=STORY[p.n],r=S.rel[p.i]||{},c=s.ch[r.c||0],w=s.one?'起こる':'続きが起こる';if(!c)return s.one?'もう見た':'最後まで見届けた';if(!pOK(p))return'いまは会えない';if(r.b<-10)return'まずは仲直りから';
+ return stageOf(r.b||0)<c.s?`親交が「${STG[c.s]}」になると${w}`:grade()<(c.g||1)?`${c.g}年生になると${w}`:(r.w||0)<(c.w||0)?`その学校と試合で当たると${w}`:c.c&&!c.c()?`夏の大会のあとに${w}`:stNext(p)?`会いに行くと、${w}`:`少し日をおくと${w}`}
+// 「人物」の画面に出すしるしと、1人ごとの説明の行
+const stMark=p=>{const s=STORY[p.n],r=S.rel[p.i]||{};return!s?'':s.one?(!r.c&&stNext(p)?'<i class="stm">特別な出来事</i>':''):`<i class="stm">物語 ${r.c||0}／${s.ch.length}</i>`},
+ stLine=p=>{const s=STORY[p.n],r=S.rel[p.i]||{};return!s?'':s.one?(r.c?`<p>特別な出来事：「${s.t}」を見た</p>`:`<p>特別な出来事：まだ<br><span class="sub">${stHint(p)}</span></p>`):`<p>物語「${s.t}」：${r.c||0}／${s.ch.length}話<br><span class="sub">${stHint(p)}</span></p>`};
+// 物語の1話。おまかせ進行のあいだは起こらない（自分で選ぶため）
+async function pStory(p,c){const r=relOf(p.i),s=STORY[p.n],n=(r.c||0)+1,v=c.alt&&(r.v||0)<0?c.alt:c,st0=stageOf(r.b);
+ const i=await dlg({img:PCAT[p.cat][1],title:s.one?`${p.call}との特別な出来事`:`${p.call}の物語「${s.t}」`,body:`<p class="sub">${s.one?'':`第${n}話／全${s.ch.length}話　`}<b>${c.t}</b></p><p>${pfill(p,v.x)}</p>`,btns:v.o.map(x=>pfill(p,x[0])),note:false}),[code,res]=pRoll(v.o[i][1],v.o[i][2]);
+ pfx(p,code,st0);r.c=n;r.cd=S.day;r.n++;r.d=S.day;msg(`<b>${s.one?`${p.call}との特別な出来事`:`${p.call}の物語 第${n}話`}「${c.t}」</b>　${pfill(p,res)}`,'big');
+ if(n===s.ch.length&&!s.one)memo('st'+p.i,`${p.call}の物語「${s.t}」`,'最後まで見届けた。');
+ if(n===s.ch.length&&!s.one)msg(`<b>${p.call}との物語「${s.t}」を、最後まで見届けた。</b>`,'big');
+ const st1=stageOf(r.b);if(st1>st0)msg(`<b>${p.call}との親交が深まった（${STG[st1]}）。</b>これからは、より大きな効果が期待できる。`,'big')}
+// その人とのイベントを1つ
+async function personEvent(p,first,forced){const r=relOf(p.i),st=stageOf(r.b);
+ if(first){const i=await dlg({img:PCAT[p.cat][1],title:`出会い：${p.n}`,body:`<p><b>${p.r}</b></p><p>${p.d}。</p><p>${p.q}</p>${STORY[p.n]&&!STORY[p.n].one?'<p class="sub">この人とは、親交を深めると物語が進む。</p>':''}`,btns:['話しかける','会釈だけする'],note:false});r.b+=i?3:9;r.n=1;r.d=S.day;if(!i)boon(p.f,.6);msg(`<b>${p.n}（${p.r}）と出会った。</b>`+(i?'':'少し話ができた。'),'good');return}
+ if(r.b<-10)return pRun(p,[0].concat(PBAD[['mate','sen','kou','staff','sup'].includes(p.cat)?'club':'other']),'bad');
+ const sc=AUTO?null:stNext(p);if(sc&&(forced||Math.random()<.75))return pStory(p,sc);
+ if(st>=4&&!r.s)return pSpecial(p);
+ if(p.risk&&(st>=1||p.risk==='tempt'||p.risk==='gossip')&&r.n>=2&&Math.random()<(p.risk==='tempt'?.3:.22)&&(p.risk!=='jealous'||S.eval>50)&&(p.risk!=='press'||S.eval<62)){const t=[0].concat(PNEG[p.risk]);return pRun(p,p.risk==='tempt'&&st<2?t.slice(0,4):t,'neg')}
+ const c=PEV[p.cat].filter(t=>t[0]<=st),deep=c.filter(t=>t[0]===st&&st>=2);return pRun(p,deep.length&&Math.random()<.45?pick(deep):pick(c.filter(t=>t[0]<=Math.max(1,st-1))),'ev')}
+// 自由行動のあとの出来事。act＝行動の種類。人との出来事が中心で、ときどき人に関係しない出来事
+async function randomEvent(act){S.rel=S.rel||{};
+ if(Math.random()<.14){const c=EV.filter(e=>(!e.c||e.c())&&(S.seen[e.id]==null||S.day-S.seen[e.id]>40));if(c.length){const e=pick(c);S.seen[e.id]=S.day;const i=await dlg({img:e.img,title:e.w?e.w+'との出来事':'出来事',body:`<p>${e.t}</p>`,btns:e.o.map(x=>x[0]),note:false});msg((e.w?e.w+'：':'')+e.o[i][1](),'good');return}}
+ const cats=WHERE[act]||WHERE.town,cat=pick(cats),ok=PEOPLE.filter(p=>p.cat===cat&&pOK(p)),nw=ok.filter(p=>!S.rel[p.i]),old=ok.filter(p=>S.rel[p.i]&&S.day-S.rel[p.i].d>=CD);
+ if(nw.length&&(!old.length||Math.random()<clamp(.75-metN()*.006,.25,.75)))return personEvent(pick(nw),true);
+ if(old.length){let t=0;const w=old.map(p=>t+=1+Math.max(0,S.rel[p.i].b)/30),x=Math.random()*t;return personEvent(old[w.findIndex(v=>v>=x)],false)}}
+// 「会いに行く」：知っている人から選ぶ（親しい順に、いま会える人を最大7人）
+async function meetPick(){S.rel=S.rel||{};const c=PEOPLE.filter(p=>S.rel[p.i]&&pOK(p)&&S.day-S.rel[p.i].d>=CD).sort((a,b)=>S.rel[b.i].b-S.rel[a.i].b),rdy=AUTO?[]:c.filter(p=>stNext(p)).slice(0,3),c2=c.filter(p=>!rdy.includes(p)),top=c2.slice(0,4),rest=c2.slice(4).sort(()=>Math.random()-.5).slice(0,3),l=rdy.concat(top,rest).slice(0,7);
+ if(!l.length){msg(metN()?'いま会いに行ける相手がいない（同じ人には、1週間あけて会える）。':'まだ、会いに行ける相手がいない。「チームメイトと過ごす」「街へ出かける」で出会いがある。');return false}
+ const i=await dlg({title:'だれに会いに行く？',body:`<p class="sub">親交が深いほど、効果の大きい出来事になる。</p>`,btns:l.map(p=>`${p.call}<small>${p.r}・${S.rel[p.i].b<-10?'険悪':STG[stageOf(S.rel[p.i].b)]}・${fName(p.f)}${!AUTO&&stNext(p)?`・<b>${STORY[p.n].one?'特別な出来事':'物語の続き'}</b>`:''}</small>`).concat(['やめる']),note:false});
+ if(i>=l.length)return false;relOf(l[i].i).b+=2;await personEvent(l[i],false,true);return true}
+// 月に一度：長く会っていない人とは少しずつ疎遠になる。進級のとき：卒業する先輩からの言葉
+function relTick(){condTick();const d=today();if(d.getDate()!==1||!S.rel)return;for(const i in S.rel){const r=S.rel[i];if(r.b>20&&S.day-r.d>50)r.b-=3}
+ if(d.getMonth()===2)for(const p of PEOPLE){const r=S.rel[p.i],g=grade();if(r&&!r.g&&(p.cond.includes('s2')&&g===1||p.cond.includes('s1')&&g===2)){r.g=1;const st=stageOf(r.b);if(st>=1){gr('men',.15*st);ev(.3*st);if(st>=3)memo(null,`${p.call}の卒業`,'「あとは任せた」');msg(`<b>${p.call}が卒業した。</b>`+(st>=3?'「あとは任せた」その言葉と一緒に、たくさんのものを受け継いだ。':'「頑張れよ」と声をかけてくれた。'),'big')}}}}
+/* ----- 調子・特殊能力・打順の名前・親交の支え・ライバルとの対決・新聞・アルバム・進路 -----
+   S.cond 調子 −2〜2（S.cd 次に変わるまでの日数）、S.tr 特殊能力 {id:1}、S.tc その積み重ね、S.news 新聞の切り抜き、S.album 思い出、S.mk 一度きりの印、S.end.path 選んだ進路 */
+const gaussL=()=>{let u=0;for(let i=0;i<6;i++)u+=Math.random();return(u-3)/.707},CONDN=['絶不調','不調','ふつう','好調','絶好調'];
+function fixLife(){if(!S)return;if(S.cond==null){S.cond=0;S.cd=RI(3,6)}S.tr=S.tr||{};S.tc=S.tc||{};S.news=S.news||[];S.album=S.album||[];S.mk=S.mk||{}}
+// 思い出のアルバム：key があれば一度きり
+function memo(key,t,x){fixLife();if(key){if(S.mk[key])return;S.mk[key]=1}S.album.push({d:dateStr(),t,x:x||''});if(S.album.length>140)S.album.splice(1,1)}
+// 調子：4〜7日ごとに変わる。体力・疲れ・けが・直前の試合の出来が効く
+function condTick(){fixLife();if(--S.cd>0)return;const o=S.cond,b=o*.4+(S.hp>=70?.35:S.hp<35?-.6:0)-(S.load>60?.6:0)-(S.inj?1:0)+(S.lastEv>2?.6:S.lastEv<-.8?-.4:0);
+ S.cond=clamp(Math.round(b+gaussL()*(has('an')?.6:1.05)),-2,2);S.cd=RI(4,7);S.lastEv=0;
+ if(S.cond!==o&&S.cond!==0)msg(`調子が${S.cond>o?'上がってきた':'落ちてきた'}（${CONDN[S.cond+2]}）。`,S.cond>o?'good':'')}
+
+/* 特殊能力：[名前, だれ向け（B 野手／P 投手／A 全員）, 説明, 悪い能力なら1] */
+const TRAITS={ch:['チャンス◯','B','得点圏に走者がいると、打力が上がる'],vl:['対左投手◯','B','左投手を苦にしない'],nb:['粘り打ち','B','追いこまれても当てる。三振が減る'],gk:['逆境◯','B','終盤に負けている場面で、打力が上がる'],kt:['固め打ち','B','その試合で1本打つと、次の打席も打ちやすい'],sp:['内野安打◯','B','足で安打をかせぐ'],cx:['チャンス×','B','得点圏に走者がいると、力んでしまう',1],
+ pn:['対ピンチ◯','P','得点圏に走者を背負うと、球威が上がる'],sr:['尻上がり','P','6回以降に調子が上がる'],ta:['立ち上がり◯','P','1・2回を落ち着いて投げられる'],ks:['奪三振','P','三振を取りやすい'],ub:['打たれ強い','P','点を取られた回でも崩れない'],hk:['制球◯','P','四球が減る'],tx:['立ち上がり×','P','1・2回に球が上ずる',1],
+ md:['ムード◯','A','ベンチを明るくする。チームの打力が少し上がる'],kg:['頑丈','A','けがをしにくい'],an:['安定感','A','調子の波が小さい'],ob:['大舞台◯','A','決勝や甲子園で、力が出る']};
+// 人との出来事でもらえる能力の組（[野手, 投手]）。効果の符号 t0〜t11
+const TG=[['ch','pn'],['vl','ks'],['nb','hk'],['gk','ub'],['sp',null],[null,'sr'],['md','md'],['kg','kg'],['an','an'],['ob','ob'],['kt',null],[null,'ta']];
+const has=id=>!!(S&&S.tr&&S.tr[id]);
+function gainTrait(id,why){fixLife();const T=TRAITS[id];if(!T||S.tr[id])return false;if(T[1]!=='A'&&(T[1]==='P')!==isP())return false;
+ if(id==='cx'&&S.tr.ch||id==='tx'&&S.tr.ta)return false;if(id==='ch')delete S.tr.cx;if(id==='ta')delete S.tr.tx;
+ S.tr[id]=1;msg(`<b>特殊能力「${T[0]}」${T[3]?'がついてしまった…':'を身につけた。'}</b>${T[2]}。`,T[3]?'bad':'big');if(!T[3])memo('tr_'+id,`特殊能力「${T[0]}」`,why||T[2]+'。');return true}
+function loseTrait(id){if(has(id)){delete S.tr[id];msg(`<b>「${TRAITS[id][0]}」を克服した。</b>`,'big')}}
+const grantTG=n=>{const g=TG[n|0],id=g&&g[isP()?1:0];if(id)gainTrait(id)};
+// 試合での出来から身につく（紅白戦は数えない）。区切りごとの成績で決まるので、だれでも全部つくわけではない
+// twin：区切り（N 回ぶん）がたまったら、その間の成功数（N 回あたり）を返して数え直す。たまるまでは null
+function twin(id,dn,ds,N){fixLife();const W=S.tw||(S.tw={}),w=W[id]||(W[id]={n:0,s:0});w.n+=dn;w.s+=ds;if(w.n>=N){const s=w.s*N/w.n;W[id]={n:0,s:0};return s}return null}
+function tcBat(G,k,rp,late){if(G.k==='rw')return;const hit=HITS.includes(k)?1:0,ab=k!=='BB'&&k!=='SF';let s;
+ if(rp&&ab&&(s=twin('ch',1,hit,30))!=null){if(s>=12)gainTrait('ch','得点圏で30打数'+Math.round(s)+'安打。');else if(s<=4)gainTrait('cx');else if(s>=9)loseTrait('cx')}
+ if(G.oph===-1&&ab&&(s=twin('vl',1,hit,30))!=null&&s>=12)gainTrait('vl','左投手から30打数'+Math.round(s)+'安打。');
+ if(late&&ab&&(s=twin('gk',1,hit,20))!=null&&s>=8)gainTrait('gk','終盤の劣勢で20打数'+Math.round(s)+'安打。');
+ if((s=twin('nb',1,k==='K'?1:0,60))!=null&&s<=3)gainTrait('nb','60打席で三振'+Math.round(s)+'つ。')}
+function tcPit(G,rp,out){if(G.k==='rw')return;let s;if(rp&&(s=twin('pn',1,out?1:0,40))!=null&&s>=31)gainTrait('pn','得点圏の走者を背負った40人のうち、'+Math.round(s)+'人を打ち取った。');
+ if(G.inn>=6&&(s=twin('sr',1,out?1:0,60))!=null&&s>=46)gainTrait('sr','6回以降の打者60人のうち、'+Math.round(s)+'人を打ち取った。')}
+function traitGame(G,M,I,win){fixLife();const c=S.tc,P=isP();if(!M.used||G.k==='rw')return;c.g=(c.g||0)+1;let s;
+ if(!P){if(M.pa.length>=3&&(s=twin('kt',1,M.h>=3?1:0,25))!=null&&s>=4)gainTrait('kt','25試合で猛打賞'+Math.round(s)+'回。');if(S.ab.spd>=72&&c.g>=30)gainTrait('sp','走力を磨いた。')}
+ else{if(M.outs){if((s=twin('ks',M.outs,M.ks,90))!=null&&s>=30)gainTrait('ks','30イニングで'+Math.round(s)+'奪三振。');if((s=twin('hk',M.outs,M.wb,90))!=null&&s<=5)gainTrait('hk','30イニングで四球'+Math.round(s)+'つ。')}
+  if(M.start){const o=1-G.me,r1=parseInt(G.ls[o][0])||0,r2=parseInt(G.ls[o][1])||0;if((s=twin('ta',1,M.outs>=6&&r1+r2===0?1:0,8))!=null){if(s>=6)gainTrait('ta','先発8試合のうち'+Math.round(s)+'試合で、1・2回を無失点。');else if(s>=5)loseTrait('tx')}
+   if((s=twin('tx',1,r1>=2?1:0,8))!=null&&s>=3)gainTrait('tx')}}
+ if(I.k==='tour'&&win)c.tw=(c.tw||0)+1;if((c.tw||0)>=14)gainTrait('ob','公式戦で14勝。');
+ if(Object.keys(S.rel||{}).filter(i=>['mate','sen','kou'].includes(PEOPLE[i].cat)&&stageOf(S.rel[i].b)>=2).length>=6)gainTrait('md','部の仲間たちと親しくなった。');
+ if(grade()===3&&S.nInj===0&&!S.mk.kg0){S.mk.kg0=1;gainTrait('kg','2年間、けがなく過ごした。')}}
+
+/* 打順（名前つき）。自分のチームは部の人たち、相手は名字。ライバルの学校なら本人が入る */
+const POSW=[['投手','P'],['エース','P'],['左腕','P'],['右腕','P'],['剛腕','P'],['捕手','C'],['一塁手','1B'],['二塁手','2B'],['三塁手','3B'],['遊撃手','SS'],['中堅手','OF'],['外野手','OF'],['内野手','IF'],['四番','1B'],['控え','IF']],posOfP=p=>{for(const[k,v]of POSW)if(p.r.includes(k))return v;return'OF'},surn=p=>p.n.split(' ')[0];
+const OPPS='南陽工業 桜丘 城西 緑ヶ丘 三島学園 港南 松風館 大和田 北斗 青葉台 千歳 明星学院 東陵 西条 若葉 清流館 日の出 常盤 朝霧 瑞穂'.split(' ');
+const SEI2='青木 石田 上野 遠藤 大野 片山 菊地 久保 小西 酒井 柴崎 杉山 関 高木 千田 土田 寺田 中島 西村 野口 浜田 平野 福田 細川 牧野 三宅 村上 森本 矢野 横山 若林 和田 安藤 今井 岩田 内田 大西 川口 北村'.split(' ');
+// 部員と学年（3 最上級生〜1）。夏の大会のあとは最上級生が抜ける
+function clubOf(){const g=grade(),nt=S.ty&&S.ty.nt,yr=p=>p.cond.includes('s2')?(g===1?3:0):p.cond.includes('s1')?(g===1?2:g===2?3:0):p.cond.includes('k1')?(g===2?1:g===3?2:0):p.cond.includes('k2')?(g===3?1:0):g;
+ return PEOPLE.filter(p=>['mate','sen','kou'].includes(p.cat)).map(p=>({p,y:yr(p),pos:posOfP(p)})).filter(x=>x.y>0&&!(nt&&x.y===3&&g<3)).sort((a,b)=>b.y-a.y||a.p.i-b.p.i)}
+function lineups(G){const M=G.my,me=G.me,cl=clubOf(),used=new Set(),take=f=>{const x=cl.find(c=>!used.has(c.p.i)&&f(c));if(x)used.add(x.p.i);return x},E=(n,pi)=>({n,pi,ab:0,h:0,hr:0});
+ const need=['C','1B','2B','3B','SS','OF','OF','OF'],mine=!M.P&&M.start?S.pos:null;if(mine){const i=need.indexOf(mine);if(i>=0)need.splice(i,1)}
+ const fl=[];for(const ps of need){const x=take(c=>c.pos===ps)||take(c=>c.pos==='IF'&&ps!=='C'&&ps!=='OF')||take(c=>c.pos!=='P');if(x){fl.push(x);if(ps==='C')G.catI=x.p.i}}
+ const pk=f=>{const i=fl.findIndex(f);return i>=0?fl.splice(i,1)[0]:fl.shift()},my=[],slots=[3,2,0,1,4,5,6,7].filter(s=>!(mine&&s===M.slot)),
+  PF={3:c=>c.p.r.includes('四番')||c.p.f==='pow',2:c=>c.p.f==='con'||c.p.f==='pow',0:c=>c.p.f==='spd',1:c=>['con','fld','spd'].includes(c.p.f),4:c=>c.p.f==='pow'||c.p.f==='arm'};
+ slots.forEach(s=>{const x=pk(PF[s]||(()=>true));my[s]=x?E(surn(x.p),x.p.i):E(pick(SEI))});
+ if(mine)my[M.slot]=Object.assign(E(S.name),{me:1});
+ const pq=cl.filter(c=>c.pos==='P').map(c=>({n:surn(c.p),pi:c.p.i}));my[8]=M.P&&M.start?Object.assign(E(S.name),{me:1}):E((pq[0]||{n:pick(SEI)}).n,(pq[0]||{}).pi);
+ if(!G.P[me].me){const a=pq.shift()||{n:pick(SEI)};G.P[me].n=a.n}G.mpq=pq.map(x=>x.n);
+ // 相手
+ const pool=SEI.concat(SEI2).sort(()=>Math.random()-.5),op=pool.slice(0,9).map(n=>E(n));G.opq=pool.slice(9,14);G.P[1-me].n=G.opq.shift();
+ if(G.rv!=null){const p=PEOPLE[G.rv],sn=surn(p),isPt=posOfP(p)==='P';G.duel={pa:0,h:0,k:0,bb:0,hr:0};
+  if(isPt){G.rvP=1;G.rvPit=G.P[1-me];G.P[1-me].n=sn;G.P[1-me].rv=1;G.P[1-me].pow+=4;G.P[1-me].left=Math.max(G.P[1-me].left,7);op[8]=Object.assign(E(sn),{rv:1});if(p.r.includes('左腕'))G.oph=-1;else if(p.r.includes('右腕'))G.oph=1}
+  if(!isPt||p.r.includes('四番')){G.rvS=p.r.includes('四番')?3:p.f==='spd'?0:2;op[G.rvS]=Object.assign(E(sn),{rv:1})}}
+ G.ln=[];G.ln[me]=my;G.ln[1-me]=op;
+ // 打線に入った親しい仲間・捕手との呼吸
+ const sup=G.sup,stI=i=>S.rel&&S.rel[i]?stageOf(S.rel[i].b):0,mates=my.filter(x=>x.pi!=null&&stI(x.pi)>=2).length;
+ if(G.k!=='rw'){if(mates){sup.team+=Math.min(3,mates*.4);sup.list.unshift(`チームの結束（親しい仲間が打線に${mates}人）`)}
+  if(M.P&&G.catI!=null){const s=stI(G.catI);if(s>=1){sup.pit+=.8*s;sup.ctl=2*s;sup.list.unshift(`捕手・${PEOPLE[G.catI].call}との呼吸`)}}}
+ G.T[me].pow+=sup.team;if(!G.P[me].me)G.P[me].pow+=sup.team*.5;return G}
+// 投手が代わったら、9番の名前も代える（野手の自分が9番に入っているときは別）
+function setPit(G,t,pit){const L=G.ln&&G.ln[t][8];if(!L||L.me&&!G.my.P)return;G.ln[t][8]=Object.assign({n:pit.me?S.name:pit.n,ab:0,h:0,hr:0},pit.me?{me:1}:{})}
+// 親交の支え（打順によらない分）：マネージャー・応援・家族・監督
+function supBase(G){fixLife();const sup={gen:0,pit:0,clutch:0,team:has('md')?1:0,cap:1,hp:0,ko:0,ctl:0,list:[]},st=n=>{const p=PEOPLE.find(x=>x.n===n),r=p&&S.rel&&S.rel[p.i];return r&&pOK(p)?stageOf(r.b):0};
+ if(G.k==='rw')return sup;
+ const mg=Math.max(st('水野 花'),st('橘 結衣'),st('小野寺 芽依'));if(mg>=2){sup.cap=1+.03*mg;sup.hp=2*mg;sup.list.push('マネージャーの支え（疲れにくい）')}
+ if(G.k==='tour'){const ch=st('五十嵐 隼')+st('森下 琴音')+st('浅野 ひかり');if(ch>=2){sup.clutch=Math.min(4,ch*.7);sup.list.push('スタンドの応援（勝負どころで力が出る）')}
+  const fm=PEOPLE.filter(p=>p.cat==='fam').reduce((s,p)=>s+(S.rel&&S.rel[p.i]?stageOf(S.rel[p.i].b):0),0);if(fm>=3){sup.gen+=.6;sup.list.push('家族が見ている')}}
+ if(st('権藤 厳')>=3){sup.ko=1;sup.list.push('監督の信頼（長く任せてもらえる）')}
+ return sup}
+// 自分の打席・投球にかかる上乗せ（調子・左右の相性・支え・特殊能力・ライバル）
+const risp=G=>!!(G.B[1]||G.B[2]);
+function batAdj(G,pit){let a=platoon(G)+(S.cond||0)*1.5+G.sup.gen;if(risp(G))a+=G.sup.clutch+(has('ch')?3:0)-(has('cx')?3:0);
+ if(has('vl')&&G.oph===-1)a+=2.5;if(has('gk')&&G.inn>=7&&G.sc[G.me]<G.sc[1-G.me])a+=3;if(has('kt')&&G.my.h>0)a+=2;if(has('ob')&&G.big)a+=2;if(pit&&pit.rv)a-=3;return a}
+function pitAdj(G,pit,slot){let a=(S.cond||0)*1.5+G.sup.gen+G.sup.pit;if(risp(G))a+=G.sup.clutch+(has('pn')?3:0);
+ if(has('sr')&&G.inn>=6)a+=2.5;if(G.inn<=2)a+=(has('ta')?2:0)-(has('tx')?2.5:0);if(has('ub')&&pit&&pit.ir>0)a+=2.5;if(has('ob')&&G.big)a+=2;if(slot!=null&&slot===G.rvS)a-=4;return a}
+// ライバルとの対決の結果（試合のあと）。w＝1 勝ち／0 分け／−1 負け
+function rivalAfter(i,G,played){const p=PEOPLE[i],r=relOf(i),M=G.my,D=G.duel||{pa:0};r.w=(r.w||0)+1;
+ if(!played){msg(`${p.call}のプレーを、ベンチから目に焼きつけた。`);gr('men',.08);return''}
+ let w=0,t;const rb=G.rvS!=null?G.ln[1-G.me][G.rvS]:null;
+ if(M.P&&G.rvS!=null&&D.pa){w=D.h===0?1:D.hr||D.h>=2?-1:0;t=`${p.call}との対決：${D.pa}打席${D.h}安打${D.k?`・${D.k}三振を奪った`:''}。`}
+ else if(!M.P&&G.rvP&&D.pa){w=D.hr||D.h>=2||D.h&&D.pa<=3?1:D.h===0&&D.pa>=2?-1:0;t=`${p.call}との対決：${D.pa-D.bb}打数${D.h}安打${D.hr?`・${D.hr}本塁打`:''}${D.k?`・${D.k}三振`:''}。`}
+ else if(!M.P&&rb){w=M.h>rb.h?1:M.h<rb.h?-1:0;t=`${p.call}は${rb.ab}打数${rb.h}安打、あなたは${M.ab}打数${M.h}安打。`}
+ else if(M.P&&G.rvP){const ro=G.rvPit?G.rvPit.runs:0;w=M.er<ro?1:M.er>ro?-1:0;t=`${p.call}との投げ合い：あなた${M.er}失点、${p.call}${ro}失点。`}
+ else{w=G.win>0?1:G.win<0?-1:0;t=''}
+ G.rvW=w;r.d=S.day;r.dw=(r.dw||0)+(w>0?1:0);r.dl=(r.dl||0)+(w<0?1:0);
+ if(w>0){r.b=clamp(r.b+7,-40,100);gr('men',.15*BST[stageOf(r.b)]);S.fame+=.3;memo('rv'+i,`${p.call}に勝った`,`${G.label}。${t}`);return t+`<b>あなたの勝ち。</b>「次は負けない」と言い残して去っていった。`}
+ if(w<0){r.b=clamp(r.b+4,-40,100);gr(mainKey(),.12*BST[stageOf(r.b)]);return t+`<b>相手が上だった。</b>この悔しさを練習にぶつける。`}
+ r.b=clamp(r.b+5,-40,100);gr('men',.08);return t+'勝負は、次に持ちこしだ。'}
+
+/* 新聞：公式戦と、目立った練習試合。h 見出し、b 本文、p 紙名 */
+function newsAfter(G,I,M,o){fixLife();const k=G.k,P=isP(),sch=SC().name,opp=G.nm[1-G.me],g=grade(),nm=esc(S.name),ip=M.outs/3,played=M.used,full=P&&played&&M.start&&!M.exit,knows=n=>{const p=PEOPLE.find(x=>x.n===n);return p&&S.rel&&S.rel[p.i]?p:null};
+ const star=!played?'':P?(full&&M.er===0?'完封':full&&M.er<=2?'完投':M.ks>=10?M.ks+'奪三振':ip>=5&&M.er===0?'好投':''):(M.hr>=2?M.hr+'本塁打':M.hr?'本塁打':M.h>=3?'猛打賞':M.rbi>=3?M.rbi+'打点':G.sayo?'サヨナラ打':'');
+ const tsu=knows('土屋 学'),toda=knows('戸田 健');
+ if(k==='rw'||k==='pg'&&!(star&&(tsu||S.fame>=6)))return null;
+ const sc=`${G.sc[G.me]}−${G.sc[1-G.me]}`,rd=k==='tour'?roundName(I.t,I.r):'',tn=k==='tour'?I.t.name:'練習試合';let h,pp,by='';
+ if(k==='pg'){pp='校内新聞';h=`野球部・${nm}（${g}年）が${star}`;if(tsu)by='（新聞部・土屋）'}
+ else{pp=I.t.big?'全国紙・スポーツ面':'県民新報・高校野球';if(toda){by='（戸田）';relOf(toda.i).b=clamp(relOf(toda.i).b+1,-40,100)}
+  h=o.champ?(star?`${nm}（${g}年）が${star}　${sch}、${tn}を制す`:`${sch}、${tn}で優勝`):o.win?(star?`${sch}・${nm}が${star}　${rd}を突破`:`${sch}、${opp}を下す`):o.draw?`${sch}、${opp}と引き分け`:(star?`${nm}の${star}も及ばず　${sch}、${rd}で敗退`:`${sch}、${rd}で涙`)}
+ let b=`${tn}${rd?'・'+rd:''}。${sch}は${opp}${o.draw?'と'+sc+'で引き分けた':'に'+sc+'で'+(o.win?'勝った':'敗れた')}${G.note&&G.note!=='引き分け'?`（${G.note}）`:''}。`;
+ if(played)b+=P?`${g}年生の${nm}投手は${M.tag}で${ipTxt(ip)}を投げ、${M.er}失点、${M.ks}奪三振${full?(M.er?'の完投':'の完封'):''}。`:M.pa.length?`${g}年生の${nm}選手は${M.ab}打数${M.h}安打${M.hr?`、${M.hr}本塁打`:''}${M.rbi?`、${M.rbi}打点`:''}。`:'';
+ if(G.rv!=null&&o.rvT)b+=`注目の${PEOPLE[G.rv].n}（${opp}）との対決は、${o.rvW>0?nm+'に軍配が上がった':o.rvW<0?PEOPLE[G.rv].n.split(' ')[0]+'が意地を見せた':'決着がつかなかった'}。`;
+ if(k==='tour')b+=o.champ?'選手たちはマウンドに集まり、空に指を突き上げた。':o.win?`次は${o.next}。`:g===3&&I.t.id==='summer'?'3年生は、この試合で引退となる。':'チームは、次の大会へ向けて出直す。';
+ const a={d:dateStr(),p:pp+by,h,b,s:star?1:0};S.news.unshift(a);S.news.length=Math.min(S.news.length,40);if(star&&k==='tour')S.fame+=.3*(I.t.big||1);
+ if(star)memo('news1','初めて新聞に載った',`「${h.replace(/<[^>]+>/g,'')}」`);return a}
+const newsHTML=a=>`<div class="npp"><small>${a.p}　${a.d}</small><h3>${a.h}</h3><p>${a.b}</p></div>`;
+
+/* 試合のあとの思い出 */
+function memoGame(G,I,M,win,won){const P=isP(),lab=`${I.label}、${G.nm[1-G.me]}戦。`;if(!M.used)return;
+ memo('g1','初出場',lab);if(G.k==='tour')memo('t1','公式戦に初めて出た',lab);
+ if(G.k==='tour'&&['koshien','senbatsu'].includes(I.t.id))memo('ksn','甲子園の土を踏んだ',`${I.t.name}。スタンドの大きさに、足が震えた。`);
+ if(P){memo('p1','初登板',lab);if(M.start)memo('ps1','初先発',lab);if(won)memo('w1','初勝利',lab);const full=M.start&&!M.exit;if(full)memo('cg1','初完投',lab);if(full&&M.er===0)memo('sho1','初完封',lab);if(M.ks>=10)memo('k10','初めての2けた奪三振',`${lab}${M.ks}奪三振。`)}
+ else{if(M.h)memo('h1','初安打',lab);if(M.hr)memo('hr1','初本塁打',lab);if(M.h>=3)memo('h3','初めての猛打賞',`${lab}${M.ab}打数${M.h}安打。`);if(G.sayo)memo(null,'サヨナラ打',lab)}}
+
+/* 進路：実力（E.sc）と、人との親交で選べる道が決まる */
+const PATHS=[
+ {id:'pro',n:'プロ野球へ',ok:E=>E.pro,why:'ドラフトで指名される',x:E=>(E.sc>=84?'ドラフト1位。入団会見のフラッシュの中で、3年間の毎日を思い出した。開幕一軍を目指す日々が始まる。':E.sc>=75?'上位指名。即戦力として期待されている。最初のキャンプで、プロの壁の高さと、自分の武器の両方を知った。':E.sc>=66?'下位指名。二軍の球場で、泥だらけの毎日が始まった。ここから、はい上がる。':'育成指名。背番号は3けた。それでも、プロのユニフォームに変わりはない。支配下登録を目指して、一からやり直す。')},
+ {id:'univ1',n:'大学野球の名門へ（推薦）',ok:(E,st)=>E.sc>=52||st('丹羽 智')>=2&&E.sc>=44,why:'実力を認められるか、丹羽監督と親しくなる',x:(E,st)=>'名門大学の野球部へ。部員は100人を超える。4年後のドラフトを目指して、もう一度、ベンチの外から始める。'+(st('丹羽 智')>=2?'入学式の日、丹羽監督は言った。「4年は、思ったより短いぞ」':'')},
+ {id:'corp',n:'社会人野球へ',ok:(E,st)=>E.sc>=55||st('薬師寺 徹')>=2&&E.sc>=45,why:'実力を認められるか、薬師寺さんと親しくなる',x:(E,st)=>'社会人野球へ。朝から夕方まで働き、夜にグラウンドへ向かう。目指すは、都市対抗の大舞台だ。'+(st('薬師寺 徹')>=2?'隣のロッカーは、薬師寺さん。「言い訳は、時間のむだだ」は、今も口ぐせだ。':'')},
+ {id:'indy',n:'独立リーグへ',ok:(E,st)=>E.sc>=46||st('榎 雄大')>=2,why:'実力を認められるか、榎さんと親しくなる',x:(E,st)=>'独立リーグへ。給料は安く、移動はバス。それでも、毎日野球ができる。ここから、もう一度プロを目指す。'+(st('榎 雄大')>=2?'バスの隣の席で、榎さんが笑った。「あきらめるのは、いつでもできるからな」':'')},
+ {id:'usa',n:'アメリカの大学へ',ok:(E,st)=>st('ジョン・ハリス')>=3&&E.sc>=48,why:'ジョンと信頼を築き、実力もつける',x:()=>'海を渡り、アメリカの大学へ。言葉も野球も、一から学び直しだ。空港では、ジョンの家族が大きく手を振っていた。'},
+ {id:'coach',n:'指導者を目指す',ok:(E,st)=>st('堀内 義男')>=2||st('権藤 厳')>=3||st('東郷 源')>=3,why:'堀内先生・権藤監督・東郷老人のだれかと深い親交を結ぶ',x:(E,st)=>'教える側へ。大学で学びながら、母校の練習を手伝う。いつか自分のチームを、あの場所へ連れていく。'+(st('東郷 源')>=3?'河川敷では、東郷老人が待っている。「教えることは、まだ山ほどあるぞ」':st('堀内 義男')>=2?'堀内先生は、古いノックバットを譲ってくれた。':'')},
+ {id:'univ2',n:'一般入試で大学へ進み、野球を続ける',ok:()=>true,x:()=>'受験勉強を乗りこえて、大学へ。硬式か、準硬式か。どちらにしても、野球はやめない。4年間で、もう一度自分を作り直す。'},
+ {id:'work',n:'就職して、草野球を続ける',ok:()=>true,x:(E,st)=>'地元で働き始めた。日曜の朝は、河川敷のグラウンドへ。草野球のユニフォームは、高校のころより少しきつい。'+(st('城戸 昇')>=1?'城戸さんのチームの、新しい三番打者だ。':'')}];
+// 物語を最後まで見た人の、その後
+const EPI={'真柴 大地':'真柴は大学でも捕手を続けている。年に一度、二人であのノートを開く。','氷室 蓮':'氷室は社会人野球に進んだ。今も、あなたの成績だけは欠かさず見ているらしい。','鷲尾 誠':'鷲尾さんは母校のコーチになった。あの手袋は、今もあなたのかばんに入っている。','黒田 剣':'黒田さんは大学のエースになった。「あの重さ、まだ持ててるか」と、ときどき連絡が来る。',
+ '権藤 厳':'権藤監督は、今日もグラウンドで雷を落としている。監督室の棚には、あなたの代の写真が加わった。','水野 花':'水野は大学でトレーナーの勉強を始めた。「けがで泣く選手を、一人でも減らしたいから」','九条 煌':'九条とは、次の舞台でも顔を合わせた。「決着は、まだついてないからな」','御影 零':'御影は、ひじを大事にしながら投げ続けている。年賀状には、ひとことだけ。「負けるな」',
+ '堀内 義男':'堀内先生は監督を退いた。今は、近所の子どもたちにキャッチボールを教えている。','相馬 健太':'相馬は大学で野球を続けている。「決勝で会おう」の約束は、まだ生きている。','父':'父は、あなたの試合の切り抜きを、黙ってスクラップ帳に貼り続けている。','小鳥遊 ひなた':'ひなたは遠くの大学へ進んだ。試合の日には、今も必ず連絡が来る。「見てるよ」',
+ '東郷 源':'東郷老人は、河川敷で少年野球を教え始めた。「この年で、また監督じゃ」と笑っている。','赤井 蓮':'赤井は草野球チームの四番になった。次は、指導者の資格を取るのだという。','岸田 誠':'岸田スカウトは、今もネット裏で手帳を開いている。次の「立ち姿のいい選手」を探して。','榊原 治':'榊原先生の治療室の寄せ書きに、あなたの名前が加わった。「けがに負けなかった3年間」と添えて。',
+ '黒沢 修二':'黒沢さんは、大学で野球を続けている。「あのとき頭を下げてくれたこと、忘れてない」','朝倉 陸':'朝倉は、あなたの背番号を受け継いだ。新チームの柱だ。'};
+const stN=n=>{const p=PEOPLE.find(x=>x.n===n),r=p&&S.rel&&S.rel[p.i];return r?stageOf(r.b):0};
+function vEnd2(){fixLife();const P=isP(),o=S.st.o,ks=P?KEYS_P:KEYS_F,E=S.end,top=`<p class="sub">${SC().name}・${posName(S.pos)}　${esc(S.name)}</p><h1>3年間の高校野球が終わった</h1><div class="res"><small>秋のドラフト会議</small><b>${E.res}</b></div>`;
+ if(!E.path){const av=PATHS.filter(p=>p.ok(E,stN)),no=PATHS.filter(p=>!p.ok(E,stN));
+  return `<section class="pad end">${top}<p>${E.pro?'名前が読み上げられた瞬間、3年間の毎日がよみがえった。':'名前は呼ばれなかった。それでも、野球は続けられる。'}この先の道を、自分で選ぶ。</p>
+  <div class="card"><h4>進路を選ぶ<small>実力と、3年間の出会いで道が開く</small></h4>${av.map(p=>`<button class="${p.id==='pro'?'':'ghost'}" style="margin-top:8px" data-a="path" data-v="${p.id}">${p.n}</button>`).join('')}${no.length?`<p class="sub" style="margin:12px 0 0">開かなかった道</p>`+no.map(p=>`<p class="sub" style="margin:4px 0 0">・${p.n}（${p.why}）</p>`).join(''):''}</div></section>`}
+ const pt=PATHS.find(p=>p.id===E.path),epi=PEOPLE.filter(p=>EPI[p.n]&&S.rel[p.i]&&STORY[p.n]&&(S.rel[p.i].c||0)>=STORY[p.n].ch.length&&!(p.n==='赤井 蓮'&&(S.rel[p.i].v||0)<0));
+ return `<section class="pad end">${top}<div class="card"><h4>選んだ道<small>${pt.n}</small></h4><p style="margin:0">${pt.x(E,stN)}</p></div>
+ ${epi.length?`<div class="card"><h4>あの人たちのその後</h4>${epi.map(p=>`<p style="font-size:13.5px">${EPI[p.n]}</p>`).join('')}</div>`:''}
+ <div class="card"><h4>公式戦の成績</h4><p>${P?`${o.g}試合 ${ipTxt(o.ip)} 防御率 ${o.ip?(o.er*9/o.ip).toFixed(2):'-'}　${o.w}勝 ${o.k}奪三振`:`${o.g}試合 打率 ${o.ab?(o.h/o.ab).toFixed(3).slice(1):'-'}　${o.hr}本塁打 ${o.rbi}打点`}</p>${traitList()}</div>
+ <div class="card"><h4>大会の記録</h4>${S.hist.map(h=>`<p style="font-size:13.5px">${h}</p>`).join('')||'<p class="sub" style="margin:0">勝ち上がれなかった</p>'}</div>
+ ${albumCard(true)}
+ <div class="card"><h4>最後の能力<small>緑の数字は入学からの伸び</small></h4>${ks.map(k=>abRow(k,S.ab[k],S.pot[k],num(k,S.ab[k])-num(k,S.ab0[k]))).join('')}</div><button data-a="new">もう一度はじめから</button></section>`}
+/* 画面の部品 */
+const traitList=()=>{const ids=Object.keys(S.tr||{});return ids.length?`<div class="trs">${ids.map(id=>`<span class="tr${TRAITS[id][3]?' ng':''}">${TRAITS[id][0]}</span>`).join('')}</div>`:''};
+function traitCard(){fixLife();const ids=Object.keys(S.tr);return `<div class="card"><h4>調子と特殊能力<small>調子は数日ごとに変わる</small></h4><p style="margin:0 0 8px">いまの調子：<b class="cnd c${S.cond+2}">${CONDN[S.cond+2]}</b><span class="sub">　試合での力が${S.cond>0?'上がる':S.cond<0?'下がる':'ふだん通り'}</span></p>
+ ${ids.length?ids.map(id=>`<p style="margin:6px 0 0"><span class="tr${TRAITS[id][3]?' ng':''}">${TRAITS[id][0]}</span>　<span class="sub">${TRAITS[id][2]}</span></p>`).join(''):'<p class="sub" style="margin:0">特殊能力は、まだない。試合での積み重ねや、人との出来事で身につく。</p>'}</div>`}
+function newsCard(){fixLife();return `<div class="card"><h4>新聞の切り抜き<small>${S.news.length}枚</small></h4>${S.news.length?S.news.slice(0,12).map((a,i)=>`<button class="nws" data-a="news" data-v="${i}"><small>${a.d}　${a.p}</small>${a.h}</button>`).join(''):'<p class="sub" style="margin:0">まだない。公式戦の結果や、目立った活躍が記事になる。</p>'}</div>`}
+function albumCard(all){fixLife();const l=all?S.album:S.album.slice().reverse();return `<div class="card"><h4>${all?'3年間のアルバム':'思い出のアルバム'}<small>${S.album.length}枚</small></h4>${l.length?l.map(a=>`<div class="alb"><small>${a.d}</small><b>${a.t}</b>${a.x?`<span>${a.x}</span>`:''}</div>`).join(''):'<p class="sub" style="margin:0">まだない。</p>'}</div>`}
+/* ----- 3Dの試合とのつなぎ：match.html#career を全画面の枠で開き、cs-ready を待って cs-start（場面：回・表裏・アウト・走者・点・能力・フォーム・球種・相手の強さ）を送る。
+   打席は1打席ごと、登板は回の頭から3アウトか交代まで。結果（cs-done）か中止（cs-quit）で戻る。枠は開いたまま次の場面でも使う ----- */
+let M3D=null;
+function open3D(){const wrap=$('#m3d');if(M3D){wrap.className='on';return}
+ M3D={ready:false,cb:null,msg:null};wrap.innerHTML='<iframe src="match.html#career" title="3Dの試合"></iframe><div id="m3dl"><b>3Dの画面を準備中</b><div class="ld"><i></i></div><small>最初の1回だけ、10〜20秒ほどかかります</small><button id="m3dx">読み込みをやめる</button></div>';M3D.fr=wrap.querySelector('iframe');
+ setTimeout(()=>{const t=$('#m3dl small');if(!M3D.ready&&t)t.textContent='読み込みに時間がかかっています。始まらないときは、下のボタンでやめられます（試合はおまかせで進みます）。'},35000);
+ const done=r=>{const cb=M3D.cb;M3D.cb=M3D.msg=null;wrap.className='';if(cb)cb(r)};
+ window.addEventListener('message',e=>{if(!e.data||e.source!==M3D.fr.contentWindow)return;const t=e.data.type;
+  if(t==='cs-load'){const b=$('#m3dl .ld i');if(b)b.style.width=Math.round(100*e.data.i/e.data.n)+'%'}
+  else if(t==='cs-ready'){M3D.ready=true;$('#m3dl').style.display='none';if(M3D.msg)M3D.fr.contentWindow.postMessage(M3D.msg,'*')}
+  else if(t==='cs-done'||t==='cs-quit'){const r=e.data.res||null;if(r&&t==='cs-quit')r.quit=1;setTimeout(()=>done(r),e.data.hold||400)}
+  else if(t==='cs-form')done(e.data.form||null)});
+ $('#m3dx').onclick=()=>done(null);wrap.className='on'}
+const ask3D=msg=>new Promise(res=>{open3D();M3D.cb=res;M3D.msg=msg;if(M3D.ready)M3D.fr.contentWindow.postMessage(msg,'*')});
+const play3D=cfg=>ask3D(Object.assign({type:'cs-start'},cfg)),form3D=(kind,form,hand)=>ask3D({type:'cs-form-open',kind,form:form||null,hand:{ph:hand.ph,bat:hand.bat||-1,sw:hand.bat?0:1}});   // 両打ちは左打席から見せる（画面のボタンで右打席に切りかえられる。形は鏡写しで同じ）
+const handOf=h=>({ph:(h||'')[0]==='左'?-1:1,bat:(h||'')[2]==='左'?-1:(h||'')[2]==='両'?0:1});   // 「右投左打」など → 投げる腕・打つ側（1 右／−1 左／0 両打ち）
+// 打席に入る側（両打ちは相手投手と逆の打席）と、左右の相性：相手投手と逆の打席だと少し打ちやすい（両打ちはいつも逆。練習が両方に分かれるぶん、少し割り引く）
+const batSide=G=>handOf(S.hand).bat||(G.oph===-1?1:-1),platoon=G=>(batSide(G)!==G.oph?2.25:-.75)-(handOf(S.hand).bat?0:1),sideN=v=>v<0?'左':'右';
+/* ----- 試合 -----
+   1試合を実際の形で進める：9イニング（紅白戦は7イニング）、表と裏、3アウト、9人の打順、走者、継投。後攻がリードなら最終回の裏はなく、サヨナラもある。
+   公式戦は延長10回からタイブレーク（無死一・二塁）、5回10点差・7回7点差でコールド（甲子園・センバツと決勝はなし）。練習試合・紅白戦は同点なら引き分け。
+   投手は指名打者制で打席に立たない。1週間500球の球数制限がある。
+   自分の出番：野手＝レギュラーは先発（打順は打力で決まる）、ベンチ入りは代打や途中出場。投手＝エースは先発、ほかは救援。
+   監督の評価が高いほど長い回を任され、打たれても我慢してもらえる。スタミナ（投げられる球数）が切れたら交代。
+   G＝試合の状態。ui があれば画面に経過を出し、自分の打席・投げる回で「3D／おまかせ」を聞く */
+const ST3D=1,SLOT=[3,1,6,8,5,0,-3,-5,-7],HITS=['1B','2B','3B','HR'],OUTN={K:'三振',BB:'四球',GO:'ゴロ',FO:'フライ',DP:'併殺打',SF:'犠牲フライ',E:'エラーで出塁','1B':'ヒット','2B':'二塁打','3B':'三塁打',HR:'ホームラン'};
+const ipTxt=ip=>{const w=Math.floor(ip+.01),f=Math.round((ip-w)*3);return w+'回'+(f?f+'/3':'')},coldThr=i=>i>=7?7:i>=5?10:99;
+// 自分の打席（計算）：相手の強さ L、ミニゲームの出来 q
+function simPA(L,q,o){o=o||{};const a=effAb(),con=a.con+(q-.5)*30,r=Math.random(),pK=clamp(.24-(con-L)*.004-(o.k||0),.05,.42);if(r<.08)return'BB';if(r<.08+pK)return'K';
+ if(Math.random()<clamp(.3+(con-L)*.0045+(a.spd-50)*.001*(o.sp?2.2:1)+(o.sp?.012:0),.14,.52)){const x=Math.random(),pHR=clamp(.04+(a.pow-L)*.004,0,.28);return x<pHR?'HR':x<pHR+.2?'2B':'1B'}return'OUT'}
+// ほかの打者の1打席：打者の強さ b と投手の強さ p（同じものさし）
+function paRoll(b,p){const d=clamp((b-p)/100,-.5,.5),u=d>0?d:d*.62,r=Math.random(),pK=clamp(.18-u*.25,.05,.42),pB=clamp(.094+u*.07,.03,.2),pH=clamp(.232+u*.42,.08,.5),pE=.02;   // 弱い側の落ち方はゆるめ（大差になりすぎないように）
+ if(r<pK)return'K';if(r<pK+pB)return'BB';if(r<pK+pB+pE)return'E';
+ if(r<pK+pB+pE+pH){const x=Math.random(),hr=clamp(.032+u*.1,.004,.12);return x<hr?'HR':x<hr+.03?'3B':x<hr+.2?'2B':'1B'}
+ return Math.random()<.54?'GO':'FO'}
+// 1打席の結果で走者を進める。返り値：{k（併殺打・犠牲フライに変わることがある）, runs:[かえった走者], outs}
+function applyPA(G,k,bat){const B=G.B,o0=G.outs,runs=[],sc=r=>{if(r)runs.push(r)};let outs=0;
+ if(k==='K')outs=1;
+ else if(k==='BB'){if(B[0]){if(B[1]){sc(B[2]);B[2]=B[1]}B[1]=B[0]}B[0]=bat}
+ else if(k==='1B'||k==='E'){sc(B[2]);B[2]=null;if(B[1]){if(Math.random()<(o0===2?.8:.58))sc(B[1]);else B[2]=B[1];B[1]=null}if(B[0]){if(!B[2]&&Math.random()<.28)B[2]=B[0];else B[1]=B[0]}B[0]=bat}
+ else if(k==='2B'){sc(B[2]);sc(B[1]);B[2]=B[1]=null;if(B[0]){if(Math.random()<(o0===2?.62:.4))sc(B[0]);else B[2]=B[0]}B[0]=null;B[1]=bat}
+ else if(k==='3B'){sc(B[2]);sc(B[1]);sc(B[0]);B[0]=B[1]=null;B[2]=bat}
+ else if(k==='HR'){sc(B[2]);sc(B[1]);sc(B[0]);sc(bat);B[0]=B[1]=B[2]=null}
+ else if(k==='GO'){
+  if(o0<2&&B[0]&&Math.random()<.42){k='DP';outs=2;B[0]=null;if(o0===0){sc(B[2]);B[2]=B[1];B[1]=null}}
+  else{outs=1;if(o0<2){if(B[2]&&Math.random()<.5){sc(B[2]);B[2]=null}if(B[1]&&!B[2]&&Math.random()<.55){B[2]=B[1];B[1]=null}if(B[0]&&!B[1]){B[1]=B[0];B[0]=null}}}}
+ else if(k==='FO'){outs=1;if(o0<2){if(B[2]&&Math.random()<.55){k='SF';sc(B[2]);B[2]=null}else if(B[1]&&!B[2]&&Math.random()<.22){B[2]=B[1];B[1]=null}}}
+ if(o0+outs>=3)runs.length=0;return{k,runs,outs}}
+function weekPitch(){S.pw=(S.pw||[]).filter(x=>S.day-x[0]<7);return S.pw.reduce((s,x)=>s+x[1],0)}
+// 打順（0＝1番）：打力がチームの中で高いほど中軸、足があれば上位
+function myOrder(a,ref){const hit=(a.con+a.pow)/2-ref;return hit>=8?(a.pow>=a.con?3:2):hit>=2?(a.spd>=60?0:4):a.spd>=62&&hit>=-6?1:hit>=-5?5:hit>=-10?6:7}
+// 自分が投げるときの、監督の任せ方：cap＝スタミナ（計算での球数にして何球ぶんか。np＝使ったぶん。3Dでは1球で ST3D ぶん減る（いまは 1＝同じ）。実際の球数は G.my.np）、ko＝ここまで失点したら交代、maxInn＝任される回数、big＝1イニングでここまで取られたら交代
+function myPit(G,start){const e=S.eval,tr=G.sup?G.sup.ko:0;return{me:true,start,np:0,runs:0,outs:0,inn:0,ir:0,cap:G.my.cap,ko:(start?4+Math.floor(e/25):2+Math.floor(e/30))+tr,maxInn:(start?(e>=80?99:e>=60?7:e>=40?6:5):(e>=70?4:e>=50?3:e>=30?2:1))+tr,big:e>=80?99:4+tr}}
+const otherPit=(pow,left,ko)=>({pow,left,runs:0,np:0,outs:0,koN:ko||5});
+function mkGame(I,q){const k=I.k,s=SC(),P=isP(),a=effAb(),tp=teamPow(),reg=S.role==='レギュラー',ben=S.role==='ベンチ入り',e=S.eval;
+ const lv=k==='rw'?(reg?tp-4:clamp(rivAvg()-2,20,85)):k==='pg'?clamp(tp+RI(-12,10),25,88):I.t.opp[I.r],myPow=k==='rw'?lv:tp,me=Math.random()<.5?0:1;
+ const nmMy=k==='rw'?(reg?'白組':'紅組'):s.name,nmOp=k==='rw'?(reg?'紅組':'白組'):pick(OPPS);
+ const G={k,label:I.label,nInn:k==='rw'?7:9,inn:1,half:0,outs:0,B:[null,null,null],sc:[0,0],s0:0,ls:[[],[]],hits:[0,0],me,nm:me?[nmOp,nmMy]:[nmMy,nmOp],lv,myPow,q:q==null?.5:q,adj:q==null?0:(q-.5)*14,
+  tb:k==='tour',cold:k==='tour'&&!['koshien','senbatsu'].includes(I.t.id)&&I.r<I.t.days.length-1,T:[null,null],P:[null,null],log:[],autoAll:false,end:false,over:false,wp:null,note:'',
+  oph:Math.random()<.25?-1:1,obh:Array.from({length:9},()=>Math.random()<.3?-1:1),
+  big:k==='tour'&&(!!I.t.big||I.r>=I.t.days.length-1),park:k!=='tour'?'school':['koshien','senbatsu'].includes(I.t.id)?'koshien':I.t.big||I.r>=I.t.days.length-2?'pref':'local'};G.sup=supBase(G);   // 相手の投手・打者の利き腕（3Dで見た目と打つ側が変わる）
+ if(k!=='rw'&&S.rel){const rv=PEOPLE.filter(p=>p.cat==='rival'&&S.rel[p.i]&&pOK(p));if(rv.length&&Math.random()<Math.min(.4,.14*rv.length)){const p=pick(rv);G.rv=p.i;G.nm[1-me]=p.r.split('・')[0]}}   // 出会ったライバルの学校と当たることがある
+ G.T[me]={pow:myPow,i:0};G.T[1-me]={pow:lv,i:0};G.P[1-me]=otherPit(lv+2,RI(5,8),6);
+ const M=G.my={P,in:false,used:false,start:false,slot:-1,tag:'',enter:0,pUse:0,ph:false,stay:false,cap:0,exit:'',pa:[],ab:0,h:0,hr:0,rbi:0,bb:0,k:0,r:0,outs:0,er:0,ks:0,wb:0,ph2:0,np:0};
+ G.P[me]=otherPit(myPow+(k==='rw'?0:3),k==='tour'?RI(5,7):k==='pg'?RI(4,5):RI(3,4));
+ if(S.inj)return lineups(G);
+ if(P){const cap=M.cap=Math.max(0,Math.min(Math.round((22+S.ab.sta*1.25)*(.62+.38*S.hp/100)*G.sup.cap),500-weekPitch()));
+  if(cap>=25&&(k==='rw'?(reg||ben||e>=45):reg)){G.P[me]=myPit(G,true);M.in=M.used=M.start=true;M.tag='先発'}
+  else if(cap>=12){M.enter=k==='rw'?1:k==='pg'?(ben?1:Math.random()<.5?8:0):0;M.pUse=k==='tour'&&ben?clamp(.15+e/200,.15,.7):0}}   // 救援：練習試合・紅白戦は先発が降りたら出番（ベンチ外の練習試合は半分の確率で終盤だけ）。公式戦のベンチ入りは評価しだい
+ else if(k==='rw'||reg){M.in=M.used=M.start=true;M.slot=myOrder(a,myPow)}
+ else{M.enter=k==='pg'?(ben?6:Math.random()<.5?7:0):0;M.ph=k==='tour'&&ben&&Math.random()<clamp(.2+e/140,.2,.85)}   // 控え：練習試合は途中出場、公式戦は代打（評価しだい）
+ return lineups(G)}
+const gl=(G,ui,t,c)=>{G.log.push([t,c||'']);if(ui)ui.line(t,c)};
+const pitPow=(G,pit,slot)=>{if(!pit.me)return pit.pow;const a=effAb(),rem=pit.cap?(pit.cap-pit.np)/pit.cap:0;return(a.vel*1.2+a.ctl+a.brk)/3.2+G.adj+pitAdj(G,pit,slot)-(rem<.25?(.25-Math.max(0,rem))/.25*8:0)};   // 残りが1/4を切ると球威が落ちる
+function scoreRuns(G,runs){const bt=G.half,M=G.my,d0=G.sc[G.me]-G.sc[1-G.me];
+ for(const r of runs){G.sc[bt]++;if(r.p){r.p.runs++;r.p.ir=(r.p.ir||0)+1;if(r.p.me)M.er++}if(r.me)M.r++}
+ if(runs.length){const d1=G.sc[G.me]-G.sc[1-G.me];if(bt===G.me&&d0<=0&&d1>0)G.wp=G.P[G.me];else if(bt!==G.me&&d1<=0)G.wp=null}   // 勝ち投手の権利
+ if(bt===1&&G.inn>=G.nInn&&G.sc[1]>G.sc[0]){G.end=true;G.note='サヨナラ'}
+ else if(bt===1&&G.cold&&G.sc[1]-G.sc[0]>=coldThr(G.inn)){G.end=true;G.note=G.inn+'回コールド'}}
+const nextPit=(G,t,pit)=>{pit.n=(t===G.me?G.mpq:G.opq).shift()||pick(SEI);setPit(G,t,pit);return pit};
+function pullMe(G,ui,why){G.my.exit=why;const p=G.P[G.me]=nextPit(G,G.me,otherPit(G.myPow-3,RI(1,2)));gl(G,ui,`投手交代：${esc(S.name)} が降板（${why}）。マウンドには${p.n}`,'me')}
+// 自分のチームの守りの前：継投を決める
+function mgrPitch(G,ui){const me=G.me,M=G.my;let pit=G.P[me];
+ if(pit.me){pit.ir=0;if(pit.inn>=pit.maxInn)return pullMe(G,ui,'任された回を投げ終えた');if(pit.cap-pit.np<8)return pullMe(G,ui,'スタミナ切れ');pit.inn++;return}
+ const can=M.P&&!M.used&&!S.inj&&M.cap>=12,force=can&&M.enter&&G.inn>=Math.max(M.enter,G.nInn-1);
+ if(pit.left<=0||pit.runs>=pit.koN||force){let use=false;
+  if(can){if(M.enter&&G.inn>=M.enter)use=true;else if(M.pUse&&Math.random()<M.pUse+(Math.abs(G.sc[0]-G.sc[1])>=5?.2:0))use=true}
+  if(use){pit=G.P[me]=myPit(G,false);pit.inn=1;M.in=M.used=true;M.tag='救援';setPit(G,me,pit);gl(G,ui,`投手交代：${esc(S.name)} がマウンドへ`,'me');return}
+  pit=G.P[me]=nextPit(G,me,otherPit(G.myPow-3,RI(1,2)));gl(G,ui,`投手交代：${pit.n}`)}
+ pit.left--}
+function mgrOpp(G){const o=1-G.me;let pit=G.P[o];if(pit.left<=0||pit.runs>=pit.koN){pit=G.P[o]=nextPit(G,o,otherPit(G.lv-3,RI(1,3),6));G.oph=Math.random()<.25?-1:1;G.opn=1}pit.left--}
+const abFor3D=()=>{const a=effAb();return{con:a.con,pow:a.pow,spd:a.spd,vel:a.vel,ctl:a.ctl,brk:a.brk}};
+const scene0=G=>({inn:G.inn,top:G.half===0,outs:G.outs,bases:G.B.map(x=>x?1:0),score:[G.sc[G.me],G.sc[1-G.me]],lv:Math.round(G.lv),label:G.label,ab:abFor3D(),form:S.form||{},park:G.park,intro:G.s3?0:(G.s3=1),sb:{n:[G.nm[0],G.nm[1]],ls:[G.ls[0].slice(),G.ls[1].slice()],me:G.me}});
+const sceneBat=G=>Object.assign(scene0(G),{mode:'bat',ord:G.my.slot+1,lv:Math.round(G.lv-batAdj(G,G.P[1-G.me])),hand:{bat:batSide(G),ph:G.oph},pn:G.P[1-G.me].n,duel:G.P[1-G.me].rv?PEOPLE[G.rv].call:null});
+const scenePit=(G,pit)=>Object.assign(scene0(G),{mode:'pit',lv:Math.round(G.lv-pitAdj(G,pit,null)),ctlUp:G.sup.ctl||0,bn:G.ln[1-G.me].map(x=>x.n),rv:G.rvS!=null?{slot:G.rvS,name:PEOPLE[G.rv].call}:null,hand:{ph:handOf(S.hand).ph,obh:G.obh},ars:arsList(S.ars),bat:G.T[G.half].i%9,np0:G.my.np,pleft:Math.floor((pit.cap-pit.np)/ST3D),pmax:Math.round(pit.cap/ST3D),ko:Math.max(1,Math.min(pit.ko-pit.runs,pit.big)),lim:G.half===1&&G.inn>=G.nInn?G.sc[0]-G.sc[1]+1:99});
+// 3Dの結果を試合に戻す
+function use3Dbat(G,r,bat,pit){G.B=(r.bases||[0,0,0]).map((x,i)=>x?(r.at===i+1?bat:{p:pit}):null);const runs=[];for(let i=0;i<(r.runs||0);i++)runs.push(i===0&&r.at===4?bat:{p:pit});
+ let k=r.k;if(k==='GO'&&r.outs>=2)k='DP';else if(k==='FO'&&r.runs>0)k='SF';return{k,runs,outs:r.outs||0}}
+function use3Dpit(G,ui,r,pit){const bt=G.half,T=G.T[bt],M=G.my;let i=T.i;
+ for(const x of r.log||[]){const L=G.ln[bt][i%9],k=x[0];if(k!=='BB'){L.ab++;if(HITS.includes(k)){L.h++;if(k==='HR')L.hr++}}
+  if(i%9===G.rvS&&G.duel){const D=G.duel;D.pa++;if(k==='BB')D.bb++;else if(k==='K')D.k++;else if(HITS.includes(k)){D.h++;if(k==='HR')D.hr++}}
+  gl(G,ui,`${i%9+1}番 ${L.n} ${OUTN[k]||k}`+(x[1]?`　<b>${x[1]}点</b>`:''),x[1]?'sc':i%9===G.rvS?'me':'');i++}
+ if(G.inn>=6)for(const x of r.log||[])tcPit(G,false,x[0]==='K'||x[0]==='GO'||x[0]==='FO'||x[0]==='DP'||x[0]==='SF');
+ T.i+=r.bf||0;G.outs=Math.min(3,r.outs||0);pit.outs+=G.outs;M.outs+=G.outs;pit.np+=(r.np||0)*ST3D;M.np+=r.np||0;M.ks+=r.k||0;M.wb+=r.bb||0;M.ph2+=r.h||0;G.hits[bt]+=r.h||0;
+ G.B=(r.bases||[0,0,0]).map(x=>x?{p:pit}:null);const runs=[];for(let j=0;j<(r.runs||0);j++)runs.push({p:pit});scoreRuns(G,runs);
+ if(G.outs<3&&!G.end&&r.pulled)pullMe(G,ui,r.pulled==='sta'?'スタミナ切れ':'打ち込まれて交代')}
+async function onePA(G,ui){const bt=G.half,T=G.T[bt],my=bt===G.me,pit=G.P[1-bt],slot=T.i%9,M=G.my,o0=G.outs;let res=null,isMe=false;
+ if(my&&!M.P&&!S.inj){
+  if(!M.in&&!M.used&&M.ph&&G.inn>=6&&slot>=6&&(G.sc[bt]<=G.sc[1-bt]||G.B[1]||G.B[2]||G.inn>=8)){M.in=M.used=true;M.slot=slot;M.tag='代打';M.stay=Math.random()<.5;G.ln[bt][slot]={n:S.name,me:1,ab:0,h:0,hr:0};gl(G,ui,`代打：${esc(S.name)}`,'me')}
+  isMe=M.in&&M.slot===slot}
+ const bat={p:pit,me:isMe},rp=risp(G),late=G.inn>=7&&G.sc[bt]<G.sc[1-bt],L=G.ln[bt][slot],dv=!isMe&&pit.me&&slot===G.rvS;
+ if(dv&&!G.dvS){G.dvS=1;gl(G,ui,`<b>${PEOPLE[G.rv].call}との対決。</b>`,'me')}
+ if(isMe){let c='auto';if(ui&&!G.autoAll)c=await ui.turn('bat',G);if(c==='all'){G.autoAll=true;c='auto'}
+  if(c==='3d'){const r=await play3D(sceneBat(G));if(r&&r.k)res=use3Dbat(G,r,bat,pit);else G.autoAll=true}
+  if(!res){const o=simPA(G.lv-batAdj(G,pit),G.q,{k:has('nb')?.05:0,sp:has('sp')});res=applyPA(G,o==='OUT'?(Math.random()<.55?'GO':'FO'):o,bat)}
+  const k=res.k;M.pa.push(k);if(k==='BB')M.bb++;else if(k!=='SF'){M.ab++;if(k==='K')M.k++;if(HITS.includes(k)){M.h++;if(k==='HR')M.hr++}}
+  if(k!=='DP'&&k!=='E')M.rbi+=res.runs.length;if(M.tag==='代打'&&!M.stay)M.in=false;tcBat(G,k,rp,late);
+  if(pit.rv&&G.duel){const D=G.duel;D.pa++;if(k==='BB')D.bb++;else if(k==='K')D.k++;else if(HITS.includes(k)){D.h++;if(k==='HR')D.hr++}}}
+ else{let o=paRoll(T.pow+SLOT[slot]+(L.rv?4:0),pitPow(G,pit,slot));
+  if(pit.me){if(o==='BB'&&has('hk')&&Math.random()<.3)o=paRoll(T.pow+SLOT[slot],pitPow(G,pit,slot));if((o==='GO'||o==='FO')&&has('ks')&&Math.random()<.12)o='K'}
+  res=applyPA(G,o,bat);const k2=res.k;if(k2!=='BB'&&k2!=='SF'){L.ab++;if(HITS.includes(k2)){L.h++;if(k2==='HR')L.hr++}}
+  if(pit.me){tcPit(G,rp,res.outs>0);if(dv&&G.duel){const D=G.duel;D.pa++;if(k2==='BB')D.bb++;else if(k2==='K')D.k++;else if(HITS.includes(k2)){D.h++;if(k2==='HR')D.hr++}}}}
+ const k=res.k,np=k==='K'?RI(3,7):k==='BB'?RI(4,8):RI(1,5),n=res.runs.length;G.outs=Math.min(3,G.outs+res.outs);pit.np+=np;pit.outs+=G.outs-o0;if(HITS.includes(k))G.hits[bt]++;
+ if(pit.me){M.np+=np;M.outs+=G.outs-o0;if(k==='K')M.ks++;else if(k==='BB')M.wb++;else if(HITS.includes(k))M.ph2++}
+ scoreRuns(G,res.runs);T.i++;if(isMe&&G.end&&G.note==='サヨナラ'&&res.runs.length)G.sayo=1;
+ gl(G,ui,(isMe?`${slot+1}番 <b>${esc(S.name)}</b>`:`${slot+1}番 ${L.n}`)+' '+OUTN[k]+(n?`　<b>${n}点</b>（${G.sc[0]}−${G.sc[1]}）`:''),isMe||dv?'me':n?'sc':'');
+ if(pit.me&&G.outs<3&&!G.end){if(pit.np>=pit.cap)pullMe(G,ui,'スタミナ切れ');else if(pit.runs>=pit.ko||pit.ir>=pit.big)pullMe(G,ui,'打ち込まれて交代')}
+ if(ui)await ui.tick()}
+async function halfInning(G,ui){const bt=G.half,my=bt===G.me,M=G.my;G.outs=0;G.B=[null,null,null];G.s0=G.sc[bt];
+ if(G.tb&&G.inn>=10){G.B[1]={};G.B[0]={}}   // タイブレーク：無死一・二塁から（この2人は投手の失点に数えない）
+ gl(G,ui,`${G.inn}回${bt?'裏':'表'}　${G.nm[bt]}の攻撃`+(G.tb&&G.inn>=10?'（タイブレーク：無死一・二塁から）':''),'hd');
+ if(my){mgrOpp(G);if(G.opn){G.opn=0;gl(G,ui,`相手の投手交代：${G.P[1-G.me].n}（${sideN(G.oph)}投げ）`)}}else mgrPitch(G,ui);
+ if(!M.P&&!M.in&&!M.used&&!S.inj&&M.enter&&G.inn>=M.enter){M.in=M.used=true;M.slot=RI(6,7);M.tag='途中出場';G.ln[G.me][M.slot]={n:S.name,me:1,ab:0,h:0,hr:0};gl(G,ui,`選手交代：${esc(S.name)} が途中出場（${M.slot+1}番）`,'me')}
+ const pit=G.P[1-bt];
+ if(!my&&pit.me){let c='auto';if(ui&&!G.autoAll)c=await ui.turn('pit',G);if(c==='all'){G.autoAll=true;c='auto'}
+  if(c==='3d'){const r=await play3D(scenePit(G,pit));if(r&&r.mode==='pit'){use3Dpit(G,ui,r,pit);if(r.quit)G.autoAll=true}else G.autoAll=true}}
+ while(G.outs<3&&!G.end)await onePA(G,ui);
+ G.ls[bt][G.inn-1]=(G.sc[bt]-G.s0)+(G.end&&G.note==='サヨナラ'?'x':'');if(ui)await ui.tick()}
+async function runGame(G,ui){const M=G.my,nm=esc(S.name);
+ gl(G,ui,`先攻 ${G.nm[0]}　後攻 ${G.nm[1]}（${G.nInn}イニング制）`,'hd');gl(G,ui,`相手の先発は${G.P[1-G.me].n}（${sideN(G.oph)}投げ）。${M.P&&M.start?'':`こちらの先発は${G.P[G.me].n}。`}`);if(G.rv!=null)gl(G,ui,`相手には、${PEOPLE[G.rv].n}（${PEOPLE[G.rv].r}）がいる。${G.rvP?'先発のマウンドに上がる。':`${G.rvS+1}番に入っている。`}`,'me');
+ if(G.sup.list.length)gl(G,ui,'支え：'+G.sup.list.join('／'),'me');if(S.cond&&!S.inj)gl(G,ui,`今日の調子は${CONDN[S.cond+2]}。`,'me');
+ gl(G,ui,S.inj?'けがのため、ベンチから見守る。':M.P?(M.start?`${nm} は先発投手。`:(M.enter||M.pUse)?'ブルペンで出番を待つ。':M.cap<12?'投げられる球数が残っていない。今日は登板なし。':'今日はベンチの外から応援。'):(M.start?`${nm} は${M.slot+1}番で先発出場。`:(M.enter||M.ph)?'ベンチスタート。出番を待つ。':'今日はスタンドから応援。'),'me');
+ if(ui)await ui.tick();
+ for(;;){
+  for(G.half=0;G.half<2&&!G.end;G.half++){
+   if(G.half===1&&G.inn>=G.nInn&&G.sc[1]>G.sc[0]){G.ls[1][G.inn-1]='x';break}   // 後攻がリードしていれば最終回の裏はない
+   if(G.half===1&&G.cold&&G.sc[1]-G.sc[0]>=coldThr(G.inn)){G.ls[1][G.inn-1]='x';G.end=true;G.note=G.inn+'回コールド';break}
+   await halfInning(G,ui)}
+  if(G.end)break;
+  if(G.cold&&Math.abs(G.sc[0]-G.sc[1])>=coldThr(G.inn)){G.note=G.inn+'回コールド';break}
+  if(G.inn>=G.nInn&&G.sc[0]!==G.sc[1]){if(G.inn>G.nInn)G.note='延長'+G.inn+'回';break}
+  if(G.inn>=G.nInn&&!G.tb){G.note='引き分け';break}
+  if(G.inn>=15){G.lot=Math.random()<.5?0:1;G.note='延長15回・抽選';break}
+  G.inn++}
+ G.over=true;const d=G.sc[G.me]-G.sc[1-G.me];G.win=d>0?1:d<0?-1:G.lot!=null?(G.lot===G.me?1:-1):0;
+ gl(G,ui,`試合終了　${G.nm[0]} ${G.sc[0]} − ${G.sc[1]} ${G.nm[1]}`+(G.note?`（${G.note}）`:''),'hd')}
+// イニングスコア
+function lsHTML(G){const n=Math.max(G.nInn,G.ls[0].length,G.inn),cell=(t,i)=>{const v=G.ls[t][i];return v!=null?v:(!G.over&&i===G.inn-1&&t===G.half?G.sc[t]-G.s0:'')};
+ return`<table class="ls"><tr><th></th>${Array.from({length:n},(_,i)=>`<th>${i+1}</th>`).join('')}<th>計</th><th>安</th></tr>`+[0,1].map(t=>`<tr class="${t===G.me?'my':''}"><th>${G.nm[t]}</th>${Array.from({length:n},(_,i)=>`<td>${cell(t,i)}</td>`).join('')}<td><b>${G.sc[t]}</b></td><td>${G.hits[t]}</td></tr>`).join('')+'</table>'}
+// 試合の画面：イニングスコア、いまの場面、経過。自分の出番で止まって聞く
+function gameUI(G){const el=$('#gm');let fast=false,wait=null;el.className='on';
+ el.innerHTML=`<div class="gmh"><b>${G.label}</b><span id="gmI"></span></div><div id="gmS"></div><div id="gmN"></div><div id="gmLog"></div><div id="gmA"></div>`;const lg=$('#gmLog');
+ const stp=p=>Math.max(0,Math.round((1-p.np/Math.max(1,p.cap))*100)),dia=()=>`<svg viewBox="0 0 44 34" width="52" height="40">${[[34,20],[22,8],[10,20]].map(([x,y],i)=>`<rect x="${x-5.5}" y="${y-5.5}" width="11" height="11" transform="rotate(45 ${x} ${y})" fill="${G.B[i]?'#e2ad1c':'#fff'}" stroke="#8793a1" stroke-width="1.4"/>`).join('')}</svg>`;
+ const sit=()=>{$('#gmI').textContent=G.over?'試合終了':`${G.inn}回${G.half?'裏':'表'}`;$('#gmS').innerHTML=lsHTML(G);const p=G.P[G.me];
+  $('#gmN').innerHTML=G.over?'':`${dia()}<div><small>アウト</small><span class="oc">${[0,1].map(i=>`<i class="${i<G.outs?'on':''}"></i>`).join('')}</span></div><div class="pn">${p&&p.me?`<small>あなたの球数・スタミナ</small><b>${G.my.np}</b>球・残り${stp(p)}%`:G.my.P&&G.my.used?`<small>あなたの球数</small><b>${G.my.np}</b>球（降板）`:''}</div>`};
+ const acts=h=>{$('#gmA').innerHTML=h},bar=()=>acts(`<button class="ghost" data-g="fast">${fast?'ふつうの速さに戻す':'早送り'}</button>`);
+ el.onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const v=b.dataset.g;if(v==='fast'){fast=!fast;bar()}else if(wait){const w=wait;wait=null;w(v)}};bar();sit();
+ return{line(t,c){const p=document.createElement('p');if(c)p.className=c;p.innerHTML=t;lg.appendChild(p);lg.scrollTop=lg.scrollHeight},
+  tick(){sit();return fast?Promise.resolve():new Promise(r=>setTimeout(r,340))},
+  turn(kind){sit();const o=['ノーアウト','1アウト','2アウト'][G.outs]||'',on=[0,1,2].filter(i=>G.B[i]).map(i=>'一二三'[i]).join('・'),sc=`${G.nm[0]} ${G.sc[0]}−${G.sc[1]} ${G.nm[1]}`,p=G.P[G.me];
+   return new Promise(res=>{wait=v=>{if(v==='all')fast=true;bar();res(v)};
+    acts(`<div class="gmt"><b>${kind==='bat'?'あなたの打席':'あなたが投げる回'}</b><small>${G.inn}回${G.half?'裏':'表'}${kind==='bat'?`・${o}・走者${on?on+'塁':'なし'}・相手は${G.P[1-G.me].n}（${sideN(G.oph)}投げ）${handOf(S.hand).bat?'':`・${sideN(batSide(G))}打席に入る`}${G.P[1-G.me].rv?'・<b>対決</b>':''}`:`・球数 ${G.my.np}・スタミナ 残り${stp(p)}%`}　${sc}</small></div><button data-g="3d">3Dで${kind==='bat'?'打つ':'投げる'}</button><div class="gm2"><button class="ghost" data-g="auto">${kind==='bat'?'この打席':'この回'}はおまかせ</button><button class="ghost" data-g="all">最後までおまかせ</button></div>`)})},
+  finish(){sit();return new Promise(res=>{wait=()=>{el.className='';el.innerHTML='';el.onclick=null;res()};acts('<button data-g="end">結果を見る</button>')})}}}
+// 試合の日。how：'3d'＝試合の画面で進め、自分の出番は3D／'mini'＝ミニゲームの出来を反映して計算／それ以外＝計算
+async function playGame(how){const I=dayInfo(today()),k=I.k,s=SC(),P=isP(),st=S.st[k==='tour'?'o':'p'],mul=k==='rw'?1:k==='pg'?1.2:1.6,G=mkGame(I),M=G.my;
+ if(!AUTO&&how==='mini'&&(M.start||M.enter||M.pUse||M.ph)){const q=await miniGame(P?'stop':'timing',P?'勝負どころの一球（的の中で止める）':'勝負の打席（ミートポイントでタップ）');G.q=q;G.adj=(q-.5)*14}
+ const ui=!AUTO&&how==='3d'?gameUI(G):null;await runGame(G,ui);if(ui)await ui.finish();
+ const tr=G.sc[G.me],orr=G.sc[1-G.me],win=G.win>0,draw=G.win===0,played=M.used;let line='',dEv=0,dF=0,won=0;
+ if(played){st.g++;
+  if(P){const ip=M.outs/3,full=M.start&&!M.exit;st.ip=Math.round((st.ip+ip)*3)/3;st.er+=M.er;st.k+=M.ks;S.pw=(S.pw||[]).concat([[S.day,M.np]]);
+   dEv=(ip-M.er)*.5-M.er*.5+M.ks*.12;dF=(ip*.5-M.er*.8+M.ks*.1)*.13;gr('ctl',.05*ip);gr('men',.04*ip);
+   if(win&&G.wp&&G.wp.me&&(!M.start||M.outs>=(G.nInn>=9?15:12))){st.w++;won=1}
+   line=`${M.tag} ${ipTxt(ip)} ${M.er}失点 ${M.ks}奪三振 ${M.np}球`+(full?(M.er?'（完投）':'（完封）'):M.exit?`（${M.exit}）`:'')}
+  else{const n=M.pa.length;st.ab+=M.ab;st.h+=M.h;st.hr+=M.hr;st.rbi+=M.rbi;dEv=M.h*1.1+M.hr*1.6+M.bb*.4-M.k*.4-(M.ab>1&&M.h===0?.5:0);dF=M.h*.15+M.hr*.5;gr('con',.05*n);gr('men',.04*n);
+   line=n?`${M.ab}打数${M.h}安打`+(M.hr?` ${M.hr}本塁打`:'')+(M.rbi?` ${M.rbi}打点`:'')+(M.bb?` ${M.bb}四球`:'')+(M.tag?`（${M.tag}）`:''):'途中出場（打席なし）'}}
+ ev(Math.max(-2.5,dEv)*mul*.6);if(k==='tour')S.fame+=Math.max(-1,dF)*s.expo*(I.t.big||1);else if(k==='pg')S.fame+=Math.max(0,dF)*.2;
+ S.lastEv=played?dEv:0;traitGame(G,M,I,win);memoGame(G,I,M,win,won);
+ hpAdd(-Math.max(2,(P?(played?Math.min(36,8+M.np*.2):6):M.start?16:played?10:6)-G.sup.hp));if(played)S.load=clamp(S.load+(P?3+M.np*.085:5),0,100);
+ const com=!played?(S.inj?'けがのためベンチから見守った。':'出番はなかった。声を出してチームを支えた。'):dEv>2.5?'監督「今日はお前の日だったな」':dEv>.6?'監督「いい内容だ。続けろ」':dEv>-.8?'監督は黙ってうなずいた。':'監督「課題がはっきりしたな」';
+ let extra='',champ=0,next='';if(k==='tour'){const y=S.ty[I.t.id]||(S.ty[I.t.id]={alive:true,w:0});if(win){y.w++;if(y.w>=I.t.days.length){y.alive=false;y.champ=true;S.fame+=(played?3:1)*(I.t.big||1);S.hist.push(dateStr()+' '+I.t.name+' 優勝');champ=1;memo(null,`${I.t.name} 優勝`,played?'グラウンドの真ん中で、仲間と抱き合った。':'スタンドから、仲間の胴上げを見つめた。');extra=`<p><b>${I.t.name} 優勝！</b></p>`}else{next=roundName(I.t,y.w);extra=`<p>${next}へ進んだ。</p>`}}else{y.alive=false;S.hist.push(dateStr()+' '+I.t.name+' '+roundName(I.t,I.r)+'で敗退');extra=`<p>${I.t.name}は${roundName(I.t,I.r)}で敗退した。</p>`;if(grade()===3&&['summer','koshien'].includes(I.t.id))memo('last','最後の夏が終わった',`${I.t.name}・${roundName(I.t,I.r)}。${G.nm[1-G.me]}に${tr}−${orr}。`)}S.stop=1}
+ const rvT=G.rv!=null?rivalAfter(G.rv,G,played):'';if(rvT)msg(rvT,'good');const art=newsAfter(G,I,M,{win,draw,champ,next,rvT,rvW:G.rvW});
+ const wl=draw?'引き分け':win?'勝ち':'負け',nt=G.note&&G.note!=='引き分け'?'・'+G.note:'';
+ msg(`<b>${I.label}</b> ${G.nm[G.me]} ${tr} − ${orr} ${G.nm[1-G.me]}（${wl}${nt}）`+(line?'／'+line:''),k==='tour'?'big':win?'good':'');if(extra)msg(extra.replace(/<\/?p>/g,''),'big');
+ await dlg({title:`${I.label}　${wl}${nt}`,body:`<div class="lsw">${lsHTML(G)}</div><p><b>${esc(S.name)}</b>：${line||'出場なし'}</p>${!P&&M.pa.length?`<p class="pas">打席：${M.pa.map(x=>OUTN[x]).join('・')}</p>`:''}<p>${com}</p>${rvT?`<p>${rvT}</p>`:''}${extra}`,btns:['OK'],note:false});
+ if(art){if(AUTO){if(art.s)msg(`<b>${art.p}</b>「${art.h}」`,'big')}else await dlg({img:'notice',title:'新聞',body:newsHTML(art),btns:['閉じる'],note:false})}
+ injuryCheck(played?1.2:0);if(k==='rw'||k==='tour')reviewRole();S.step=1}
+/* ----- 1日の終わりと節目 ----- */
+function endDay(){const off=dayInfo(today()).k==='off',s=SC();hpAdd(30+S.ab.sta*.14+(off?10:0)-(S.load>70?8:0)+(S.flags.eat?3:0));S.load=clamp(S.load-(off?12:5),0,100);
+ if(S.inj){S.inj.days--;if(S.inj.days<=0){S.msgs=[];healed();var keep=S.msgs}}
+ for(const r of S.riv)r.o=Math.min(92,r.o+s.rg*R(.6,1.4));S.t+=864e5;S.day++;S.step=0;S.msgs=keep||[];hooks();save()}
+function hooks(){const d=today(),m=d.getMonth()+1,dd=d.getDate(),y=S.ty,g=grade(d);relTick();
+ const over=y.summer&&!y.summer.alive&&(!y.summer.champ||(y.koshien&&!y.koshien.alive));
+ if(over&&!y.nt){y.nt=1;if(g===3||d.getFullYear()>=2029&&m>=7){finish();return}S.riv=S.riv.filter(r=>r.g<3);reviewRole(true);msg('<b>3年生が引退し、新チームが始動した。</b>'+`新しい序列は${S.rk}番手、立場は${roleLabel()}。`,'big');S.stop=1}
+ if(m===4&&dd===1){S.riv.forEach(r=>r.g++);S.riv=S.riv.filter(r=>r.g<=3);genRivals(false);S.ty={};S.tp=RI(-4,4);reviewRole(true);memo(null,`${g}年生に進級`,'新入部員が入ってきた。');msg(`<b>${g}年生に進級した。</b>新入部員が入ってきた。`,'big');S.stop=1}
+ if(m===12&&dd===1)msg('<b>冬の練習が始まった。</b>対外試合はなく、ランメニューと筋力トレーニングが中心になる。','big');
+ if(d.getTime()>new Date(2029,9,20).getTime())finish()}
+function finish(){const P=isP(),best=Math.max(...(P?['vel','ctl','brk']:['con','pow','spd','fld']).map(k=>S.ab[k])),sc=ovr()*.75+S.fame*.5+(P?(S.ht-178)*.3:0)+Math.max(0,best-70)*.3;
+ S.end={sc,res:sc>=84?'ドラフト1位指名':sc>=75?'ドラフト上位指名（2〜3位）':sc>=66?'ドラフト下位指名（4位以降）':sc>=60?'育成ドラフト指名':'指名なし',pro:sc>=60};S.scr='end';save()}
+/* ----- おまかせ ----- */
+async function autoDay(){const I=dayInfo(today());
+ if(S.step===0){if(I.k==='prac'){if(S.inj||S.hp<18||S.load>76)skipPractice();else doPractice(null)}else if(I.k==='off')await doFree(autoPick(true));else await playGame(false)}
+ while(S.step<2)await doFree(autoPick(I.k==='off'));endDay()}
+function autoPick(off){if(S.inj)return off?'clinic':'sleep';if(S.load>58)return off?'clinic':'care';if(S.hp<42)return'sleep';if(Math.random()<.1)return'mate';if(Math.random()<.06&&metN()>2)return'meet';
+ const ks=isP()?['ctl','brk','vel','sta']:['con','pow','fld','spd'];let w=ks[0];for(const k of ks)if(S.ab[k]/S.pot[k]<S.ab[w]/S.pot[w])w=k;return{con:'swing',pow:'gym',fld:'wall',spd:'jog',sta:'jog',ctl:'shadow',brk:'shadow',vel:'gym'}[w]}
+async function autoRun(mode){if(BUSY)return;BUSY=true;AUTO=true;NOTE=[];S.stop=0;const a0=Object.assign({},S.ab),d0=S.day,lim=mode==='day'?1:mode==='week'?7:120;
+ for(let i=0;i<lim;i++){await autoDay();if(S.scr!=='main'||S.stop)break;if(mode==='tour'&&dayInfo(today()).k==='tour')break}
+ AUTO=false;BUSY=false;render();if(S.scr!=='main')return;const ks=isP()?KEYS_P:KEYS_F,ch=ks.filter(k=>num(k,S.ab[k])!==num(k,a0[k])).map(k=>`${AB[k]} ${num(k,a0[k])}→${num(k,S.ab[k])}`);
+ if(mode!=='day')await dlg({img:'watch',title:`${S.day-d0}日進んだ`,body:(ch.length?`<p>${ch.join('、')}</p>`:'')+NOTE.slice(-6).map(t=>`<p>${t}</p>`).join('')||'<p>大きな出来事はなかった。</p>',btns:['OK']})}
+/* ----- 画面の部品 ----- */
+function dlg(o){if(AUTO){if(o.note!==false)NOTE.push(o.title);return Promise.resolve(0)}
+ return new Promise(res=>{const el=$('#ovl');el.className='on';el.innerHTML=`<div class="dlg" role="dialog" aria-modal="true">${o.img?`<img src="img/${o.img}.jpg" alt="">`:''}<h3>${o.title}</h3><div class="body">${o.body||''}</div><div class="btns">${o.btns.map((b,i)=>`<button data-i="${i}" class="${i?'ghost':''}">${b}</button>`).join('')}</div></div>`;
+  el.onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;el.className='';el.innerHTML='';el.onclick=null;res(+b.dataset.i)}})}
+// ミニゲーム：timing＝球がミートポイントに来た瞬間にタップ／stop＝動く印を的の中で止める／mash＝4秒間の連打。5回（連打は1回）の平均 0〜1 を返す。おまかせは null
+function miniGame(kind,title){return new Promise(res=>{const el=$('#ovl');el.className='on';el.onclick=null;
+ el.innerHTML=`<div class="mg"><h3>${title}</h3><p id="mgi">${kind==='timing'?'球が緑の帯に入った瞬間にタップ':kind==='stop'?'動く印を緑の帯の中で止める':'4秒間、できるだけ速く連打'}</p><div id="mgt"><i id="mgz"></i><b id="mgb"></b></div><div id="mgr"></div><button id="mgtap">タップ！</button><button class="ghost" id="mgskip">おまかせにする</button></div>`;
+ const zE=$('#mgz'),bE=$('#mgb'),rE=$('#mgr'),N=kind==='mash'?1:5;let score=0,n=0,x=0,dir=1,sp=1,zone=[0,1],live=false,last=0,t0=0,taps=0,done=false;
+ const close=v=>{if(done)return;done=true;live=false;el.className='';el.innerHTML='';res(v)};
+ const hit=s=>{live=false;score+=s;n++;rE.innerHTML+=`<span class="${s>.75?'mg1':s>.35?'mg2':'mg3'}">${s>.75?'◎':s>.35?'○':'×'}</span>`;setTimeout(n>=N?()=>close(score/N):start,n>=N?700:420)};
+ function start(){if(done)return;if(kind==='timing'){x=0;sp=R(.6,1.05);zone=[.7,.86]}else if(kind==='stop'){x=Math.random();dir=1;sp=R(.9,1.4);const w=.2-.02*n,c=R(.2,.8);zone=[c-w/2,c+w/2]}else{zone=[0,0];taps=0;t0=performance.now()}
+  zE.style.left=zone[0]*100+'%';zE.style.width=(zone[1]-zone[0])*100+'%';live=true;last=performance.now();requestAnimationFrame(tick)}
+ function tick(now){if(!live||done)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(kind==='timing'){x+=sp*dt;if(x>1.06){hit(0);return}}else if(kind==='stop'){x+=dir*sp*dt;if(x>1){x=1;dir=-1}if(x<0){x=0;dir=1}}else{const e=(now-t0)/4000;x=Math.min(1,taps/26);$('#mgi').textContent='連打！ 残り '+Math.max(0,4-e*4).toFixed(1)+' 秒';if(e>=1){hit(Math.min(1,taps/26));return}}
+  bE.style.left=x*100+'%';requestAnimationFrame(tick)}
+ $('#mgtap').addEventListener('pointerdown',e=>{e.preventDefault();if(!live)return;if(kind==='mash'){taps++;return}const c=(zone[0]+zone[1])/2,hw=(zone[1]-zone[0])/2;hit(Math.max(0,1-Math.abs(x-c)/(hw*1.6)))});
+ $('#mgskip').onclick=()=>close(null);setTimeout(start,500)})}
+const chips=(k,list,cur)=>`<div class="chips">${list.map(x=>`<button class="${String(cur)===String(x[0])?'on':''}" data-a="set" data-k="${k}" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+const abRow=(k,v,cap,d)=>`<div class="ab"><span>${AB[k]}</span><em class="rk r${rank(v)}">${rank(v)}</em><div class="bar"><i style="width:${v}%"></i><u style="left:${cap}%" title="潜在能力"></u></div><b>${fmt(k,v)}${d>0?` <small class="up">+${d}</small>`:''}</b></div>`;
+const abEdit=k=>`<div class="abe"><div><b>${AB[k]}</b><span>今 <b id="v_ab_${k}">${C.ab[k]}</b> ／ 潜在 <b id="v_pot_${k}">${C.pot[k]}</b></span></div><label>今<input type="range" min="8" max="80" value="${C.ab[k]}" data-c="ab.${k}"><span></span></label><label>潜在<input type="range" min="20" max="99" value="${C.pot[k]}" data-c="pot.${k}"><span></span></label></div>`;
+const meter=(n,v,a,b)=>`<div>${n}<div class="bar"><i style="width:${clamp((v-a)/(b-a),.06,1)*100}%"></i></div></div>`;
+/* ----- 画面 ----- */
+const pips=(n,m,c)=>`<i class="pips ${c||''}">${Array.from({length:m},(_,i)=>`<u class="${i<n?'on':''}"></u>`).join('')}</i>`;
+// 変化球の表。mode：'make'＝選手づくり（増減できる）／'grow'＝入学後（余っている変化球ポイントで上げるだけ）
+function arsCard(a,mode,avail,note){const row=(id,n,f,lab,max)=>{const p=a[id]||{lv:0,k:0},v=p[f]||0,dis=f==='k'&&id!=='st'&&!p.lv,c=f==='lv'?lvBP(v):kBP(v),can=!dis&&v<max&&c<=avail;
+  return `<div class="arr${dis?' off':''}"><span>${lab}</span>${pips(v,max,f)}${mode==='make'?`<button class="mini" data-a="ars" data-k="${id}" data-v="${f}-" ${v?'':'disabled'}>−</button>`:''}<button class="mini" data-a="ars" data-k="${id}" data-v="${f}+" ${can?'':'disabled'}>＋</button></div>`};
+ return `<div class="card"><h4>変化球<small>${note}</small></h4>${PITS.map(([id,n])=>{const p=a[id]||{lv:0,k:0};return `<div class="ar${id!=='st'&&!p.lv?' no':''}"><b>${n}${id!=='st'&&!p.lv?'<small>まだ投げられない</small>':''}</b>${id==='st'?row(id,n,'k','ノビ',5):row(id,n,'lv','変化量',7)+row(id,n,'k','キレ',5)}</div>`}).join('')}<p class="sub" style="margin:8px 0 0">変化量＝曲がりの大きさ。キレ・ノビ＝回転数が上がり、球が速く鋭くなる。</p></div>`}
+const formCard=(T,P)=>`<div class="card"><h4>フォーム<small>3Dの画面で、動きを見ながら決める</small></h4><p style="font-size:13.5px;margin:0 0 4px">${formTxt(P?'pit':'bat',(T.form||{})[P?'pit':'bat'])}</p><button class="ghost" data-a="form" data-v="${P?'pit':'bat'}">${P?'投球':'打撃'}フォームを決める</button></div>`;
+function vTitle(){let has=false;try{has=!!localStorage.getItem(KEY)}catch(e){}
+ return `<section class="title"><img src="img/ballpark.jpg" alt=""><p class="kick">超リアル野球</p><h1>高校球児編</h1><p class="lead">中学を卒業した一人の球児として、3年間を1日ずつ過ごす。目指すはレギュラー、甲子園、そしてドラフト。</p><button data-a="new">はじめから</button>${has?'<button class="ghost" data-a="cont">つづきから</button>':''}<p class="sub" style="margin-top:14px;text-align:left">試合は実際と同じ形（イニング・打順・継投）で進み、自分の打席と登板は3Dで操作できます（最初の1回は読み込みに10〜20秒ほど）。進み具合はこの端末に自動で保存されます。</p></section>`}
+function vCreate(){const P=C.pos==='P',pt=C.mode==='point';if(pt)syncPoint(C);const keys=P?KEYS_P:KEYS_F,tot=pt?pointTotal(C):0,left=pt?tot-pointUsed(C):0,b=pt?pointBase(C):null;
+ const prow=k=>{const v=C.ab[k],c=stepCost(v);return `<div class="pa">${abRow(k,v,C.pot[k])}<div class="pb"><button class="mini" data-a="pt" data-k="${k}" data-v="-5" ${v>b[k]?'':'disabled'}>−5</button><button class="mini" data-a="pt" data-k="${k}" data-v="-1" ${v>b[k]?'':'disabled'}>−1</button><span>${v>=80?'上限':'次の1は '+c+'pt'}</span><button class="mini" data-a="pt" data-k="${k}" data-v="1" ${v<80&&c<=left?'':'disabled'}>＋1</button><button class="mini" data-a="pt" data-k="${k}" data-v="5" ${v<80&&c<=left?'':'disabled'}>＋5</button></div></div>`};
+ return `<section class="pad"><h2>選手をつくる</h2><p class="sub">中学を卒業した時点のあなた</p><label class="f">名前<input id="nm" maxlength="10" value="${esc(C.name)}" placeholder="例：一ノ瀬 翔"></label>
+ <div class="f">投打${chips('hand',HANDS,C.hand)}<p class="sub" style="margin:6px 0 0">相手投手と逆の打席は、少し打ちやすい。両打ちは、いつも逆の打席に入る。</p></div><div class="f">ポジション${chips('pos',POS.map(p=>[p[1],p[0]]),C.pos)}</div>
+ <div class="f two"><label>身長 <b id="v_ht">${C.ht}</b> cm<input type="range" min="158" max="195" value="${C.ht}" data-c="ht"></label><label>体重 <b id="v_wt">${C.wt}</b> kg<input type="range" min="50" max="100" value="${C.wt}" data-c="wt"></label></div>
+ <div class="f">つくり方${chips('mode',[['point','ポイントを割り振る'],['custom','カスタム（自由に決める）']],C.mode)}</div>
+ ${pt?`<div class="f">中学時代の実績<small class="hint">実績が高いほどポイントが多く、低いほど伸びしろが大きい</small>${JH.map(j=>`<button class="opt ${C.jh===j.id?'on':''}" data-a="set" data-k="jh" data-v="${j.id}"><b>${j.n}<em>${j.pt}pt</em></b><span>${j.d}</span></button>`).join('')}</div>`:''}
+ <div class="f">成長のしかた${chips('type',TYPES.map(t=>[t.id,t.id==='soku'?'早熟':t.id==='bal'?'普通':'晩成']),C.type)}${pt?'<small class="hint">早熟：＋25pt・1年目に伸びやすい・伸びしろ小／晩成：−25pt・3年目に伸びやすい・伸びしろ大</small>':''}</div>
+ ${pt?`<div class="ptbar ${left<0?'neg':''}"><span>残りポイント</span><b>${left}</b><small>／${tot}</small><button class="mini" data-a="ptReset">割り振りを戻す</button></div>
+ <div class="card"><h4>能力<small>縦線が潜在能力（伸びる上限）</small></h4>${pointKeys(C).map(prow).join('')}</div>${P?arsCard(C.ars,'make',pointBPleft(C),'ストレートだけから始まる。ポイントで覚える'):''}`
+ :`<div class="card"><h4>能力と潜在能力<small>スライダーで自由に</small></h4>${keys.map(abEdit).join('')}</div>${P?arsCard(C.ars,'make',bpOf(C.ab.brk)-arsBP(C.ars),'「変化球」の能力の分だけ割り振れる（あと '+Math.max(0,bpOf(C.ab.brk)-arsBP(C.ars))+'）'):''}`}
+ ${formCard(C,P)}
+ <button data-a="toSchool" ${pt&&left<0?'disabled':''}>進路を選ぶ</button><button class="ghost" data-a="title">もどる</button></section>`}
+function vSchool(){const o=ovrOf(C.ab,C.pos==='P');return `<section class="pad"><h2>進路を選ぶ</h2><p class="sub">学校によって、練習の質も競争の激しさも変わる</p>${SCH.map(s=>{const d=o-s.ro[0];return `<button class="sch" data-a="pickSch" data-v="${s.id}"><em class="tier t-${s.id}">${s.tier}</em><b>${s.name}</b><span>${s.desc}</span><div class="mini">${meter('監督',s.coach,.75,1.3)}${meter('設備',s.fac,.8,1.2)}${meter('仲間の力',s.mate,.85,1.15)}${meter('練習量',s.strict,.75,1.25)}</div><i>部員 約${s.num}人 ／ あなたの見込み：${d>4?'すぐにレギュラー争い':d>-7?'ベンチ入りを狙える':'まずはベンチ外から'}</i></button>`}).join('')}<button class="ghost" data-a="backCreate">もどる</button></section>`}
+function head(){const d=today(),m=d.getMonth()+1,s=SC();return `<header><div class="date"><small>${grade(d)}年生・${m>=3&&m<=5?'春':m<=8&&m>=6?'夏':m<=11&&m>=9?'秋':'冬'}</small><b>${m}月${d.getDate()}日</b><i>${'日月火水木金土'[d.getDay()]}曜</i></div><div class="who"><b>${esc(S.name)}</b>${s.name}・${posName(S.pos)}<br><em class="role r${['ベンチ外','ベンチ入り','レギュラー'].indexOf(S.role)}">${roleLabel()}</em></div></header>`}
+const nav=()=>`<nav><div>${[['main','きょう'],['status','能力'],['people','人物'],['plan','予定'],['rec','記録']].map(t=>`<button class="${S.tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div></nav>`;
+function freeList(off){let h='',g='';for(const a of FREE){if(a.p&&!isP())continue;if(a.off&&!off&&!(a.id==='clinic'&&S.inj))continue;if(S.inj&&a.ab&&a.id!=='note')continue;if(a.g!==g){if(g)h+='</div>';g=a.g;h+=`<p class="grp">${g}</p><div class="fa">`}h+=`<button data-a="free" data-v="${a.id}">${a.n}<small>${a.s}</small></button>`}return h+'</div>'}
+function vMain(){const I=dayInfo(today()),ls=S.load<35?['良好',0]:S.load<55?['やや疲れ',1]:S.load<72?['張りがある',2]:['危険信号',3],off=I.k==='off';let img='ground',ttl=I.label,desc='',acts='';
+ if(S.step===0){if(I.k==='prac'){const M=MENU[I.menu];img=M.img;ttl=M.n;desc=M.d+'。伸びる能力：'+Object.keys(M.ab).filter(k=>isP()||!['vel','ctl','brk'].includes(k)).map(k=>AB[k]).join('・');acts=S.inj?'<button data-a="skip">別メニューでリハビリ</button>':'<button data-a="prac" data-v="1">練習する（ミニゲーム）</button><button class="ghost" data-a="prac" data-v="0">おまかせで練習</button><button class="ghost" data-a="skip">練習を休む</button>'}
+  else if(off){img='gate';desc='練習はない。午前と午後、何をするか選ぼう。';acts=freeList(true)}
+  else{img=I.k==='tour'?'score':I.k==='pg'?'diamond':'ground';desc=I.k==='rw'?'部内の紅白戦。全員に出番があり、メンバー入りへのアピールの場。':I.k==='pg'?'他校との練習試合。':'負けたら終わりの公式戦。';if(!S.inj)desc+='試合は実際と同じ形で進む。'+(I.k==='rw'?'紅白戦は7イニング制。':'');acts=S.inj?'<button data-a="game" data-v="auto">ベンチから見守る</button>':`<button data-a="game" data-v="3d">試合へ（自分の出番は3Dで）</button><button class="ghost" data-a="game" data-v="mini">ミニゲームですませる</button><button class="ghost" data-a="game" data-v="auto">おまかせ（結果だけ）</button>`}}
+ else if(S.step===1){img=off?'gate':'cleats';ttl=off?'午後の過ごし方':I.k==='prac'?'練習後の過ごし方':'試合後の過ごし方';desc='体力と体の状態を見て選ぼう。';acts=freeList(off)}
+ else{img='watch';ttl='1日が終わった';desc='ひと晩寝ると体力が回復する。';acts='<button data-a="next">次の日へ</button>'}
+ return head()+`<div class="gauges"><div class="g">体力<b>${Math.round(S.hp)}</b><div class="bar"><i style="width:${S.hp}%;background:${S.hp<25?'var(--red)':S.hp<45?'var(--warn)':'var(--green)'}"></i></div></div><div class="g">監督の評価<b>${Math.round(S.eval)}</b><div class="bar"><i style="width:${S.eval}%;background:var(--clay)"></i></div></div><div class="g wide">体の状態<span class="pill w${ls[1]}">${ls[0]}</span><i class="gsp"></i>調子<span class="pill c${(S.cond||0)+2}">${CONDN[(S.cond||0)+2]}</span></div></div>`
+ +(isP()&&bpOf(S.ab.brk)-arsBP(S.ars)>0?`<button class="tip" data-a="tab" data-v="status">変化球ポイントが ${bpOf(S.ab.brk)-arsBP(S.ars)} 余っている。「能力」で割り振ろう ›</button>`:'')
+ +(S.inj?`<div class="inj">けが：${S.inj.part}（あと${S.inj.days}日）。練習と試合には出られない。</div>`:'')
+ +`<div class="today"><div class="top"><img src="img/${img}.jpg" alt=""><div><div class="lab">${I.label}</div><h3>${ttl}</h3><p>${desc}</p></div></div><div class="acts">${acts}</div></div>`
+ +`<div class="msgs">${S.msgs.map(m=>`<p class="${m[1]}">${m[0]}</p>`).join('')}</div><div class="auto">おまかせで進める<div><button data-a="auto" data-v="day">1日</button><button data-a="auto" data-v="week">1週間</button><button data-a="auto" data-v="tour">次の公式戦まで</button></div></div>`+nav()}
+function vStatus(){const ks=isP()?KEYS_P:KEYS_F,all=[{n:S.name,g:grade(),sc:myScore(),me:1}].concat(S.riv.map(r=>({n:r.n,g:r.g,sc:rivScore(r)}))).sort((a,b)=>b.sc-a.sc),s=SC();
+ return head()+`<section class="pad"><div class="card"><h4>能力<small>縦線が潜在能力・緑の数字は入学からの伸び</small></h4>${ks.map(k=>abRow(k,S.ab[k],S.pot[k],num(k,S.ab[k])-num(k,S.ab0[k]))).join('')}</div>
+ ${traitCard()}${isP()?arsCard(S.ars,'grow',bpOf(S.ab.brk)-arsBP(S.ars),'変化球ポイント あと '+Math.max(0,bpOf(S.ab.brk)-arsBP(S.ars))+'（「変化球」が3伸びるごとに1）'):''}${formCard(S,isP())}
+ <div class="card"><h4>体と立場</h4><table><tr><th>身長・体重</th><td>${S.ht}cm・${S.wt}kg（${S.hand}）</td></tr><tr><th>総合力</th><td>${ovr().toFixed(1)}（${rank(ovr())}）</td></tr><tr><th>注目度</th><td>${S.fame.toFixed(1)}</td></tr><tr><th>けがの回数</th><td>${S.nInj}回</td></tr></table></div>
+ <div class="card"><h4>${posName(S.pos)}の序列<small>力と監督の評価で決まる</small></h4><table>${all.map((r,i)=>`<tr class="${r.me?'me':''}"><td>${i+1}</td><td>${esc(r.n)}</td><td>${r.g}年</td><td>${r.sc.toFixed(1)}</td></tr>`).join('')}</table></div>
+ <div class="card"><h4>${s.name}（${s.tier}）</h4><div class="mini">${meter('監督',s.coach,.75,1.3)}${meter('設備',s.fac,.8,1.2)}${meter('仲間の力',s.mate,.85,1.15)}${meter('練習量',s.strict,.75,1.25)}</div><p class="sub" style="margin:8px 0 0">練習の効果 ×${pracF().toFixed(2)}／体力の消費 ×${s.strict.toFixed(2)}</p></div></section>`+nav()}
+// 人物の画面：出会った人を、親交の深い順に。分類でしぼれる
+const bondBar=b=>`<i class="bd">${[0,1,2,3,4].map(i=>`<u class="${b<-10?'ng':stageOf(b)>=i&&(i>0||b>=0)?'on':''}"></u>`).join('')}</i>`;
+function vPeople(){const rel=S.rel||{},met=PEOPLE.filter(p=>rel[p.i]),cat=S.pcat||'all',cats=Object.keys(PCAT).filter(c=>met.some(p=>p.cat===c)),list=met.filter(p=>cat==='all'||p.cat===cat).sort((a,b)=>rel[b.i].b-rel[a.i].b);
+ return head()+`<section class="pad"><div class="card"><h4>出会った人<small>${met.length}／${PEOPLE.length}人</small></h4><p class="sub" style="margin:0 0 8px">親交が深まるほど、その人との出来事の効果が大きくなる。付き合い方を誤ると、悪いほうへ転ぶこともある。</p>
+ <div class="chips">${[['all','全員']].concat(cats.map(c=>[c,PCAT[c][0]])).map(c=>`<button class="${cat===c[0]?'on':''}" data-a="pcat" data-v="${c[0]}">${c[1]}</button>`).join('')}</div></div>
+ ${list.length?list.map(p=>{const r=rel[p.i];return `<button class="pp${pOK(p)?'':' away'}" data-a="person" data-v="${p.i}"><b>${p.n}${stMark(p)}</b><small>${p.r}</small>${bondBar(r.b)}<em>${r.b<-10?'険悪':STG[stageOf(r.b)]}</em></button>`}).join(''):'<p class="sub" style="text-align:center;margin-top:24px">まだ誰とも出会っていない。<br>「チームメイトと過ごす」「街へ出かける」で出会いがある。</p>'}</section>`+nav()}
+function vPlan(){return head()+`<section class="pad"><div class="card"><h4>今年度の公式戦</h4><table>${TOUR.map(t=>{const y=S.ty[t.id],st=y?(y.champ?'優勝':y.alive?'勝ち進み中（'+y.w+'勝）':'敗退（'+y.w+'勝）'):(t.need&&!t.need()?(t.id==='koshien'?'夏の地方大会の優勝で出場':t.id==='region'?'県大会の決勝進出で出場':t.id==='jingu'?'地区大会の優勝で出場':'地区大会ベスト4で招待'):'これから');return `<tr><td><b>${t.name}</b><br><small>${t.days[0]}〜${t.days[t.days.length-1]}</small></td><td>${st}</td></tr>`}).join('')}</table></div>
+ <div class="card"><h4>1週間の流れ</h4><table><tr><th>月</th><td>オフ（午前・午後に行動を選ぶ）</td></tr><tr><th>火〜木・日</th><td>チーム練習 → 練習後の行動</td></tr><tr><th>金</th><td>紅白戦（メンバー発表につながる）</td></tr><tr><th>土</th><td>練習試合</td></tr><tr><th>12月〜3月上旬</th><td>冬の練習（ランメニュー・筋トレ中心、試合なし）</td></tr><tr><th>8月上旬・年末</th><td>合宿</td></tr></table></div></section>`+nav()}
+function vRec(){const P=isP(),row=(n,s)=>P?`<tr><th>${n}</th><td>${s.g}試合</td><td>${ipTxt(s.ip)}</td><td>防御率 ${s.ip?(s.er*9/s.ip).toFixed(2):'-'}</td><td>${s.w}勝 ${s.k}奪三振</td></tr>`:`<tr><th>${n}</th><td>${s.g}試合</td><td>打率 ${s.ab?(s.h/s.ab).toFixed(3).slice(1):'-'}</td><td>${s.hr}本</td><td>${s.rbi}打点</td></tr>`;
+ return head()+`<section class="pad"><div class="card"><h4>成績</h4><table>${row('公式戦',S.st.o)}${row('練習試合・紅白戦',S.st.p)}</table></div><div class="card"><h4>大会の記録</h4>${S.hist.length?S.hist.map(h=>`<p style="font-size:13.5px">${h}</p>`).join(''):'<p class="sub" style="margin:0">まだない</p>'}</div>${newsCard()}${albumCard()}<div class="card log"><h4>できごと</h4>${S.log.map(l=>`<p>${l}</p>`).join('')||'<p>まだない</p>'}</div><button class="ghost" data-a="quit">タイトルへ戻る</button></section>`+nav()}
+function vEnd(){const P=isP(),o=S.st.o,ks=P?KEYS_P:KEYS_F,E=S.end;return `<section class="pad end"><p class="sub">${SC().name}・${posName(S.pos)}　${esc(S.name)}</p><h1>3年間の高校野球が終わった</h1><div class="res"><small>秋のドラフト会議</small><b>${E.res}</b></div>
+ <p>${E.pro?'名前が読み上げられた瞬間、3年間の毎日がよみがえった。次の舞台はプロ野球だ。':'名前は呼ばれなかった。それでも野球は続く。大学・社会人で、もう一度プロを目指す。'}</p>
+ <div class="card"><h4>公式戦の成績</h4><p>${P?`${o.g}試合 ${ipTxt(o.ip)} 防御率 ${o.ip?(o.er*9/o.ip).toFixed(2):'-'}　${o.w}勝 ${o.k}奪三振`:`${o.g}試合 打率 ${o.ab?(o.h/o.ab).toFixed(3).slice(1):'-'}　${o.hr}本塁打 ${o.rbi}打点`}</p></div>
+ <div class="card"><h4>大会の記録</h4>${S.hist.map(h=>`<p style="font-size:13.5px">${h}</p>`).join('')||'<p class="sub" style="margin:0">勝ち上がれなかった</p>'}</div>
+ <div class="card"><h4>最後の能力<small>緑の数字は入学からの伸び</small></h4>${ks.map(k=>abRow(k,S.ab[k],S.pot[k],num(k,S.ab[k])-num(k,S.ab0[k]))).join('')}</div><button data-a="new">もう一度はじめから</button></section>`}
+function render(){const a=$('#app');if(!S){a.innerHTML=C?(C.scr==='school'?vSchool():vCreate()):vTitle();return}a.innerHTML=S.scr==='end'?vEnd2():S.tab==='status'?vStatus():S.tab==='people'?vPeople():S.tab==='plan'?vPlan():S.tab==='rec'?vRec():vMain()}
+/* ----- 操作 ----- */
+const lock=async f=>{if(BUSY)return;BUSY=true;try{await f()}finally{BUSY=false;if(S)save();render()}};
+const ACT={new(){S=null;C={scr:'create',name:'',hand:'右投右打',pos:'SS',ht:172,wt:68,mode:'point',type:'bal',spec:0,jh:'chiku',al:{},ars:{},form:{}};syncPoint(C);render();scrollTo(0,0)},cont(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S)return ACT.new();fixS();C=null;render()},title(){C=null;S=null;render()},
+ quit(){save();S=null;C=null;render()},set(v,el){const k=el.dataset.k;C[k]=v;if(k==='pos'){C.al={};C.ars={};if(C.mode==='custom'){const r=presetAb(C);C.ab=r.ab;C.pot=r.pot}}render()},
+ pt(v,el){const k=el.dataset.k,d=+v,b=pointBase(C);for(let n=Math.abs(d);n>0;n--){const cur=b[k]+(C.al[k]||0);if(d>0){if(cur>=80||stepCost(cur)>pointTotal(C)-pointUsed(C))break;C.al[k]=(C.al[k]||0)+1}else{if(!(C.al[k]>0))break;C.al[k]--}}render()},
+ ptReset(){C.al={};C.ars={};render()},
+ ars(v,el){const id=el.dataset.k,f=v.slice(0,-1),d=v.endsWith('+')?1:-1;if(C){arsStep(C.ars,id,f,d,C.mode==='point'?pointBPleft(C):bpOf(C.ab.brk)-arsBP(C.ars));render()}else if(S&&d>0&&arsStep(S.ars,id,f,1,bpOf(S.ab.brk)-arsBP(S.ars))){save();render()}},
+ form(v){const T=C||S;if(!T||BUSY)return;BUSY=true;if(C)C.name=($('#nm')||{}).value||C.name;form3D(v,(T.form||{})[v],handOf(T.hand)).then(f=>{BUSY=false;if(f){T.form=T.form||{};T.form[v]=f;if(S)save()}render()})},
+ toSchool(){C.name=($('#nm').value||'').trim();if(C.mode==='point'){syncPoint(C);if(pointTotal(C)<pointUsed(C))return}C.scr='school';render();scrollTo(0,0)},backCreate(){C.scr='create';render()},
+ pickSch(v){C.sch=v;newState(C);C=null;render();scrollTo(0,0)},tab(v){S.tab=v;render();scrollTo(0,0)},pcat(v){S.pcat=v;render()},news(v){const a=S.news[+v];if(a)dlg({img:'notice',title:'新聞',body:newsHTML(a),btns:['閉じる'],note:false})},path(v){if(S.end&&PATHS.some(p=>p.id===v&&p.ok(S.end,stN))){S.end.path=v;memo('path','進路が決まった',PATHS.find(p=>p.id===v).n);save();render();scrollTo(0,0)}},
+ person(v){const p=PEOPLE[+v],r=relOf(p.i),st=stageOf(r.b);dlg({img:PCAT[p.cat][1],title:p.n,body:`<p><b>${p.r}</b>（${PCAT[p.cat][0]}）</p><p>${p.d}。</p><p>${p.q}</p><p>親交：<b>${r.b<-10?'険悪':STG[st]}</b>（${Math.round(r.b)}／100）・会った回数 ${r.n}</p><p>得意：${fName(p.f)}</p>${stLine(p)}${r.dw||r.dl?`<p>対決の成績：${r.dw||0}勝 ${r.dl||0}敗</p>`:''}${p.risk&&(st>=1||r.b<0)?`<p class="sub">付き合い方：${RISKN[p.risk]}</p>`:''}${r.s?'<p class="sub">絆の出来事を経験した。</p>':''}${pOK(p)?'':'<p class="sub">いまは会えない。</p>'}`,btns:['閉じる'],note:false})},
+ prac(v){lock(async()=>{let q=null;if(v==='1')q=await miniGame(MENU[dayInfo(today()).menu].mg,MENU[dayInfo(today()).menu].n);doPractice(q);if(Math.random()<.06)await randomEvent('prac')})},skip(){lock(async()=>skipPractice())},game(v){lock(()=>playGame(v))},free(v){lock(()=>doFree(v))},
+ next(){lock(async()=>{endDay();scrollTo(0,0)})},auto(v){autoRun(v).then(()=>{save();render()})}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&ACT[b.dataset.a])ACT[b.dataset.a](b.dataset.v,b)});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='nm'){C.name=t.value;return}const c=t.dataset&&t.dataset.c;if(!c||!C)return;const v=+t.value,p=c.split('.');if(p.length===1){C[c]=v;$('#v_'+c).textContent=v}else{C[p[0]][p[1]]=v;if(p[0]==='ab'&&C.pot[p[1]]<v)C.pot[p[1]]=v;if(p[0]==='pot'&&C.ab[p[1]]>v)C.ab[p[1]]=v;$('#v_ab_'+p[1]).textContent=C.ab[p[1]];$('#v_pot_'+p[1]).textContent=C.pot[p[1]]}});
+document.addEventListener('change',e=>{const c=e.target.dataset&&e.target.dataset.c;if(!c||!C)return;if(c==='ab.brk'){while(arsBP(C.ars)>bpOf(C.ab.brk)){const id=Object.keys(C.ars).pop();if(!id)break;const p=C.ars[id];arsStep(C.ars,id,p.k?'k':'lv',-1,0)}render()}else if(c.indexOf('.')<0)render()});
+window.__c={get S(){return S},quick(o){C=Object.assign({scr:'create',name:'テスト',hand:'右投右打',pos:'SS',ht:172,wt:68,mode:'preset',type:'bal',spec:0},o);const r=presetAb(C);C.ab=r.ab;C.pot=r.pot;newState(C);C=null;render()},autoRun,ovr,dayInfo,today,miniGame,mkGame,runGame,paRoll,applyPA,autoArs,arsBP,bpOf,get C(){return C},PEOPLE,personEvent,randomEvent,meetPick,relOf,stageOf,doFree,STORY,stNext,stHint,handOf,batSide,platoon,simPA,gainTrait,TRAITS,TG,clubOf,lineups,supBase,newsAfter,memo,PATHS,stN,finish,playGame};
+render();
+</script></body></html>

@@ -1,0 +1,45 @@
+<style>
+/* ---------- 試合の画面：打撃フォーム工房の編集パネルは隠し、3Dの画面を全体に ---------- */
+#panel,#hud,#cams,#big{display:none!important}
+html,body{height:100%}
+#view{flex:1 1 auto!important;height:100%}
+#g{position:fixed;inset:0;pointer-events:none;font:15px/1.35 "Noto Sans JP",system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+#g .pe{pointer-events:auto}
+#sb{position:absolute;left:8px;top:8px;display:flex;gap:8px;align-items:stretch;background:rgba(8,14,26,.72);border-radius:12px;padding:6px 10px;backdrop-filter:blur(4px)}
+#sb .inn{font-weight:800;font-size:15px;min-width:52px;text-align:center;align-self:center}
+#sb .sc{display:grid;grid-template-columns:auto auto;gap:0 8px;font-size:14px;align-self:center}
+#sb .sc b{font-size:17px;text-align:right}
+#sb .cnt{display:grid;grid-template-columns:auto auto;gap:1px 5px;font-size:12px;align-self:center}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#3a4256;margin-right:3px}
+.dot.b.on{background:#4ade80}.dot.s.on{background:#facc15}.dot.o.on{background:#f87171}
+#dia{width:44px;height:44px;align-self:center}
+#menuB{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:12px;border:0;background:rgba(8,14,26,.72);color:#fff;font-size:20px}
+#msgB{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%) scale(.9);font-weight:900;font-size:34px;letter-spacing:.04em;text-shadow:0 3px 14px rgba(0,0,0,.7),0 0 2px #000;opacity:0;transition:opacity .18s,transform .18s;white-space:nowrap;text-align:center}
+#msgB small{display:block;font-size:15px;font-weight:600;letter-spacing:0;margin-top:2px}
+#msgB.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#who{position:absolute;left:50%;top:64px;transform:translateX(-50%);font-size:13px;background:rgba(8,14,26,.6);padding:3px 10px;border-radius:999px;white-space:nowrap}
+#ctlBat,#ctlPit{position:absolute;left:0;right:0;bottom:0;padding:10px 10px calc(12px + env(safe-area-inset-bottom));display:none}
+#ctlBat.on,#ctlPit.on{display:block}
+.bigbtn{position:absolute;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;border:0;font:900 22px "Noto Sans JP",system-ui;color:#1b1300;background:radial-gradient(circle at 35% 30%,#ffe27a,#f5b400);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.bigbtn:active{transform:scale(.95)}
+.bigbtn:disabled{filter:grayscale(1) brightness(.6)}
+#hintB{position:absolute;left:12px;bottom:calc(20px + env(safe-area-inset-bottom));font-size:12px;opacity:.85;max-width:52%}
+#pts{display:flex;gap:6px;overflow-x:auto;padding:0 0 8px;margin-right:116px;scrollbar-width:none}
+#pts button{flex:0 0 auto;border:0;border-radius:999px;padding:7px 11px;font:700 13px "Noto Sans JP",system-ui;background:rgba(8,14,26,.75);color:#fff}
+#pts button.sel{background:#f5b400;color:#1b1300}
+#grid{display:grid;grid-template-columns:repeat(5,30px);grid-template-rows:repeat(5,30px);gap:2px;background:rgba(8,14,26,.55);padding:4px;border-radius:10px;width:max-content}
+#grid button{border:0;border-radius:5px;background:rgba(255,255,255,.14);padding:0}
+#grid button.z{background:rgba(255,255,255,.3)}
+#grid button.sel{background:#f5b400}
+#gridL{font-size:11px;opacity:.8;margin:0 0 3px 2px}
+#ovl{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,8,16,.62);pointer-events:auto}
+#ovl.on{display:flex}
+#ovl .card{background:#111a2b;border-radius:18px;padding:20px 18px;width:min(88vw,360px);text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#ovl h2{margin:0 0 6px;font-size:22px}
+#ovl p{margin:6px 0 12px;font-size:14px;opacity:.85}
+#ovl .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+#ovl button{border:0;border-radius:12px;padding:10px 14px;font:700 15px "Noto Sans JP",system-ui;background:#26324a;color:#fff}
+#ovl button.sel{background:#f5b400;color:#1b1300}
+#ovl button.go{background:#f5b400;color:#1b1300;font-size:17px;padding:12px 26px;margin-top:6px}
+#gload{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(8,14,26,.8);padding:10px 16px;border-radius:12px;font-size:14px}
+</style>
