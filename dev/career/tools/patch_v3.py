@@ -22,7 +22,7 @@ table.ls th:first-child{text-align:left;max-width:5.6em;overflow:hidden;white-sp
 if '#gm{position:fixed' not in s:rep("#m3d{position:fixed;",CSS+"#m3d{position:fixed;")
 rep('<div id="app"></div><div id="ovl"></div><div id="m3d"></div>','<div id="app"></div><div id="gm"></div><div id="ovl"></div><div id="m3d"></div>')
 rep("if(!S.inj)desc+=isP()?'3Dでは最大3イニングを自分で投げる（残りは計算）。':'3Dでは自分の打席を操作する。';","if(!S.inj)desc+='試合は実際と同じ形で進む。'+(I.k==='rw'?'紅白戦は7イニング制。':'');")
-rep("""`<button data-a="game" data-v="3d">試合へ（3Dで自分が${isP()?'投げる':'打つ'}）</button><button class="ghost" data-a="game" data-v="mini">ミニゲームですませる</button><button class="ghost" data-a="game" data-v="auto">おまかせ</button>`""",
+if '勝負どころだけ3Dで' not in s:rep("""`<button data-a="game" data-v="3d">試合へ（3Dで自分が${isP()?'投げる':'打つ'}）</button><button class="ghost" data-a="game" data-v="mini">ミニゲームですませる</button><button class="ghost" data-a="game" data-v="auto">おまかせ</button>`""",
     """`<button data-a="game" data-v="3d">試合へ（自分の出番は3Dで）</button><button class="ghost" data-a="game" data-v="mini">ミニゲームですませる</button><button class="ghost" data-a="game" data-v="auto">おまかせ（結果だけ）</button>`""")
 rep("<td>${s.ip}回</td>","<td>${ipTxt(s.ip)}</td>")
 rep("${o.g}試合 ${o.ip}回 防御率","${o.g}試合 ${ipTxt(o.ip)} 防御率")

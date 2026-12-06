@@ -63,7 +63,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:6px 4px
 .dlg,.mg{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
 .dlg img{width:120px;height:120px;border-radius:14px;float:right;margin:0 0 6px 12px;background:#dfe3e6}.dlg h3{font-size:19px;line-height:1.3}.dlg .body{font-size:14.5px;margin-top:8px}.dlg .body p{margin-top:7px}.dlg .btns{clear:both;padding-top:4px}
 .sb{background:var(--ink);color:#fff;border-radius:12px;padding:11px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;margin-top:10px;font-weight:700}.sb b{font-size:32px;font-variant-numeric:tabular-nums}.sb small{display:block;font-size:11.5px;color:#9fb3cf;font-weight:500}
-.mg h3{font-size:18px}.mg p{font-size:13.5px;color:var(--mut);min-height:1.6em}
+.mg h3{font-size:18px}#lfw{display:flex;gap:16px;align-items:center;justify-content:center;margin:10px 0 6px}#lfs{width:200px;height:170px;background:#eef2f3;border-radius:14px}#lfd{position:relative;width:28px;height:160px;background:#e3e8ea;border-radius:9px;overflow:hidden}#lfz{position:absolute;left:0;right:0;background:#34d399}#lfb{position:absolute;left:0;right:0;height:5px;margin-top:-2px;background:#0f172a}.lift .chips{justify-content:center;min-height:38px}.lift #mgtap:disabled{opacity:.4}.mg p{font-size:13.5px;color:var(--mut);min-height:1.6em}
 #mgt{position:relative;height:54px;background:#e3e8ea;border-radius:12px;margin:14px 0 8px;overflow:hidden}#mgz{position:absolute;top:0;bottom:0;background:rgba(47,125,79,.35);border-left:2px solid var(--green);border-right:2px solid var(--green)}
 #mgb{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;border:3px solid var(--red)}
 #mgr{min-height:30px;font-size:22px;letter-spacing:.2em;font-weight:800}#mgr .mg1{color:var(--green)}#mgr .mg2{color:var(--warn)}#mgr .mg3{color:#9aa4ae}
@@ -212,11 +212,74 @@ function injuryCheck(w){if(S.inj||w<=0)return;if(has('kg'))w*=.7;const p=(.0008+
 function healed(){const i=S.inj;S.inj=null;let t='';if(i.sev>0){const k=pick(isP()?['vel','ctl','sta']:['spd','pow','fld']),d=i.sev===2?RI(2,3):1;S.ab[k]=Math.max(5,S.ab[k]-d);if(i.sev===2)S.pot[k]=Math.max(S.ab[k]+1,S.pot[k]-1);t=`ブランクで${AB[k]}が${d}下がった。`}msg(`<b>${i.part}のけがが治った。</b>${t}練習に復帰できる。`,'big');S.stop=1}
 /* ----- 練習 ----- */
 const pracF=()=>{const s=SC();return 1+(s.coach-1)*.6+(s.fac-1)*.5+(s.mate-1)*.5};
-function doPractice(q){const I=dayInfo(today()),M=MENU[I.menu],s=SC(),e=effHp(),k=pracF()*e*(q==null?1:1+q*.25),cost=22*s.strict*M.cost,up=[];
- for(const a in M.ab)if(gr(a,.14*M.ab[a]*k)>.004)up.push(AB[a]);
+function doPractice(q,w,lab){const I=dayInfo(today()),M=MENU[I.menu],s=SC(),e=effHp(),k=pracF()*e*(q==null?1:1+q*.25),cost=22*s.strict*M.cost,up=[],W=w||M.ab;
+ for(const a in W)if(gr(a,.14*W[a]*k)>.004)up.push(AB[a]);
  hpAdd(-cost);S.load=clamp(S.load+cost*.3+(S.hp<30?5:0),0,100);ev(.07+(q!=null?q*.25:0)-(e<.6?.25:0));
- msg(`${M.n}：${up.join('・')||'変化なし'}が伸びた。`+(q!=null?`（ミニゲーム ${q>.75?'◎ 効果アップ大':q>.4?'○ 効果アップ':'△'}）`:''),'good');
+ msg(`${M.n}：${up.join('・')||'変化なし'}が伸びた。`+(q!=null?`（${lab||'自分で練習'} ${q>.75?'◎ 効果アップ大':q>.4?'○ 効果アップ':'△'}）`:''),'good');
  if(e<.85)msg(e<.6?'体力が残っておらず、練習の効率が大きく落ちた。':'疲れで練習の効率が少し落ちた。','bad');injuryCheck(M.cost);warn();S.step=1}
+/* ===== 練習を自分でやる（3D）：メニューごとに、3Dのどの練習（match.html#career の mode）をするかと、テーマ（伸びる能力の比重。合計はもとのメニューと同じ）を決める。
+   practice3D(mn) → {q 出来 0〜1（null はおまかせ）, w 比重（null はもとのまま）, lab 表示の名前}。記録は S.bp（投げ込み：n 回数, top 自己最速 km/h, best 最高点）と S.dr（ほかの練習：種類ごとに n・best、フリー打撃は far 最長・hr、盗塁は time 最速） ===== */
+const BPTH=[['ctl','コースを突く','制球が伸びやすい',{ctl:1.3,brk:.5,vel:.3}],['brk','変化球を磨く','変化球が伸びやすい',{ctl:.8,brk:1,vel:.3}],['vel','真っすぐで押す','球速が伸びやすい',{ctl:.8,brk:.5,vel:.8}]];
+const DRILLS={cage:{n:'フリー打撃',img:'cage',body:'ケージで10球。画面をなぞってカーソルを球に合わせ、「打つ」で振る。当たりがよいほど練習の効果が上がる。',th:[['con','センター返し','ミートが伸びやすい',{con:1.25,pow:.45}],['pow','長打を狙う','パワーが伸びやすい',{con:.7,pow:1}],['eye','実戦形式','変化球とボール球が混ざる',{con:1,pow:.5,men:.2}]]},
+ knock:{n:'ノック',img:'rebound',body:'自分の守備位置で8球。白い輪がボタンの縁に重なる瞬間に押す：打つ瞬間に「構える」、球が届く瞬間に「捕る」、球を離す瞬間に「投げる」。'},
+ steal:{n:'盗塁',img:'cones',body:'一塁から3本。投手が動いたら「左」か「右」でスタート、左右を交互に速く押して走り、最後に「滑る」を輪に合わせて押す。'},
+ pace:{n:'ペース走',img:'watch',body:'外野を2本。「左」「右」を交互に押して、印を緑の帯の中に保つ（速すぎるとバテる）。最後はラストスパート。'}};
+const PRLAB=mn=>({pit:'ブルペンで投げる（3D）',bat:'ケージで打つ（3D）',fld:'ノックを受ける（3D）',run:'盗塁を練習する（3D）',wrun:'自分で走る（3D）',wgt:'自分で上げる（スクワット）'})[mn]||'自分で練習する（3D）';
+const drScene=(mode,o)=>{const a=effAb(),h=handOf(S.hand);return Object.assign({mode,ab:Object.assign(abFor3D(),{fld:a.fld,arm:a.arm,sta:a.sta}),form:S.form||{},hand:{ph:h.ph,bat:h.bat||1},ars:arsList(S.ars),park:'school',pos:S.pos,lv:clamp(Math.round(ovr()-8),25,62)},o)};
+async function bullpen(o){o=o||{};const hasB=arsList(S.ars).some(a=>a.i>0),L=BPTH.filter(t=>t[0]!=='brk'||hasB),n=o.n||10;
+ const i=await dlg({img:'target',title:o.title||'きょうの投げ込み',body:`<p>ブルペンで${n}球。捕手の要求へ、リリースを合わせて投げる。</p><p class="sub">「投げる」のあと、白い輪がボタンに重なる瞬間にもう一度押す。合うほど球が走り、的に集まる。出来がよいほど練習の効果が上がる。</p>`,btns:L.map(t=>`${t[1]}<small>${o.keepW?'':t[2]}</small>`).concat(['やめておく（おまかせで練習）']),note:false});
+ if(i>=L.length)return{q:null};
+ const t=L[i],r=await play3D(drScene('bp',{theme:t[0],n,label:'投げ込み'}));
+ if(!r||r.mode!=='bp')return{q:null};
+ const B=S.bp=S.bp||{n:0,top:0,best:0},b0=B.top;B.n++;B.best=Math.max(B.best,r.sc||0);
+ if(r.top>b0){B.top=r.top;if(b0)msg(`<b>自己最速を更新：${r.top}km/h</b>（これまで ${b0}km/h）`,'big');const m=[160,155,150,145,140,135,130].find(m=>r.top>=m&&b0<m);if(m&&(b0||m>=140))memo('kmh'+m,`${m}km/hに届いた`,`ブルペンのスピードガンが ${r.top}km/h を出した。`)}
+ return{q:r.q,w:o.keepW?null:t[3],lab:'ブルペン',r}}
+function drRecord(kind,r){const D=S.dr=S.dr||{},d=D[kind]=D[kind]||{n:0,best:0};d.n++;d.best=Math.max(d.best,Math.round((r.sc||0)/Math.max(1,r.n||1)));
+ if(kind==='cage'){if(r.hr&&!d.hr)memo('cagehr','初めての柵越え','フリー打撃で、打球がフェンスを越えた。');d.hr=(d.hr||0)+(r.hr||0);if((r.far||0)>(d.far||0)){if(d.far&&r.far>=95)msg(`<b>飛距離の自己最長：${r.far}m</b>（これまで ${d.far}m）`,'big');d.far=r.far}}
+ if(kind==='steal'&&r.best&&(!d.time||r.best<d.time)){if(d.time)msg(`<b>盗塁の自己最速：${r.best.toFixed(2)}秒</b>（これまで ${d.time.toFixed(2)}秒）`,'big');d.time=r.best}}
+// o：n 本数、title 見出し、keepW テーマで比重を替えない、go 説明を出さずに始める
+async function drill3D(kind,o){o=o||{};const d=DRILLS[kind],th=o.keepW?null:d.th;
+ if(!o.go||th){const btns=(th?th.map(t=>`${t[1]}<small>${t[2]}</small>`):['始める']).concat(['やめておく（おまかせで練習）']),i=await dlg({img:d.img,title:o.title||d.n,body:`<p>${d.body}</p><p class="sub">出来がよいほど練習の効果が上がる。途中でやめるときは右上の ≡ から。</p>`,btns,note:false});
+  if(i>=btns.length-1)return{q:null};o=Object.assign({},o,{t:th?th[i]:null})}
+ const t=o.t||null,r=await play3D(drScene(kind,Object.assign({label:d.n},t?{theme:t[0]}:{},o.n?{n:o.n}:{})));
+ if(!r||r.mode!==kind)return{q:null};drRecord(kind,r);return{q:r.q,w:t?t[3]:null,lab:d.n,r}}
+async function practice3D(mn){const P=isP();
+ if(mn==='pit')return bullpen();
+ if(mn==='bat')return drill3D('cage');
+ if(mn==='fld')return drill3D('knock');
+ if(mn==='run')return drill3D('steal');
+ if(mn==='wrun')return drill3D('pace');
+ if(mn==='wgt'){const q=await liftGame();return{q,lab:'スクワット'}}
+ if(mn==='adj')return P?bullpen({n:5,keepW:1,title:'大会前の調整（投げ込み5球）'}):drill3D('cage',{n:5,keepW:1,title:'大会前の調整（フリー打撃5球）'});
+ // 総合練習・合宿：どれを自分でやるかを選ぶ（総合練習は、選んだものが伸びやすい）
+ const L=mn==='all'?[['cage','フリー打撃','ミートが伸びやすい',{con:.8,fld:.35,spd:.3,arm:.25}],['knock','ノック','守備が伸びやすい',{con:.35,fld:.8,spd:.25,arm:.3}],['steal','盗塁','走力が伸びやすい',{con:.35,fld:.35,spd:.7,arm:.3}]]
+  :[[P?'bp':'cage',P?'投げ込み':'フリー打撃',''],['knock','ノック',''],['steal','盗塁','']];
+ const i=await dlg({img:MENU[mn].img,title:MENU[mn].n,body:'<p>きょうは、どの練習を自分でやる？ 出来がよいほど練習の効果が上がる。</p>',btns:L.map(t=>t[1]+`<small>${t[2]}</small>`).concat(['やめておく（おまかせで練習）']),note:false});
+ if(i>=L.length)return{q:null};const t=L[i],b=t[0]==='bp'?await bullpen({keepW:1}):await drill3D(t[0],{keepW:1,go:1});return{q:b.q,w:b.q==null?null:t[3]||null,lab:b.lab}}
+/* 筋力トレーニング：スクワット3セット×5回。セットごとに重さを選ぶ（重いほど点が高いが、深さを合わせる幅が狭い）。
+   ボタンを押している間しゃがみ、緑の帯の中で離すと立ち上がる。浅いと点が低く、深すぎるとつぶれてそのセットは終わる。回とセットを重ねるほど速く沈む。
+   点＝回ごとの出来（0〜1）×重さの倍率（軽め .7／ふつう 1／重め 1.3）の合計 ÷ 13.5 を 0〜1 に切る。おまかせは null */
+function liftGame(){return new Promise(res=>{const el=$('#ovl');el.className='on';el.onclick=null;
+ const W=[['軽め',.36,.7],['ふつう',.26,1],['重め',.18,1.3]],SETS=3,REPS=5;let set=0,rep=0,tot=0,d=0,hold=false,ph='pick',w=W[1],wi=1,last=0,done=false,sp=1,crush=false;
+ el.innerHTML=`<div class="mg lift"><h3>筋力トレーニング（スクワット）</h3><p id="mgi"></p><div id="lfw"><svg id="lfs" viewBox="0 0 200 170"><line x1="24" y1="161" x2="176" y2="161" stroke="#9aa5ab" stroke-width="3"/><g id="lfg"></g></svg><div id="lfd"><i id="lfz"></i><b id="lfb"></b></div></div><div id="mgr"></div><div id="lfp" class="chips"></div><button id="mgtap">押している間、しゃがむ</button><button class="ghost" id="mgskip">おまかせにする</button></div>`;
+ const iE=$('#mgi'),gE=$('#lfg'),zE=$('#lfz'),bE=$('#lfb'),rE=$('#mgr'),pE=$('#lfp'),tE=$('#mgtap');
+ const close=v=>{if(done)return;done=true;el.className='';el.innerHTML='';res(v)};
+ function draw(){const u=clamp(d,0,1.2),ax=106,ay=157,hx=94-8*u,hy=82+42*u,L=38,dx=hx-ax,dy=hy-ay,D=Math.min(2*L-.5,Math.hypot(dx,dy)),m=Math.sqrt(Math.max(0,L*L-D*D/4)),kx=ax+dx/2+m*Math.abs(dy)/D,ky=ay+dy/2+m*dx/D*(dy<0?1:-1);
+  const a=(5+31*u)*Math.PI/180,sx=hx+Math.sin(a)*47,sy=hy-Math.cos(a)*47,cx=sx+Math.sin(a)*14,cy=sy-Math.cos(a)*14,pr=10+wi*4;
+  gE.innerHTML=`<circle cx="${(sx-3).toFixed(1)}" cy="${(sy-3).toFixed(1)}" r="${pr}" fill="none" stroke="#b45309" stroke-width="7"/><path d="M${ax+12} ${ay}L${ax} ${ay}L${kx.toFixed(1)} ${ky.toFixed(1)}L${hx.toFixed(1)} ${hy.toFixed(1)}L${sx.toFixed(1)} ${sy.toFixed(1)}" fill="none" stroke="#1f2937" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M${sx.toFixed(1)} ${sy.toFixed(1)}l9 9l-7 -11" fill="none" stroke="#1f2937" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="9.5" fill="#1f2937"/><circle cx="${(sx-3).toFixed(1)}" cy="${(sy-3).toFixed(1)}" r="3" fill="#78350f"/>`;
+  bE.style.top=clamp(d/1.2,0,1)*100+'%'}
+ function info(){iE.textContent=ph==='pick'?`${set+1}セット目：重さを選ぶ（重いほど効果が高いが、合わせる幅が狭い）`:`${set+1}セット目・${Math.min(rep+1,REPS)}回目（${w[0]}）：押している間しゃがみ、緑の帯で離す`;tE.disabled=ph==='pick';zE.style.top=(1-w[1]/2)/1.2*100+'%';zE.style.height=w[1]/1.2*100+'%';zE.style.opacity=ph==='pick'?'.35':'1'}
+ function pick(){ph='pick';d=0;crush=false;pE.innerHTML=W.map((x,i)=>`<button data-w="${i}">${x[0]}</button>`).join('');info();draw()}
+ function mark(sc){rE.innerHTML+=`<span class="${sc>.8?'mg1':sc>.45?'mg2':'mg3'}">${sc>.8?'◎':sc>.45?'○':sc>0?'△':'×'}</span>`}
+ function release(){if(!hold)return;hold=false;if(ph!=='rep')return;const z=w[1]/2,e=d-1;let sc;if(d<1-z)sc=.15+.4*Math.pow(d/(1-z),2);else if(e<=z)sc=1-.35*Math.abs(e)/z;else sc=.35;tot+=sc*w[2];mark(sc);rep++;ph='rise'}
+ function tick(now){if(done)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(ph==='rep'&&hold){d+=sp*dt;if(d>=1.2){d=1.2;hold=false;crush=true;mark(0);rep=REPS;ph='rise';iE.textContent='つぶれた… このセットはここまで'}}
+  else if(ph==='rise'){d-=(crush?1.1:2.8)*dt;if(d<=0){d=0;if(rep>=REPS){set++;rE.innerHTML+=' ';if(set>=SETS){ph='end';iE.textContent='トレーニング終了';tE.disabled=true;setTimeout(()=>close(clamp(tot/13.5,0,1)),750)}else pick()}else{ph='rep';sp=(.82+.07*rep+.06*set)*R(.95,1.05);info()}}}
+  draw();requestAnimationFrame(tick)}
+ pE.onclick=e=>{const b=e.target.closest('[data-w]');if(!b||ph!=='pick')return;wi=+b.dataset.w;w=W[wi];pE.innerHTML='';rep=0;ph='rep';sp=(.82+.06*set)*R(.95,1.05);info()};
+ tE.addEventListener('pointerdown',e=>{e.preventDefault();if(ph==='rep'&&!hold&&d<.03){hold=true;try{tE.setPointerCapture(e.pointerId)}catch(x){}}});
+ for(const ev of['pointerup','pointercancel'])tE.addEventListener(ev,release);
+ $('#mgskip').onclick=()=>close(null);pick();last=performance.now();requestAnimationFrame(tick)})}
 function skipPractice(){hpAdd(24);S.load=clamp(S.load-10,0,100);ev(S.inj?.1:-1.4);if(S.inj)gr('men',.15);msg(S.inj?'別メニューでリハビリ。できることを続けた。':'練習を休んで体を休めた。監督の評価は少し下がった。',S.inj?'':'bad');S.step=1}
 function warn(){if(S.load>72)msg('<b>体が悲鳴を上げている。</b>このまま続けるとけがの危険が高い。','bad');else if(S.load>55)msg('体に張りがある。休養かケアを考えよう。')}
 async function doFree(id){const a=FREE.find(x=>x.id===id),s=SC(),e=effHp();
@@ -1009,7 +1072,8 @@ async function onePA(G,ui){const bt=G.half,T=G.T[bt],my=bt===G.me,pit=G.P[1-bt],
   if(k!=='DP'&&k!=='E')M.rbi+=res.runs.length;if(M.tag==='代打'&&!M.stay)M.in=false;tcBat(G,k,rp,late);
   if(pit.rv&&G.duel){const D=G.duel;D.pa++;if(k==='BB')D.bb++;else if(k==='K')D.k++;else if(HITS.includes(k)){D.h++;if(k==='HR')D.hr++}}}
  else{let o=paRoll(T.pow+SLOT[slot]+(L.rv?4:0),pitPow(G,pit,slot));
-  if(pit.me){if(o==='BB'&&has('hk')&&Math.random()<.3)o=paRoll(T.pow+SLOT[slot],pitPow(G,pit,slot));if((o==='GO'||o==='FO')&&has('ks')&&Math.random()<.12)o='K'}
+  if(pit.me){if(o==='HR'&&Math.random()<clamp((effAb().vel-45)*.02,0,.7))o=Math.random()<.5?'2B':'FO';   // 球威：速い球は、とらえられても本塁打になりにくい（145km/h で3割減、158km/h で7割減）
+   if(o==='BB'&&has('hk')&&Math.random()<.3)o=paRoll(T.pow+SLOT[slot],pitPow(G,pit,slot));if((o==='GO'||o==='FO')&&has('ks')&&Math.random()<.12)o='K'}
   res=applyPA(G,o,bat);const k2=res.k;if(k2!=='BB'&&k2!=='SF'){L.ab++;if(HITS.includes(k2)){L.h++;if(k2==='HR')L.hr++}}
   if(pit.me){tcPit(G,rp,res.outs>0);if(dv&&G.duel){const D=G.duel;D.pa++;if(k2==='BB')D.bb++;else if(k2==='K')D.k++;else if(HITS.includes(k2)){D.h++;if(k2==='HR')D.hr++}}}}
  const k=res.k,np=k==='K'?RI(3,7):k==='BB'?RI(4,8):RI(1,5),n=res.runs.length;G.outs=Math.min(3,G.outs+res.outs);pit.np+=np;pit.outs+=G.outs-o0;if(HITS.includes(k))G.hits[bt]++;
@@ -1063,9 +1127,9 @@ function gameUI(G){const el=$('#gm');let fast=false,wait=null;el.className='on';
    return new Promise(res=>{wait=v=>{if(v==='all')fast=true;bar();res(v)};
     acts(`<div class="gmt"><b>${kind==='bat'?'あなたの打席':'あなたが投げる回'}</b><small>${G.inn}回${G.half?'裏':'表'}${kind==='bat'?`・${o}・走者${on?on+'塁':'なし'}・相手は${G.P[1-G.me].n}（${sideN(G.oph)}投げ）${handOf(S.hand).bat?'':`・${sideN(batSide(G))}打席に入る`}${G.P[1-G.me].rv?'・<b>対決</b>':''}`:`・球数 ${G.my.np}・スタミナ 残り${stp(p)}%`}　${sc}</small></div><button data-g="3d">3Dで${kind==='bat'?'打つ':'投げる'}</button><div class="gm2"><button class="ghost" data-g="auto">${kind==='bat'?'この打席':'この回'}はおまかせ</button><button class="ghost" data-g="all">最後までおまかせ</button></div>`)})},
   finish(){sit();return new Promise(res=>{wait=()=>{el.className='';el.innerHTML='';el.onclick=null;res()};acts('<button data-g="end">結果を見る</button>')})}}}
-// 試合の日。how：'3d'＝試合の画面で進め、自分の出番は3D／'mini'＝ミニゲームの出来を反映して計算／それ以外＝計算
+// 試合の日。how：'3d'＝試合の画面で進め、自分の出番は3D／'mini'＝3Dで3球だけ（投手は投げ込み、野手はフリー打撃）やって、その出来を反映して計算／それ以外＝計算
 async function playGame(how){const I=dayInfo(today()),k=I.k,s=SC(),P=isP(),st=S.st[k==='tour'?'o':'p'],mul=k==='rw'?1:k==='pg'?1.2:1.6,G=mkGame(I),M=G.my;
- if(!AUTO&&how==='mini'&&(M.start||M.enter||M.pUse||M.ph)){const q=await miniGame(P?'stop':'timing',P?'勝負どころの一球（的の中で止める）':'勝負の打席（ミートポイントでタップ）');G.q=q;G.adj=(q-.5)*14}
+ if(!AUTO&&how==='mini'&&(M.start||M.enter||M.pUse||M.ph)){const r=await play3D(drScene(P?'bp':'cage',{n:3,theme:P?'ctl':'con',label:P?'勝負どころの3球':'勝負の3スイング'}));G.q=r&&r.q!=null?r.q:.5;G.adj=(G.q-.5)*14}
  const ui=!AUTO&&how==='3d'?gameUI(G):null;await runGame(G,ui);if(ui)await ui.finish();
  const tr=G.sc[G.me],orr=G.sc[1-G.me],win=G.win>0,draw=G.win===0,played=M.used;let line='',dEv=0,dF=0,won=0;
  if(played){st.g++;
@@ -1112,19 +1176,6 @@ async function autoRun(mode){if(BUSY)return;BUSY=true;AUTO=true;NOTE=[];S.stop=0
 function dlg(o){if(AUTO){if(o.note!==false)NOTE.push(o.title);return Promise.resolve(0)}
  return new Promise(res=>{const el=$('#ovl');el.className='on';el.innerHTML=`<div class="dlg" role="dialog" aria-modal="true">${o.img?`<img src="img/${o.img}.jpg" alt="">`:''}<h3>${o.title}</h3><div class="body">${o.body||''}</div><div class="btns">${o.btns.map((b,i)=>`<button data-i="${i}" class="${i?'ghost':''}">${b}</button>`).join('')}</div></div>`;
   el.onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;el.className='';el.innerHTML='';el.onclick=null;res(+b.dataset.i)}})}
-// ミニゲーム：timing＝球がミートポイントに来た瞬間にタップ／stop＝動く印を的の中で止める／mash＝4秒間の連打。5回（連打は1回）の平均 0〜1 を返す。おまかせは null
-function miniGame(kind,title){return new Promise(res=>{const el=$('#ovl');el.className='on';el.onclick=null;
- el.innerHTML=`<div class="mg"><h3>${title}</h3><p id="mgi">${kind==='timing'?'球が緑の帯に入った瞬間にタップ':kind==='stop'?'動く印を緑の帯の中で止める':'4秒間、できるだけ速く連打'}</p><div id="mgt"><i id="mgz"></i><b id="mgb"></b></div><div id="mgr"></div><button id="mgtap">タップ！</button><button class="ghost" id="mgskip">おまかせにする</button></div>`;
- const zE=$('#mgz'),bE=$('#mgb'),rE=$('#mgr'),N=kind==='mash'?1:5;let score=0,n=0,x=0,dir=1,sp=1,zone=[0,1],live=false,last=0,t0=0,taps=0,done=false;
- const close=v=>{if(done)return;done=true;live=false;el.className='';el.innerHTML='';res(v)};
- const hit=s=>{live=false;score+=s;n++;rE.innerHTML+=`<span class="${s>.75?'mg1':s>.35?'mg2':'mg3'}">${s>.75?'◎':s>.35?'○':'×'}</span>`;setTimeout(n>=N?()=>close(score/N):start,n>=N?700:420)};
- function start(){if(done)return;if(kind==='timing'){x=0;sp=R(.6,1.05);zone=[.7,.86]}else if(kind==='stop'){x=Math.random();dir=1;sp=R(.9,1.4);const w=.2-.02*n,c=R(.2,.8);zone=[c-w/2,c+w/2]}else{zone=[0,0];taps=0;t0=performance.now()}
-  zE.style.left=zone[0]*100+'%';zE.style.width=(zone[1]-zone[0])*100+'%';live=true;last=performance.now();requestAnimationFrame(tick)}
- function tick(now){if(!live||done)return;const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(kind==='timing'){x+=sp*dt;if(x>1.06){hit(0);return}}else if(kind==='stop'){x+=dir*sp*dt;if(x>1){x=1;dir=-1}if(x<0){x=0;dir=1}}else{const e=(now-t0)/4000;x=Math.min(1,taps/26);$('#mgi').textContent='連打！ 残り '+Math.max(0,4-e*4).toFixed(1)+' 秒';if(e>=1){hit(Math.min(1,taps/26));return}}
-  bE.style.left=x*100+'%';requestAnimationFrame(tick)}
- $('#mgtap').addEventListener('pointerdown',e=>{e.preventDefault();if(!live)return;if(kind==='mash'){taps++;return}const c=(zone[0]+zone[1])/2,hw=(zone[1]-zone[0])/2;hit(Math.max(0,1-Math.abs(x-c)/(hw*1.6)))});
- $('#mgskip').onclick=()=>close(null);setTimeout(start,500)})}
 const chips=(k,list,cur)=>`<div class="chips">${list.map(x=>`<button class="${String(cur)===String(x[0])?'on':''}" data-a="set" data-k="${k}" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
 const abRow=(k,v,cap,d)=>`<div class="ab"><span>${AB[k]}</span><em class="rk r${rank(v)}">${rank(v)}</em><div class="bar"><i style="width:${v}%"></i><u style="left:${cap}%" title="潜在能力"></u></div><b>${fmt(k,v)}${d>0?` <small class="up">+${d}</small>`:''}</b></div>`;
 const abEdit=k=>`<div class="abe"><div><b>${AB[k]}</b><span>今 <b id="v_ab_${k}">${C.ab[k]}</b> ／ 潜在 <b id="v_pot_${k}">${C.pot[k]}</b></span></div><label>今<input type="range" min="8" max="80" value="${C.ab[k]}" data-c="ab.${k}"><span></span></label><label>潜在<input type="range" min="20" max="99" value="${C.pot[k]}" data-c="pot.${k}"><span></span></label></div>`;
@@ -1156,9 +1207,9 @@ function head(){const d=today(),m=d.getMonth()+1,s=SC();return `<header><div cla
 const nav=()=>`<nav><div>${[['main','きょう'],['status','能力'],['people','人物'],['plan','予定'],['rec','記録']].map(t=>`<button class="${S.tab===t[0]?'on':''}" data-a="tab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div></nav>`;
 function freeList(off){let h='',g='';for(const a of FREE){if(a.p&&!isP())continue;if(a.off&&!off&&!(a.id==='clinic'&&S.inj))continue;if(S.inj&&a.ab&&a.id!=='note')continue;if(a.g!==g){if(g)h+='</div>';g=a.g;h+=`<p class="grp">${g}</p><div class="fa">`}h+=`<button data-a="free" data-v="${a.id}">${a.n}<small>${a.s}</small></button>`}return h+'</div>'}
 function vMain(){const I=dayInfo(today()),ls=S.load<35?['良好',0]:S.load<55?['やや疲れ',1]:S.load<72?['張りがある',2]:['危険信号',3],off=I.k==='off';let img='ground',ttl=I.label,desc='',acts='';
- if(S.step===0){if(I.k==='prac'){const M=MENU[I.menu];img=M.img;ttl=M.n;desc=M.d+'。伸びる能力：'+Object.keys(M.ab).filter(k=>isP()||!['vel','ctl','brk'].includes(k)).map(k=>AB[k]).join('・');acts=S.inj?'<button data-a="skip">別メニューでリハビリ</button>':'<button data-a="prac" data-v="1">練習する（ミニゲーム）</button><button class="ghost" data-a="prac" data-v="0">おまかせで練習</button><button class="ghost" data-a="skip">練習を休む</button>'}
+ if(S.step===0){if(I.k==='prac'){const M=MENU[I.menu];img=M.img;ttl=M.n;desc=M.d+'。伸びる能力：'+Object.keys(M.ab).filter(k=>isP()||!['vel','ctl','brk'].includes(k)).map(k=>AB[k]).join('・');acts=S.inj?'<button data-a="skip">別メニューでリハビリ</button>':'<button data-a="prac" data-v="1">'+PRLAB(I.menu)+'</button><button class="ghost" data-a="prac" data-v="0">おまかせで練習</button><button class="ghost" data-a="skip">練習を休む</button>'}
   else if(off){img='gate';desc='練習はない。午前と午後、何をするか選ぼう。';acts=freeList(true)}
-  else{img=I.k==='tour'?'score':I.k==='pg'?'diamond':'ground';desc=I.k==='rw'?'部内の紅白戦。全員に出番があり、メンバー入りへのアピールの場。':I.k==='pg'?'他校との練習試合。':'負けたら終わりの公式戦。';if(!S.inj)desc+='試合は実際と同じ形で進む。'+(I.k==='rw'?'紅白戦は7イニング制。':'');acts=S.inj?'<button data-a="game" data-v="auto">ベンチから見守る</button>':`<button data-a="game" data-v="3d">試合へ（自分の出番は3Dで）</button><button class="ghost" data-a="game" data-v="mini">ミニゲームですませる</button><button class="ghost" data-a="game" data-v="auto">おまかせ（結果だけ）</button>`}}
+  else{img=I.k==='tour'?'score':I.k==='pg'?'diamond':'ground';desc=I.k==='rw'?'部内の紅白戦。全員に出番があり、メンバー入りへのアピールの場。':I.k==='pg'?'他校との練習試合。':'負けたら終わりの公式戦。';if(!S.inj)desc+='試合は実際と同じ形で進む。'+(I.k==='rw'?'紅白戦は7イニング制。':'');acts=S.inj?'<button data-a="game" data-v="auto">ベンチから見守る</button>':`<button data-a="game" data-v="3d">試合へ（自分の出番は3Dで）</button><button class="ghost" data-a="game" data-v="mini">勝負どころだけ3Dで（3球）</button><button class="ghost" data-a="game" data-v="auto">おまかせ（結果だけ）</button>`}}
  else if(S.step===1){img=off?'gate':'cleats';ttl=off?'午後の過ごし方':I.k==='prac'?'練習後の過ごし方':'試合後の過ごし方';desc='体力と体の状態を見て選ぼう。';acts=freeList(off)}
  else{img='watch';ttl='1日が終わった';desc='ひと晩寝ると体力が回復する。';acts='<button data-a="next">次の日へ</button>'}
  return head()+`<div class="gauges"><div class="g">体力<b>${Math.round(S.hp)}</b><div class="bar"><i style="width:${S.hp}%;background:${S.hp<25?'var(--red)':S.hp<45?'var(--warn)':'var(--green)'}"></i></div></div><div class="g">監督の評価<b>${Math.round(S.eval)}</b><div class="bar"><i style="width:${S.eval}%;background:var(--clay)"></i></div></div><div class="g wide">体の状態<span class="pill w${ls[1]}">${ls[0]}</span><i class="gsp"></i>調子<span class="pill c${(S.cond||0)+2}">${CONDN[(S.cond||0)+2]}</span></div></div>`
@@ -1199,11 +1250,11 @@ const ACT={new(){S=null;C={scr:'create',name:'',hand:'右投右打',pos:'SS',ht:
  toSchool(){C.name=($('#nm').value||'').trim();if(C.mode==='point'){syncPoint(C);if(pointTotal(C)<pointUsed(C))return}C.scr='school';render();scrollTo(0,0)},backCreate(){C.scr='create';render()},
  pickSch(v){C.sch=v;newState(C);C=null;render();scrollTo(0,0)},tab(v){S.tab=v;render();scrollTo(0,0)},pcat(v){S.pcat=v;render()},news(v){const a=S.news[+v];if(a)dlg({img:'notice',title:'新聞',body:newsHTML(a),btns:['閉じる'],note:false})},path(v){if(S.end&&PATHS.some(p=>p.id===v&&p.ok(S.end,stN))){S.end.path=v;memo('path','進路が決まった',PATHS.find(p=>p.id===v).n);save();render();scrollTo(0,0)}},
  person(v){const p=PEOPLE[+v],r=relOf(p.i),st=stageOf(r.b);dlg({img:PCAT[p.cat][1],title:p.n,body:`<p><b>${p.r}</b>（${PCAT[p.cat][0]}）</p><p>${p.d}。</p><p>${p.q}</p><p>親交：<b>${r.b<-10?'険悪':STG[st]}</b>（${Math.round(r.b)}／100）・会った回数 ${r.n}</p><p>得意：${fName(p.f)}</p>${stLine(p)}${r.dw||r.dl?`<p>対決の成績：${r.dw||0}勝 ${r.dl||0}敗</p>`:''}${p.risk&&(st>=1||r.b<0)?`<p class="sub">付き合い方：${RISKN[p.risk]}</p>`:''}${r.s?'<p class="sub">絆の出来事を経験した。</p>':''}${pOK(p)?'':'<p class="sub">いまは会えない。</p>'}`,btns:['閉じる'],note:false})},
- prac(v){lock(async()=>{let q=null;if(v==='1')q=await miniGame(MENU[dayInfo(today()).menu].mg,MENU[dayInfo(today()).menu].n);doPractice(q);if(Math.random()<.06)await randomEvent('prac')})},skip(){lock(async()=>skipPractice())},game(v){lock(()=>playGame(v))},free(v){lock(()=>doFree(v))},
+ prac(v){lock(async()=>{let b={q:null};if(v==='1')b=await practice3D(dayInfo(today()).menu);doPractice(b.q,b.w||null,b.lab);if(Math.random()<.06)await randomEvent('prac')})},skip(){lock(async()=>skipPractice())},game(v){lock(()=>playGame(v))},free(v){lock(()=>doFree(v))},
  next(){lock(async()=>{endDay();scrollTo(0,0)})},auto(v){autoRun(v).then(()=>{save();render()})}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&ACT[b.dataset.a])ACT[b.dataset.a](b.dataset.v,b)});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='nm'){C.name=t.value;return}const c=t.dataset&&t.dataset.c;if(!c||!C)return;const v=+t.value,p=c.split('.');if(p.length===1){C[c]=v;$('#v_'+c).textContent=v}else{C[p[0]][p[1]]=v;if(p[0]==='ab'&&C.pot[p[1]]<v)C.pot[p[1]]=v;if(p[0]==='pot'&&C.ab[p[1]]>v)C.ab[p[1]]=v;$('#v_ab_'+p[1]).textContent=C.ab[p[1]];$('#v_pot_'+p[1]).textContent=C.pot[p[1]]}});
 document.addEventListener('change',e=>{const c=e.target.dataset&&e.target.dataset.c;if(!c||!C)return;if(c==='ab.brk'){while(arsBP(C.ars)>bpOf(C.ab.brk)){const id=Object.keys(C.ars).pop();if(!id)break;const p=C.ars[id];arsStep(C.ars,id,p.k?'k':'lv',-1,0)}render()}else if(c.indexOf('.')<0)render()});
-window.__c={get S(){return S},quick(o){C=Object.assign({scr:'create',name:'テスト',hand:'右投右打',pos:'SS',ht:172,wt:68,mode:'preset',type:'bal',spec:0},o);const r=presetAb(C);C.ab=r.ab;C.pot=r.pot;newState(C);C=null;render()},autoRun,ovr,dayInfo,today,miniGame,mkGame,runGame,paRoll,applyPA,autoArs,arsBP,bpOf,get C(){return C},PEOPLE,personEvent,randomEvent,meetPick,relOf,stageOf,doFree,STORY,stNext,stHint,handOf,batSide,platoon,simPA,gainTrait,TRAITS,TG,clubOf,lineups,supBase,newsAfter,memo,PATHS,stN,finish,playGame};
+window.__c={get S(){return S},quick(o){C=Object.assign({scr:'create',name:'テスト',hand:'右投右打',pos:'SS',ht:172,wt:68,mode:'preset',type:'bal',spec:0},o);const r=presetAb(C);C.ab=r.ab;C.pot=r.pot;newState(C);C=null;render()},autoRun,ovr,dayInfo,today,mkGame,runGame,paRoll,applyPA,autoArs,arsBP,bpOf,get C(){return C},PEOPLE,personEvent,randomEvent,meetPick,relOf,stageOf,doFree,STORY,stNext,stHint,handOf,batSide,platoon,simPA,gainTrait,TRAITS,TG,clubOf,lineups,supBase,newsAfter,memo,PATHS,stN,finish,playGame,bullpen,doPractice,BPTH,practice3D,drill3D,liftGame,drScene,DRILLS};
 render();
 </script></body></html>

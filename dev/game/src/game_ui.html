@@ -15,7 +15,7 @@ html,body{height:100%}
 #dia{width:44px;height:44px;align-self:center}
 #menuB{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:12px;border:0;background:rgba(8,14,26,.72);color:#fff;font-size:20px}
 #msgB{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%) scale(.9);font-weight:900;font-size:34px;letter-spacing:.04em;text-shadow:0 3px 14px rgba(0,0,0,.7),0 0 2px #000;opacity:0;transition:opacity .18s,transform .18s;white-space:nowrap;text-align:center}
-#msgB small{display:block;font-size:15px;font-weight:600;letter-spacing:0;margin-top:2px}
+#msgB small{display:block;font-size:15px;font-weight:600;letter-spacing:0;margin:2px auto 0;white-space:normal;width:max-content;max-width:min(92vw,400px);line-height:1.35}
 #msgB.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #who{position:absolute;left:50%;top:64px;transform:translateX(-50%);font-size:13px;background:rgba(8,14,26,.6);padding:3px 10px;border-radius:999px;white-space:nowrap}
 #ctlBat,#ctlPit{position:absolute;left:0;right:0;bottom:0;padding:10px 10px calc(12px + env(safe-area-inset-bottom));display:none}
@@ -23,6 +23,13 @@ html,body{height:100%}
 .bigbtn{position:absolute;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;border:0;font:900 22px "Noto Sans JP",system-ui;color:#1b1300;background:radial-gradient(circle at 35% 30%,#ffe27a,#f5b400);box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .bigbtn:active{transform:scale(.95)}
 .bigbtn:disabled{filter:grayscale(1) brightness(.6)}
+.bigbtn.rel{background:radial-gradient(circle at 35% 30%,#fff,#ffd34d);box-shadow:0 0 0 3px rgba(255,255,255,.95),0 6px 18px rgba(0,0,0,.45);font-size:19px}
+#relR{position:absolute;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;border:5px solid #fff;box-sizing:border-box;pointer-events:none;opacity:0;box-shadow:0 0 8px rgba(0,0,0,.55),inset 0 0 8px rgba(0,0,0,.35)}
+#relT{position:absolute;right:14px;bottom:calc(122px + env(safe-area-inset-bottom));width:96px;text-align:center;font:900 17px "Noto Sans JP",system-ui;text-shadow:0 2px 8px #000,0 0 2px #000;opacity:0;transition:opacity .15s;pointer-events:none;white-space:nowrap}
+#relT.on{opacity:1}
+#gridW{position:relative;width:max-content}
+#gdot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;border:2px solid #0b1220;box-shadow:0 0 0 2px rgba(255,255,255,.4);display:none;pointer-events:none}
+#gdot.hit{background:#34d399}#gdot.bad{background:#f87171}
 #hintB{position:absolute;left:12px;bottom:calc(20px + env(safe-area-inset-bottom));font-size:12px;opacity:.85;max-width:52%}
 #pts{display:flex;gap:6px;overflow-x:auto;padding:0 0 8px;margin-right:116px;scrollbar-width:none}
 #pts button{flex:0 0 auto;border:0;border-radius:999px;padding:7px 11px;font:700 13px "Noto Sans JP",system-ui;background:rgba(8,14,26,.75);color:#fff}

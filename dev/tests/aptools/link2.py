@@ -9,7 +9,7 @@ async def handle(route):
   if os.path.isfile(fp): await route.fulfill(path=fp,content_type=mimetypes.guess_type(fp)[0] or 'application/octet-stream')
   else: await route.abort()
 DRV="""(()=>{__g.setTS(%s);window.__n=0;window.__d=setInterval(()=>{try{const G=__g,P=G.PIT;if(!__cs.CS)return;
- if(__cs.CS.mode==='pit'){if(G.MODE==='ready'&&document.getElementById('ctlPit').classList.contains('on')){const ps=__cs.psel();G.setSel(ps[Math.random()*ps.length|0],1+(Math.random()*3|0),1+(Math.random()*3|0));G.startPitch();window.__n++}}
+ if(__cs.CS.mode==='pit'){if(G.MODE==='ready'&&document.getElementById('ctlPit').classList.contains('on')){const ps=__cs.psel();G.setSel(ps[Math.random()*ps.length|0],1+(Math.random()*3|0),1+(Math.random()*3|0));G.startPitch();window.__n++}else if(G.MODE==='pitch'&&P&&P.rel&&P.rel.q==null&&G.gt>=P.rel.T+(P._e==null?(P._e=(Math.random()-.5)*.12):P._e))G.relTap()}
  else if(G.MODE==='pitch'&&P&&!P._a){P._a=1;const n=++window.__n;if(n%%6===0)return;if(n%%7===0){setTimeout(()=>G.userSwing(),120);return}G.autoBat((Math.random()-.5)*.07,(Math.random()-.5)*.024)}
  }catch(e){console.log('DRV ERR '+e)}},15);return 1})()"""%TS
 async def main():

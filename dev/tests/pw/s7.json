@@ -1,0 +1,6 @@
+[{"js":"()=>{window.__es=[];__cs.start({mode:'knock',pos:'SS',n:4,label:'ノック',ab:{fld:50,arm:50,spd:50},hand:{ph:1},park:'school'});window.__d=setInterval(()=>{const D=__cs.CS&&__cs.CS.dr,X=D&&D.tap;if(X&&X.q==null){if(X._e==null)X._e=(Math.random()-.5)*.08;if(__g.gtNow()>=X.T+X._e){__g.drPress();window.__es.push([X.label,Math.round(X.e*1000),X.q])}}},3)}","wait":2400,"shot":1},
+ {"js":"()=>new Promise(r=>{const f=()=>{const P=__g.PIT;if(P&&P.contact!=null&&__g.gt>P.contact+.5)r(1);else requestAnimationFrame(f)};f()})","shot":1},
+ {"js":"()=>new Promise(r=>{const f=()=>{const S=__cs.CS.dr.st;if(S&&S.q2!=null)r(1);else requestAnimationFrame(f)};f()})","wait":250,"shot":1},
+ {"wait":900,"shot":1},
+ {"js":"()=>new Promise(r=>{const f=()=>{if(document.getElementById('bpOk'))r({log:__cs.CS.dr.log,es:window.__es});else setTimeout(f,300)};f()})","wait":300,"shot":1},
+ {"js":"()=>{document.querySelector('#bpOk').click();return {cs:!!__cs.CS,log:__glog.slice(-7)}}"}]

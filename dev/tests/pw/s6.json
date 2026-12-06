@@ -1,0 +1,5 @@
+[{"js":"()=>{__cs.start({mode:'cage',theme:'con',n:3,lv:40,label:'フリー打撃',ab:{con:55,pow:55,spd:50},hand:{bat:1,ph:1},park:'school'});window.__d=setInterval(()=>{const G=__g,P=G.PIT;if(G.MODE==='pitch'&&P&&!P._a&&!P.user){P._a=1;G.autoBat((Math.random()-.5)*.03,(Math.random()-.5)*.012)}},10)}","wait":1200,"shot":1},
+ {"js":"()=>new Promise(r=>{const f=()=>{const P=__g.PIT;if(P&&P.contact!=null&&__g.gt>P.contact+.9)r(1);else requestAnimationFrame(f)};f()})","shot":1},
+ {"wait":1600,"shot":1},
+ {"js":"()=>new Promise(r=>{const f=()=>{if(document.getElementById('bpOk'))r(__cs.CS.dr.log);else setTimeout(f,300)};f()})","wait":300,"shot":1},
+ {"js":"()=>{document.querySelector('#bpOk').click();return {cs:!!__cs.CS,log:__glog.slice(-6)}}"}]

@@ -1,0 +1,4 @@
+async()=>{const out=[];__cs.start({mode:'pit',inn:1,top:true,outs:0,bases:[0,0,0],score:[0,0],lv:55,label:'t',ab:{vel:60,ctl:50,brk:40},ars:[{i:0,lv:0,k:1},{i:3,lv:3,k:1},{i:5,lv:2,k:0}],bat:0,pleft:900,pmax:100});
+ for(const ce of [.5,.6,.72,.85,1,1.2])for(const cpf of [.86,.9,.94,.98]){const T={};for(let j=0;j<6;j++){const r=__g.simPit(100,{ce,cpf,ct:.62,ctl:50});for(const k in r)T[k]=(T[k]||0)+r[k]}
+  const pa=T.pa,h=T['1B']+T['2B']+T['3B']+T.HR,ab=pa-T.BB,ip=T.outs/3;out.push(`ce ${ce} cpf ${cpf} | AVG ${(h/ab).toFixed(3)} K ${(T.K/pa).toFixed(3)} BB ${(T.BB/pa).toFixed(3)} HR ${(T.HR/pa).toFixed(3)} XBH ${((T['2B']+T['3B'])/pa).toFixed(3)} miss/sw ${(T.miss/T.sw).toFixed(2)} foul/sw ${(T.foul/T.sw).toFixed(2)} R/9 ${(T.runs/ip*9).toFixed(1)} GO ${T.GO} FO ${T.FO}`)}
+ return out.join('\n')}

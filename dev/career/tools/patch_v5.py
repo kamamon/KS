@@ -15,7 +15,7 @@ rep("{id:'mate',n:'チームメイトと過ごす',s:'出会い・イベント',
     "{id:'mate',n:'チームメイトと過ごす',s:'部や学校の人との出会い',hp:5,g:'交流',evp:.5},{id:'town',n:'街へ出かける',s:'街での出会い・気分転換',hp:9,g:'交流',evp:.7,off:1},{id:'meet',n:'会いに行く',s:'知っている人と仲を深める',hp:-8,g:'交流',meet:1}];")
 if 'if(a.meet)' not in s:rep("async function doFree(id){const a=FREE.find(x=>x.id===id),s=SC(),e=effHp();\n","async function doFree(id){const a=FREE.find(x=>x.id===id),s=SC(),e=effHp();\n if(a.meet){if(!await meetPick())return;hpAdd(a.hp);S.step++;return}   // 会いに行く：相手を選ぶ（やめたら、行動は使わない）\n")
 rep(" if(Math.random()<(a.evp||.07))await randomEvent();S.step++}"," if(Math.random()<(a.evp||.07))await randomEvent(a.id);S.step++}")
-rep("if(v==='1')q=await miniGame(MENU[dayInfo(today()).menu].mg,MENU[dayInfo(today()).menu].n);doPractice(q)})}","if(v==='1')q=await miniGame(MENU[dayInfo(today()).menu].mg,MENU[dayInfo(today()).menu].n);doPractice(q);if(Math.random()<.06)await randomEvent('prac')})}")
+if "await randomEvent('prac')" not in s:rep("if(v==='1')q=await miniGame(MENU[dayInfo(today()).menu].mg,MENU[dayInfo(today()).menu].n);doPractice(q)})}","if(v==='1')q=await miniGame(MENU[dayInfo(today()).menu].mg,MENU[dayInfo(today()).menu].n);doPractice(q);if(Math.random()<.06)await randomEvent('prac')})}")
 if "return'meet'" not in s:rep("if(S.hp<42)return'sleep';if(Math.random()<.1)return'mate';","if(S.hp<42)return'sleep';if(Math.random()<.1)return'mate';if(Math.random()<.06&&metN()>2)return'meet';")
 # 毎日：疎遠・卒業。食事の絆で体力の回復が増える
 rep("function hooks(){const d=today(),m=d.getMonth()+1,dd=d.getDate(),y=S.ty,g=grade(d);\n","function hooks(){const d=today(),m=d.getMonth()+1,dd=d.getDate(),y=S.ty,g=grade(d);relTick();\n")

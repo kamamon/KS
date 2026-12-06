@@ -1,0 +1,7 @@
+[{"js":"()=>{__cs.start({mode:'steal',n:2,label:'盗塁',ab:{spd:55},hand:{ph:1},park:'school'});window.__lg=[];let last=0,side='L';window.__d=setInterval(()=>{const C=__cs.CS,D=C&&C.dr,S=D&&D.st;if(!S||D.done)return;const g=__g.gtNow();if(S.ph===0&&g>=S.tP0+.28){D.runPress('L',g);last=g;side='R'}else if((S.ph===1||S.ph===2)&&g-last>=.125){D.runPress(side,g);side=side==='L'?'R':'L';last=g}if(S.ph===2&&S.q==null&&S.pl&&S.s>=S.pl.tTake-.03){D.runPress('S',g);window.__lg.push([S.e,S.q])}},4)}","wait":2300,"shot":1},
+ {"js":"()=>new Promise(r=>{const f=()=>{const S=__cs.CS.dr.st;if(S&&S.ph===0&&__g.gt>S.tP0+.15)r(1);else requestAnimationFrame(f)};f()})","shot":1},
+ {"js":"()=>new Promise(r=>{const f=()=>{const S=__cs.CS.dr.st;if(S&&S.ph===2&&S.s>1.6)r(1);else requestAnimationFrame(f)};f()})","shot":1},
+ {"js":"()=>new Promise(r=>{const f=()=>{const S=__cs.CS.dr.st;if(S&&S.ph===2&&S.s>S.pl.tTake-.5)r(1);else requestAnimationFrame(f)};f()})","shot":1},
+ {"js":"()=>new Promise(r=>{const f=()=>{const S=__cs.CS.dr.st;if(S&&S.ph===4)r(1);else requestAnimationFrame(f)};f()})","wait":900,"shot":1},
+ {"js":"()=>new Promise(r=>{const f=()=>{if(document.getElementById('bpOk'))r({log:__cs.CS.dr.log,lg:window.__lg,res:__cs.CS.dr.res});else setTimeout(f,300)};f()})","wait":300,"shot":1},
+ {"js":"()=>{document.querySelector('#bpOk').click();return {cs:!!__cs.CS,log:__glog.slice(-4)}}"}]

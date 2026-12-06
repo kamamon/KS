@@ -1,0 +1,9 @@
+[{"js":"()=>{__cs.start({mode:'bp',theme:'ctl',n:3,label:'投げ込み',ab:{vel:60,ctl:50,brk:40},ars:[{i:0,lv:0,k:1},{i:3,lv:3,k:1},{i:5,lv:2,k:0}],hand:{ph:1},park:'school'})}","wait":1200,"shot":1},
+ {"wait":2600,"click":"#throwB"},
+ {"js":"()=>new Promise(r=>{const f=()=>{const P=__g.PIT;if(P&&P.rel&&__g.gt>=P.rel.T-.45){__g.setTS(.02);r(1)}else requestAnimationFrame(f)};f()})","shot":1},
+ {"js":"()=>{__g.setTS(1);return new Promise(r=>{const f=()=>{const P=__g.PIT;if(P&&P.rel&&__g.gt>=P.rel.T-.1){__g.setTS(.02);r(1)}else requestAnimationFrame(f)};f()})}","shot":1},
+ {"js":"()=>{__g.setTS(1);return new Promise(r=>{const f=()=>{const P=__g.PIT;if(P&&P.rel&&__g.gt>=P.rel.T-.008){__g.relTap();r([P.rel.e,P.rel.q])}else requestAnimationFrame(f)};f()})}"},
+ {"js":"()=>new Promise(r=>{const f=()=>{const P=__g.PIT;if(P&&__g.gt>=P.rel.tFix+.1){__g.setTS(.02);r(1)}else requestAnimationFrame(f)};f()})","shot":1},
+ {"js":"()=>{__g.setTS(1);return new Promise(r=>{const f=()=>{const P=__g.PIT;if(P&&__g.gt>=P.tR+P.tA*.6){__g.setTS(.02);r(1)}else requestAnimationFrame(f)};f()})}","shot":1},
+ {"js":"()=>{__g.setTS(1)}","wait":700,"shot":1},
+ {"wait":2200,"shot":1}]

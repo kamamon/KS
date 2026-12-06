@@ -7,4 +7,5 @@ rm -rf "$R/dev/career/src" "$R/dev/career/tools"; cp -r $H/career/src $H/career/
 rm -rf "$R/dev/game/src"; cp -r $H/game/src "$R/dev/game/"; cp $H/game/tools/build.py "$R/dev/game/tools/"; cp $H/game/DESIGN.md "$R/dev/game/"
 cp $H/bat/index.html "$R/dev/labs/bat/"; rm -rf "$R/dev/labs/runner/src" "$R/dev/labs/catcher/src"; cp -r $H/runner/src "$R/dev/labs/runner/"; cp -r $H/catcher/src "$R/dev/labs/catcher/"
 cp /tmp/aptools/*.py /tmp/aptools/*.sh /tmp/aptools/*.json "$R/dev/tests/aptools/"; cp /tmp/fbtools/*.py /tmp/fbtools/*.sh /tmp/fbtools/*.json /tmp/fbtools/*.js "$R/dev/tests/fbtools/"
+mkdir -p "$R/dev/tests/pw"; cp /tmp/pw/*.py /tmp/pw/*.js /tmp/pw/*.json "$R/dev/tests/pw/"
 cmp "$R/match.html" $H/game/index.html && echo "saved to $R"

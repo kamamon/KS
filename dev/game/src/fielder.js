@@ -46,7 +46,7 @@ function fldThrow(F,A1,key,tF,tw,o){const r=F.rig,K=r.FBK,A2=fbA(A1.p,hTo(A1.p,t
  let T=o.T||.7;if(o.tArr!=null)T=o.tArr-fly-tF;if(o.minArr!=null)T=Math.max(T,o.minArr-fly-tF);T=Math.max(.42,T);const tRel=tF+T,tX=tF+Math.min(T*.4,.4);
  const sq=[{t:tF+.04,k:key},{t:Math.max(tF+T*.5,tRel-.38),k:K.THROW_SET},{t:tRel,k:K.THROW_REL},{t:tRel+.2,k:K.THROW_FOLLOW},{t:tRel+.9,k:K.READY}],Aof=t=>lerpA(A1,A2,sstepG((t-tF-.04)/Math.min(T*.5,.5)));
  F.acts.push({t0:tF+.04,pose:t=>r.seqPose(Aof(t),sq,t),look:t=>t<tRel+.3?tw:null});F.A=A2;F.key=K.READY;
- return{p0,tRel,tArr:tRel+fly,hold:t=>t<tX?r.pocketW():r.toW(r.POSE.rh)}}
+ return F.thr={p0,tw,tF,tRel,tArr:tRel+fly,hold:t=>t<tX?r.pocketW():r.toW(r.POSE.rh)}}
 // 転がる（落ちた）打球に追いつく所：野手が 6.3m/s で走って、地面の球に届く最初の時刻
 function intercept(F,H){const p0=F.A.p,v=6.3;for(let s=.5;s<9;s+=.05){const b=hitPos(H,s);if(b.y>GY+.6)continue;if(Math.hypot(b.x-p0.x,b.z-p0.z)<=v*(s-.45))return{s,p:b}}
  const b=hitPos(H,9);return{s:Math.max(9,.45+Math.hypot(b.x-p0.x,b.z-p0.z)/v),p:b}}
@@ -144,7 +144,8 @@ function fldFly(F,o){const r=F.rig,K=r.FBK,tC=PIT.contact,H=PIT.HIT,A0=F.A,fl=H.
  F.A=A1;F.key=K.SECURE;F.catch={name:kn,tArr:tK};PIT.ballFn=t=>t<tK?undefined:F.rig.pocketW()}
 /* ---------- 毎フレーム：画面に入っている野手だけ姿勢を作って描く ---------- */
 const FRU=new THREE.Frustum(),FRM=new THREE.Matrix4(),FSP=new THREE.Sphere(new V3(),2.4);
-function fbFrame(){if(!fbOK())return;FRU.setFromProjectionMatrix(FRM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+function fbFrame(){if(!fbOK())return;if(CS&&(CS.bp||CS.dr&&CS.dr.hideF)){for(const F of FLD)F.rig.show(false);return}   // 投げ込み・フリー打撃：野手は出さない
+ FRU.setFromProjectionMatrix(FRM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
  const lk=ball.visible?ball.position.clone():PIT&&PIT.P?PIT.P.p0.clone():HB.clone().setY(GY+1.2);
  for(const F of FLD){if(!F.acts.length)continue;const r=F.rig;let a=null;for(const x of F.acts)if(gt>=x.t0)a=x;if(!a)continue;
   if(a.st){FSP.center.copy(a.p).setY(GY+1);if(!FRU.intersectsSphere(FSP)){r.show(false);continue}}

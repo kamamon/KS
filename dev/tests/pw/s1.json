@@ -1,0 +1,2 @@
+[{"js":"()=>{__cs.start({mode:'pit',inn:1,top:true,outs:0,bases:[0,0,0],score:[0,0],lv:55,label:'練習試合',ab:{vel:60,ctl:50,brk:40},ars:[{i:0,lv:0,k:1},{i:3,lv:3,k:1},{i:5,lv:2,k:0}],bat:0,pleft:80,pmax:100,park:'school'})}","wait":2800,"shot":1},
+ {"click":"#throwB","wait":900,"shot":1},{"wait":500,"shot":1},{"wait":400,"shot":1}]

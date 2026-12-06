@@ -1,0 +1,6 @@
+[{"js":"()=>{__cs.start({mode:'pace',n:2,label:'ペース走',ab:{spd:55,sta:50},hand:{ph:1},park:'school'});let last=0,side='L';window.__d=setInterval(()=>{const C=__cs.CS,D=C&&C.dr,S=D&&D.st;if(!S||D.done||S.ph!==1)return;const g=__g.gtNow(),sp=S.s/S.Dn>=.75,iv=sp?.12:(D.i===1?.2:.15);if(g-last>=iv){D.runPress(side,g);side=side==='L'?'R':'L';last=g}},4)}","wait":2500,"shot":1},
+ {"js":"()=>new Promise(r=>{const f=()=>{const S=__cs.CS.dr.st;if(S&&S.ph===1&&S.s>5)r(1);else requestAnimationFrame(f)};f()})","shot":1},
+ {"js":"()=>new Promise(r=>{const f=()=>{const S=__cs.CS.dr.st;if(S&&S.ph===1&&S.s>S.Dn*.85)r(1);else requestAnimationFrame(f)};f()})","shot":1},
+ {"js":"()=>new Promise(r=>{const f=()=>{const D=__cs.CS.dr,S=D.st;if(D.i===2&&S&&S.ph===1&&S.s>6)r(1);else requestAnimationFrame(f)};f()})","shot":1},
+ {"js":"()=>new Promise(r=>{const f=()=>{if(document.getElementById('bpOk'))r({log:__cs.CS.dr.log,res:__cs.CS.dr.res});else setTimeout(f,300)};f()})","wait":300,"shot":1},
+ {"js":"()=>{document.querySelector('#bpOk').click();return {cs:!!__cs.CS,log:__glog.slice(-5)}}"}]

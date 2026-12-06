@@ -1,0 +1,1 @@
+async()=>{const o=[];for(const f of [null,{start:'wind'},{start:'nowind'},{slot:-100},{pause:40,lift:80},{tempo:100},{tempo:-100}]){__cs.start({mode:'pit',inn:1,top:true,outs:0,bases:[0,0,0],score:[0,0],lv:55,label:'t',ab:{vel:60,ctl:50,brk:40},form:{pit:f},bat:0,pleft:900,pmax:100});o.push(JSON.stringify(f)+' PREL '+__g.PREL.toFixed(2))}return o.join('\n')}

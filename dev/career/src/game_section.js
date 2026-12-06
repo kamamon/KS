@@ -117,7 +117,8 @@ async function onePA(G,ui){const bt=G.half,T=G.T[bt],my=bt===G.me,pit=G.P[1-bt],
   if(k!=='DP'&&k!=='E')M.rbi+=res.runs.length;if(M.tag==='代打'&&!M.stay)M.in=false;tcBat(G,k,rp,late);
   if(pit.rv&&G.duel){const D=G.duel;D.pa++;if(k==='BB')D.bb++;else if(k==='K')D.k++;else if(HITS.includes(k)){D.h++;if(k==='HR')D.hr++}}}
  else{let o=paRoll(T.pow+SLOT[slot]+(L.rv?4:0),pitPow(G,pit,slot));
-  if(pit.me){if(o==='BB'&&has('hk')&&Math.random()<.3)o=paRoll(T.pow+SLOT[slot],pitPow(G,pit,slot));if((o==='GO'||o==='FO')&&has('ks')&&Math.random()<.12)o='K'}
+  if(pit.me){if(o==='HR'&&Math.random()<clamp((effAb().vel-45)*.02,0,.7))o=Math.random()<.5?'2B':'FO';   // 球威：速い球は、とらえられても本塁打になりにくい（145km/h で3割減、158km/h で7割減）
+   if(o==='BB'&&has('hk')&&Math.random()<.3)o=paRoll(T.pow+SLOT[slot],pitPow(G,pit,slot));if((o==='GO'||o==='FO')&&has('ks')&&Math.random()<.12)o='K'}
   res=applyPA(G,o,bat);const k2=res.k;if(k2!=='BB'&&k2!=='SF'){L.ab++;if(HITS.includes(k2)){L.h++;if(k2==='HR')L.hr++}}
   if(pit.me){tcPit(G,rp,res.outs>0);if(dv&&G.duel){const D=G.duel;D.pa++;if(k2==='BB')D.bb++;else if(k2==='K')D.k++;else if(HITS.includes(k2)){D.h++;if(k2==='HR')D.hr++}}}}
  const k=res.k,np=k==='K'?RI(3,7):k==='BB'?RI(4,8):RI(1,5),n=res.runs.length;G.outs=Math.min(3,G.outs+res.outs);pit.np+=np;pit.outs+=G.outs-o0;if(HITS.includes(k))G.hits[bt]++;
@@ -171,9 +172,9 @@ function gameUI(G){const el=$('#gm');let fast=false,wait=null;el.className='on';
    return new Promise(res=>{wait=v=>{if(v==='all')fast=true;bar();res(v)};
     acts(`<div class="gmt"><b>${kind==='bat'?'あなたの打席':'あなたが投げる回'}</b><small>${G.inn}回${G.half?'裏':'表'}${kind==='bat'?`・${o}・走者${on?on+'塁':'なし'}・相手は${G.P[1-G.me].n}（${sideN(G.oph)}投げ）${handOf(S.hand).bat?'':`・${sideN(batSide(G))}打席に入る`}${G.P[1-G.me].rv?'・<b>対決</b>':''}`:`・球数 ${G.my.np}・スタミナ 残り${stp(p)}%`}　${sc}</small></div><button data-g="3d">3Dで${kind==='bat'?'打つ':'投げる'}</button><div class="gm2"><button class="ghost" data-g="auto">${kind==='bat'?'この打席':'この回'}はおまかせ</button><button class="ghost" data-g="all">最後までおまかせ</button></div>`)})},
   finish(){sit();return new Promise(res=>{wait=()=>{el.className='';el.innerHTML='';el.onclick=null;res()};acts('<button data-g="end">結果を見る</button>')})}}}
-// 試合の日。how：'3d'＝試合の画面で進め、自分の出番は3D／'mini'＝ミニゲームの出来を反映して計算／それ以外＝計算
+// 試合の日。how：'3d'＝試合の画面で進め、自分の出番は3D／'mini'＝3Dで3球だけ（投手は投げ込み、野手はフリー打撃）やって、その出来を反映して計算／それ以外＝計算
 async function playGame(how){const I=dayInfo(today()),k=I.k,s=SC(),P=isP(),st=S.st[k==='tour'?'o':'p'],mul=k==='rw'?1:k==='pg'?1.2:1.6,G=mkGame(I),M=G.my;
- if(!AUTO&&how==='mini'&&(M.start||M.enter||M.pUse||M.ph)){const q=await miniGame(P?'stop':'timing',P?'勝負どころの一球（的の中で止める）':'勝負の打席（ミートポイントでタップ）');G.q=q;G.adj=(q-.5)*14}
+ if(!AUTO&&how==='mini'&&(M.start||M.enter||M.pUse||M.ph)){const r=await play3D(drScene(P?'bp':'cage',{n:3,theme:P?'ctl':'con',label:P?'勝負どころの3球':'勝負の3スイング'}));G.q=r&&r.q!=null?r.q:.5;G.adj=(G.q-.5)*14}
  const ui=!AUTO&&how==='3d'?gameUI(G):null;await runGame(G,ui);if(ui)await ui.finish();
  const tr=G.sc[G.me],orr=G.sc[1-G.me],win=G.win>0,draw=G.win===0,played=M.used;let line='',dEv=0,dF=0,won=0;
  if(played){st.g++;

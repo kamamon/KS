@@ -75,7 +75,7 @@ comp=re.sub(r"let lag=0;if\(ST\.wait&&ST\.pt!==0\)\{[^}]*\}",'let lag=0;',comp,c
 comp=rep(comp,'PT.tRel=tc-tHit-ST.tm/1000+lag;','PT.tRel=G.tRel;')
 comp=rep(comp,'applyPose(sample(T));showStats();setBall();lastCalc=performance.now()}','return HIT}')
 comp=rep(comp,'Object.assign(HIT,{vb,vi,vo,fl,','Object.assign(HIT,{w2,vb,vi,vo,fl,')
-game=comp+'\n'+rd('game/src/game.js')+'\n'+rd('game/src/fielder.js')+'\n'+rd('game/src/career_link.js')+'\n'+rd('game/src/park.js')
+game=comp+'\n'+rd('game/src/game.js')+'\n'+rd('game/src/fielder.js')+'\n'+rd('game/src/career_link.js')+'\n'+rd('game/src/drill.js')+'\n'+rd('game/src/park.js')
 out=head+'<script>\n'+bscript+'\n'+mitt+'\n'+pit+'\n'+rig+'\n'+cat+'\n'+game+'\n}\n'+tail
 out=rep(out,'<title>打撃フォーム工房</title>','<title>超リアル野球 試合</title>')
 open(H+'game/index.html','w',encoding='utf-8').write(out)
