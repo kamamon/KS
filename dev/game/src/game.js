@@ -45,7 +45,7 @@ function hud(){if(window.__parkOK)sbDraw();g$('sbInn').textContent=GAME.inn+'回
  const d=(n,m,c)=>Array.from({length:m},(_,i)=>`<span class="dot ${c}${i<n?' on':''}"></span>`).join('');
  g$('cB').innerHTML=d(GAME.balls,3,'b');g$('cS').innerHTML=d(GAME.strikes,2,'s');g$('cO').innerHTML=d(GAME.outs,2,'o');
  const bp=[[36,22],[22,8],[8,22]];g$('dia').innerHTML=bp.map(([x,y],i)=>`<rect x="${x-6}" y="${y-6}" width="12" height="12" transform="rotate(45 ${x} ${y})" fill="${GAME.bases[i]?'#facc15':'none'}" stroke="#cbd5e1" stroke-width="1.6"/>`).join('');
- g$('who').textContent=CS?csWho():userBats()?`あなたの攻撃　${GAME.bat[1]%9+1}番打者`:`相手の攻撃　${GAME.bat[0]%9+1}番打者（あなたは投手）`;
+ if(CS)g$('who').innerHTML=csEsc(csWho())+csOpp();else g$('who').textContent=userBats()?`あなたの攻撃　${GAME.bat[1]%9+1}番打者`:`相手の攻撃　${GAME.bat[0]%9+1}番打者（あなたは投手）`;
  g$('ctlBat').classList.toggle('on',GREADY&&userBats()&&!GAME.over&&MODE!=='play');g$('ctlPit').classList.toggle('on',GREADY&&!userBats()&&!GAME.over&&MODE!=='play');
  g$('throwB').disabled=!canThrow();g$('swingB').disabled=!(MODE==='pitch'&&PIT&&PIT.tap==null)}
 function hudLite(){const fb=g$('fullB'),fd=MODE!=='ready';if(fb.disabled!==fd)fb.disabled=fd;if(fb.classList.contains('on')!==FULL)fb.classList.toggle('on',FULL);
@@ -158,7 +158,8 @@ function startPitch(){if(!GREADY||GAME.over)return;
 function planPitch(A,sp,st){const user=PIT.user,p0=pitchP0(),P=aimFrom(PIT.pt,A.x,A.y,p0,sp),pts=P.sim.pts,bp=!!(CS&&CS.bp);
  const zc=CAT.zc,tA=tAtZ(pts,DT,zc),pc=atT(pts,DT,tA),vc=pc.clone().sub(atT(pts,DT,tA-.005)).divideScalar(.005),plate=atT(pts,DT,tAtZ(pts,DT,PF));
  CAT.planCatch(pc,vc);
- Object.assign(PIT,{P,tA,pc,plate,strike:isStrike(pts),tPl:tAtZ(pts,DT,PF),miss:user?A.miss:null,st:st||null,cpu:null});
+ Object.assign(PIT,{P,tA,pc,plate,strike:isStrike(pts),tPl:tAtZ(pts,DT,PF),miss:user?A.miss:null,st:st||null,cpu:null,ez:null});
+ if(!user&&CS&&CS.op&&!CS.dr)PIT.ez={p:ezP(CS.con),hit:null};   // 自分の打席：この球の当てやすさ
  {const h=AS().hint;if(h){const b=h.act?plate:new V3(PIT.tx,PIT.ty,PF);PIT.hint=new V3(b.x+gauss()*h.e,b.y+gauss()*h.e,PF)}}   // だいたいの来る所
  if(bp)return;   // 投げ込み：打者は立たない
  // 打者：構えと踏み出しの計画（カーソル、またはコンピュータの狙い）
@@ -168,7 +169,7 @@ function planPitch(A,sp,st){const user=PIT.user,p0=pitchP0(),P=aimFrom(PIT.pt,A.
 // 2回目の押し（e＝合わせる瞬間とのずれ。null は押さなかった）で、球を決め直す
 const gtAt=ts=>{const n=performance.now();if(!(ts>0)||Math.abs(ts-n)>3000)ts=n;return gt+clamp((ts-glast)/1000,-.3,.1)*TS},gtNow=()=>gtAt(0);   // ts：さわった時刻（イベントの timeStamp。処理が遅れても、さわった瞬間で測る）
 function relTap(lat,ts){const R=PIT&&PIT.rel,g=gtAt(ts);if(!R||R.q!=null||MODE!=='pitch'||g<R.t1+.16)return;relFix(g-(lat||0)-R.T)}
-function relFix(e){const R=PIT.rel,fa=userFa(),q=e==null?-.6:relQ(e,1-.3*fa),X=pitchRoll(q,PIT.full,fa);R.e=e;R.q=q;R.tFix=gt;PIT.max=X.max;
+function relFix(e){const R=PIT.rel,fa=userFa(),q=e==null?-.6:relQ(e,1-.3*fa),X=pitchRoll(q,PIT.full,fa);R.e=e;R.q=q;R.tFix=gt;PIT.max=X.max;PIT.vf=X.kmh;
  planPitch(ctlAim(PIT.tx,PIT.ty,userCtl(),fa,q,PIT.full),X.sc,X.st);
  relLabel(e==null?'棒球':q>=1?'完璧！':q>=.4?'ナイス':q>-.2?(e<0?'少し早い':'少し遅い'):e<0?'早すぎ':'遅すぎ',q>=1?'#ffd34d':q>=.4?'#6ee7b7':q>-.2?'#fff':'#fca5a5')}
 const relName=R=>!R||R.q==null?'':R.e==null?'棒球':R.q>=1?'完璧なリリース':R.q>=.4?'ナイスリリース':R.q>-.2?'':'リリースが合わなかった';
@@ -189,11 +190,41 @@ function gridDot(p,cls){const d=g$('gdot');if(!p){d.style.display='none';return}
  const f=(v,a)=>{let i=0;while(i<3&&v>a[i+1])i++;return 19+i*32+(v-a[i])/(a[i+1]-a[i])*32},xs=COLX.slice().reverse(),ys=ROWY.slice().reverse();
  d.className=cls||'';d.style.left=clamp(f(p.x,xs),4,162)+'px';d.style.top=clamp(166-f(p.y,ys),4,162)+'px';d.style.display='block'}
 /* コンピュータの打者：振るかどうか、狙い（球の通る所＋ずれ）、振り出す時刻（＋ずれ） */
+/* ---------- 当てやすさ（ミート×球速）とパワー（育成モードの試合） ----------
+   当てやすさ＝ねらいとタイミングが合ったスイングが、ボールに当たる確率。打者のミート（0〜100）と球速で決まる：
+   130km/h でミートD（43.75）33％・S（93.75）90％、150km/h で D 4％・S 40％（この4点を通る式。EZ を変えれば全体が動く）。
+   1球ごとに km/h に直して足し引きする（ezKmh）：コース（真ん中 −4 〜 いっぱい +3、ボール球は10cm外れるごとに +7）、変化球の出来、リリースの出来（±2）。
+   当たらないと決まったスイングは、振り遅れ・泳ぐ・球の上下を振る、のどれかで空振りになる。
+   パワー＝当たった打球の速さ（POWF）：高いほど、当たったときに遠くへ飛ぶ球が増える。 */
+const EZ={d:43.75,s:93.75,a:-.675,b:2.839,c:2.536},easeOf=(con,kmh)=>1/(1+Math.exp(-(EZ.a+EZ.b*(con-EZ.d)/(EZ.s-EZ.d)-EZ.c*(kmh-130)/20)));
+const RK=v=>'GFEDCBAS'[clamp(Math.floor(v/12.5),0,7)],POWF=p=>.76+.0019*clamp(p,0,100);
+const csBat=()=>CS&&CS.mode==='pit'&&CS.ob?CS.ob[GAME.bat[0]%9]:null;   // いま打席のコンピュータの打者（育成モードの登板）
+// この球の当てにくさを、ストレートの球速に直したもの（km/h）
+function ezKmh(){const p=PIT.plate,d=Math.min(1,Math.max(Math.abs(p.x)/ZX,Math.abs(p.y-(ZT+ZB)/2)/((ZT-ZB)/2))),out=Math.hypot(Math.max(0,Math.abs(p.x)-ZX),Math.max(0,ZB-p.y,p.y-ZT)),u=PIT.user,pq=CS.pq||{};
+ const vf=u&&PIT.vf?PIT.vf:PITCH[0].kmh,bq=PIT.pt>0?(u?1.5+((pq[PIT.pt]||.95)-.95)*22:CS.op.bq):(u?((pq[0]||1)-1)*20:0);
+ return vf+(d-.55)*7+out*70+bq+(u&&PIT.st?PIT.st.q*2:0)}
+const ezP=con=>clamp(easeOf(con,ezKmh()),.01,.98);
+// コンピュータの打者の打球の速さの倍率
+const cpuPf=()=>{const B=csBat();return(B?POWF(B.pow)*CS.cpf:POW[GAME.bat[0]%9]*(CS?CS.cpf:1)*(csRv()?1.07:1))*(PIT.st?PIT.st.pf:1)};
+// 当てやすさの判定を入れたスイングの計算（PIT.ez＝{p 当てやすさ, hit 当たるかどうか}）。
+// 当たらないと決まったら、球の上か下を振る。当たると決まった球も、当てにくい球ほど芯を外しやすい（コンピュータの打者は cpuDecide で、自分の打席はここで上下にずらす）。
+// 自分の打席では、狙いとタイミングがもともと合っていなければ当たらない（そこは自分の腕）。コンピュータの打者は、ずれが大きすぎたら球の近くへ出し直す
+function ezCompute(aim,tRel){const Z=PIT.ez,G=a=>gCompute({pitch:PIT.P,aim:a,tRel});if(!Z)return{H:G(aim),aim};
+ if(Z.hit==null)Z.hit=Math.random()<Z.p;const cpu=!!PIT.user,by=()=>{const pts=PIT.P.sim.pts,xc=XC0+KX*(ZB0-ballChar(aim).z);return atT(pts,DT,tAtZ(pts,DT,BZ+xc)).y};
+ if(Z.hit){if(cpu){let H=G(aim);if(!H){aim=aim.clone();aim.y=by()+clamp(aim.y-by(),-.012,.012);H=G(aim)}Z.phys=!!H;return{H,aim}}
+  const a1=aim.clone();a1.y+=clamp(gauss()*(.01+.035*(1-Z.p)),-.045,.045);let H=G(a1);if(H){Z.phys=true;return{H,aim:a1}}
+  H=G(aim);Z.phys=!!H;return{H,aim}}
+ let H=G(aim);Z.phys=!!H;if(H){aim=aim.clone();aim.y=by()+(PIT.pt>=3?1:-1)*(.11+Math.random()*.04);H=G(aim);if(H)H=null}
+ return{H,aim}}
 function cpuAim(){return new V3(0,(ZT+ZB)/2,PF)}
 function cpuDecide(){const p=PIT.plate,dx=Math.max(0,Math.abs(p.x)-ZX),dy=Math.max(0,ZB-p.y,p.y-ZT),out=Math.hypot(dx,dy),two=GAME.strikes>=2;
  const pS=(PIT.strike?(two?.85:.66):out<.12?(two?.45:.28):(two?.14:.05))*(CS&&CS.ct&&!two?CS.ct:1);if(Math.random()>pS){PIT.cpu=null;return}   // CS.ct：育成モードでは、追い込まれるまで少し球を見る
  const st=PIT.st||{ce:1,late:0},ce=(CS?CS.ce:1)*(csRv()?.8:1)*st.ce,brk=[3,4,5].includes(PIT.pt),slow=[4,6].includes(PIT.pt),se=(brk?.05:.03)*ce*(CS&&CS.pq&&CS.pq[PIT.pt]||1);   // CS.pq：育成モードでは球種ごとの出来（変化量とキレ）で打ちにくさが変わる
- const pts=PIT.P.sim.pts,xc=XC0+KX*(ZB0-ballChar(p).z),tH=tAtZ(pts,DT,BZ+xc),ballC=atT(pts,DT,tH);
+ const pts=PIT.P.sim.pts,xc=XC0+KX*(ZB0-ballChar(p).z),tH=tAtZ(pts,DT,BZ+xc),ballC=atT(pts,DT,tH),B=csBat();
+ if(B){const E=ezP(B.con-(CS.cadj||0)),hit=Math.random()<E,w=1-E,off=PIT.pt>=3;   // 当たる球のずれは当たる範囲の中で、当てやすい球ほど芯に近い
+  let ey=clamp(gauss()*(.012+.03*w),-.042,.042),et=clamp(.003+gauss()*(.005+.011*w),-.013,.019);
+  if(!hit){if(Math.random()<(off?.4:.6))et=off?-(.046+Math.random()*.03):.056+Math.random()*.03;else ey=(off?1:-1)*(.105+Math.random()*.04)}   // 空振り：速い球は振り遅れか球の下、変化球は泳ぐか球の上
+  PIT.ez={p:E,hit};PIT.cpu={aim:new V3(ballC.x+gauss()*.035,ballC.y+ey,PF),uTap:tH-(tIm-tLa)+et,e:[ey,et]};return}
  const aim=new V3(ballC.x+gauss()*se*1.8,ballC.y+gauss()*se*1.05,PF),uTap=tH-(tIm-tLa)+gauss()*(slow?.018:.011)*ce-(slow?.012:0)+st.late*(brk||slow?.4:1);   // 球威のある球には振り遅れる
  PIT.cpu={aim,uTap}}
 /* 振る：今の打者のコマから続けて振り出し、狙いの点へバットの芯を出す。当たりはバットとボールの衝突の計算 */
@@ -202,9 +233,9 @@ const POW=[.86,.84,.9,.95,.92,.88,.86,.82,.8];
 function powHit(H,pf){if(!H||pf>=1)return H;H.vo.multiplyScalar(pf);H.w2.multiplyScalar(pf);H.fl=flyBall(H.c,H.vo,H.w2);const hv=Math.hypot(H.vo.x,H.vo.z),L=H.fl.land.clone().sub(HB);H.ev=H.vo.length()*3.6;H.la=Math.atan2(H.vo.y,hv)/D2R;H.dist=Math.hypot(L.x,L.z);return H}
 function swingNow(aim,uT){if(!PIT||PIT.tap!=null)return;const u=uT==null?gt-PIT.tR:uT;if(u>PIT.tA+.02)return;
  const Tb=batT(PIT.tR+u);PIT.tap=PIT.tR+u;PIT.TbTap=Tb;
- const H=gCompute({pitch:PIT.P,aim,tRel:Tb-u});
+ const X=ezCompute(aim,Tb-u),H=X.H;aim=X.aim;   // 当たるかどうかは、当てやすさで決まる（自分の打席は、振った時に決まる）
  for(let k=0;k<K.length;k++){if(k<iL)MD[k]=JSON.parse(JSON.stringify(PIT.MD0[k]));else if(k>=iToe){if(PIT.MD0[k].ll)MD[k].ll={...PIT.MD0[k].ll};else delete MD[k].ll}}   // 踏み出した足は動かさない
- PIT.HIT=H?powHit({...H},userBats()?(CS?CS.pf:1):POW[GAME.bat[0]%9]*(CS?CS.cpf:1)*(csRv()?1.07:1)*(PIT.st?PIT.st.pf:1)):null;PIT.aim=aim.clone();
+ PIT.HIT=H?powHit({...H},userBats()?(CS?CS.pf:1):cpuPf()):null;PIT.aim=aim.clone();
  if(FORCEH&&PIT.HIT){const[ev,la,sp]=FORCEH,Hh=PIT.HIT,v=ev/3.6,hv=v*Math.cos(la*D2R);Hh.vo.set(hv*Math.sin(sp*D2R),v*Math.sin(la*D2R),hv*Math.cos(sp*D2R));Hh.fl=flyBall(Hh.c,Hh.vo,Hh.w2);const L=Hh.fl.land.clone().sub(HB);Hh.ev=ev;Hh.la=la;Hh.dist=Math.hypot(L.x,L.z)}   // 確かめ用：打球を指定
  hud()}
 function userSwing(){if(MODE!=='pitch'||!PIT||PIT.tap!=null)return;
@@ -432,7 +463,7 @@ function simPit(n,o){o=o||{};const save={PIT,MD:MD.map(x=>JSON.parse(JSON.string
  PIT=save.PIT;MD=save.MD;CS=save.CS;GAME.balls=save.b;GAME.strikes=save.s;PITCH.forEach((p,i)=>p.kmh=save.k[i]);
  const h=T['1B']+T['2B']+T['3B']+T.HR,ab=T.pa-T.BB;return Object.assign(T,{kP:+(T.K/T.pa).toFixed(3),bbP:+(T.BB/T.pa).toFixed(3),avg:+(h/ab).toFixed(3),hrP:+(T.HR/T.pa).toFixed(3),obp:+((h+T.BB)/T.pa).toFixed(3),ppa:+(T.np/T.pa).toFixed(2)})}
 // 確かめ用：育成モードの登板を、いまの CS（相手の強さ・自分の球・制球）のまま、打席の単位で n 回。o＝{sig 2回目の押しのずれ（秒。null なら q を直接 o.q で指定）, bias 押しのかたより, mix ボール球を混ぜる割合, mid 真ん中へ投げる割合}
-function simPitCS(n,o){o=o||{};const save={PIT,MD:MD.map(x=>JSON.parse(JSON.stringify(x))),b:GAME.balls,s:GAME.strikes,bat:GAME.bat[0]},T={pa:0,np:0,K:0,BB:0,GO:0,FO:0,'1B':0,'2B':0,'3B':0,HR:0,sw:0,miss:0,foul:0,runs:0,outs:0,q:0,kmh:0,nf:0,mis:0,max:0};let O=0,B=[0,0,0];
+function simPitCS(n,o){o=o||{};const save={PIT,MD:MD.map(x=>JSON.parse(JSON.stringify(x))),b:GAME.balls,s:GAME.strikes,bat:GAME.bat[0]},T={pa:0,np:0,K:0,BB:0,GO:0,FO:0,'1B':0,'2B':0,'3B':0,HR:0,sw:0,miss:0,foul:0,runs:0,outs:0,q:0,kmh:0,nf:0,mis:0,max:0,ez:0,lost:0,leak:0,far:0,ev:0,far0:o.far0||85};let O=0,B=[0,0,0];
  const adv=(k,q)=>{let r=0;if(k==='K'){O++}else if(k==='BB'){if(B[0]){if(B[1]){if(B[2])r++;B[2]=1}B[1]=1}B[0]=1}else if(k==='1B'){r+=B[2]+B[1];B=[1,B[0],0]}else if(k==='2B'){r+=B[2]+B[1];B=[0,1,B[0]]}else if(k==='3B'){r+=B[0]+B[1]+B[2];B=[0,0,1]}else if(k==='HR'){r+=B[0]+B[1]+B[2]+1;B=[0,0,0]}
   else if(k==='GO'){if(O<2&&B[0]){if(B[1]){if(B[2])r++;B[2]=1}B[1]=1;B[0]=0}O++}else if(k==='FO'){if(O<2&&B[2]&&q.how==='フライ'&&Math.hypot(q.cp.x-HB.x,q.cp.z-HB.z)>70){r++;B[2]=0}O++}
   if(O>=3){O=0;B=[0,0,0];if(k==='GO'||k==='FO'||k==='K')r=0;T.outs+=3}T.runs+=r};
@@ -441,10 +472,10 @@ function simPitCS(n,o){o=o||{};const save={PIT,MD:MD.map(x=>JSON.parse(JSON.stri
   for(;;){T.np++;GAME.strikes=st;GAME.balls=b;const pt=PSEL[Math.floor(Math.random()*PSEL.length)],out=Math.random()<mix;let c,r;if(Math.random()<mid){c=2;r=2}else for(;;){c=Math.random()*5|0;r=Math.random()*5|0;if((c>=1&&c<=3&&r>=1&&r<=3)!==out)break}
    const e=o.q!=null?null:o.none&&Math.random()<o.none?null:(o.bias||0)+gauss()*sig,q=o.q!=null?o.q:e==null?-.6:relQ(e,1-.3*fa),full=Math.random()<(o.full||0),X=pitchRoll(q,full,fa),A=ctlAim(COLX[c],ROWY[r],userCtl(),fa,q,full),P=aimFrom(pt,A.x,A.y,p0,X.sc),pts=P.sim.pts;if(X.max)T.max++;
    T.q+=q;if(A.miss)T.mis++;if(pt===0){T.kmh+=P.v0.length()*3.6;T.nf++}
-   PIT={P,pt,plate:atT(pts,DT,tAtZ(pts,DT,PF)),strike:isStrike(pts),tR:0,tA:tAtZ(pts,DT,CAT.zc),st:X.st};cpuDecide();
+   PIT={P,pt,plate:atT(pts,DT,tAtZ(pts,DT,PF)),strike:isStrike(pts),tR:0,tA:tAtZ(pts,DT,CAT.zc),st:X.st,vf:X.kmh,user:true,ez:null};cpuDecide();
    if(!PIT.cpu){if(PIT.strike)st++;else b++}
-   else{T.sw++;const u=PIT.cpu.uTap,Tb=clamp(tLa+(u-uLa),0,tLa),H=powHit(gCompute({pitch:P,aim:PIT.cpu.aim,tRel:Tb-u}),POW[i%9]*CS.cpf*(csRv()?1.07:1)*PIT.st.pf);
-    if(!H){T.miss++;st++}else{const q2=judge(H);if(q2.k==='F'){T.foul++;if(st<2)st++}else{T[q2.k]++;adv(q2.k,q2);break}}}
+   else{T.sw++;const u=PIT.cpu.uTap,Tb=clamp(tLa+(u-uLa),0,tLa),H=powHit(ezCompute(PIT.cpu.aim,Tb-u).H,cpuPf()),Z=PIT.ez;if(Z){T.ez+=Z.p;if(Z.hit&&!H){T.lost++;(T.lostL=T.lostL||[]).push([PIT.pt,+PIT.plate.x.toFixed(2),+PIT.plate.y.toFixed(2),PIT.strike?1:0,+PIT.cpu.e[0].toFixed(3),+PIT.cpu.e[1].toFixed(3)])}}
+    if(!H){T.miss++;st++}else{const q2=judge(H);if(q2.k==='F'){T.foul++;if(st<2)st++}else{T[q2.k]++;T.ev+=H.ev;if(H.dist>=T.far0)T.far++;adv(q2.k,q2);break}}}
    if(st>=3){T.K++;adv('K');break}if(b>=4){T.BB++;adv('BB');break}}}
  PIT=save.PIT;MD=save.MD;GAME.balls=save.b;GAME.strikes=save.s;GAME.bat[0]=save.bat;return T}
 // 確かめ用：人が打つときのずれ（狙い σa m、押すタイミング σt 秒・実時間）で n 球。CPU の投球をそのまま使う
@@ -459,17 +490,17 @@ function simUser(n,sa,st,ak){const save={PIT,MD:MD.map(o=>JSON.parse(JSON.string
 // 確かめ用：育成モードの打席（いまの CS の相手の強さ・自分の能力・やさしさ）を、人の打ち方のずれで n 打席。
 // o.sa 狙いのずれ m、o.st 押すタイミングのずれ 秒、o.se 球の見きわめのずれ m（見えた所がゾーンなら振る。2ストライクでは少し広く振る）
 function simUserCS(n,o){o=o||{};const sa=o.sa==null?.065:o.sa,st=o.st==null?.032:o.st,se=o.se==null?.05:o.se,A=AS(),pf=CS?CS.pf:1,save={PIT,MD:MD.map(x=>JSON.parse(JSON.stringify(x))),b:GAME.balls,s:GAME.strikes},
-  T={pa:0,np:0,K:0,BB:0,GO:0,FO:0,'1B':0,'2B':0,'3B':0,HR:0,sw:0,miss:0,foul:0,chase:0,look:0,zone:0},p0=pitchP0();
+  T={pa:0,np:0,K:0,BB:0,GO:0,FO:0,'1B':0,'2B':0,'3B':0,HR:0,sw:0,miss:0,foul:0,chase:0,look:0,zone:0,ez:0,phys:0,far:0,ev:0,far0:o.far0||85},p0=pitchP0(),gate=!!(CS&&CS.op&&!CS.dr);
  for(let i=0;i<n;i++){let b=0,s=0;T.pa++;
   for(;;){T.np++;GAME.balls=b;GAME.strikes=s;const ch=cpuPitch(),C=ctlAim(ch.tx,ch.ty,CS?CS.octl:60,0),P=aimFrom(ch.pt,C.x,C.y,p0),pts=P.sim.pts,p=atT(pts,DT,tAtZ(pts,DT,PF)),strike=isStrike(pts);if(strike)T.zone++;
    const px=p.x+gauss()*se,py=p.y+gauss()*se,m=s>=2?.07:.02,sw=Math.abs(px)<ZX+m&&py>ZB-m&&py<ZT+m;
    if(!sw){if(strike){s++;T.look++}else b++}
    else{T.sw++;if(!strike)T.chase++;const a=new V3(p.x+gauss()*sa,p.y+gauss()*sa,PF),d=Math.hypot(p.x-a.x,p.y-a.y);if(d<A.ar){a.x+=(p.x-a.x)*A.ap;a.y+=(p.y-a.y)*A.ap}
     const xc=XC0+KX*(ZB0-ballChar(a).z),tH=tAtZ(pts,DT,BZ+xc);a.y+=atT(pts,DT,tH).y-p.y;
-    const uI=tH-(tIm-tLa),e=gauss()*st*A.slow,u=uI+e,uA=Math.abs(e)<.2?u-clamp(e*A.te,-A.tm,A.tm):u,Tb=clamp(tLa+(uA-uLa),0,tLa),H=powHit(gCompute({pitch:P,aim:a,tRel:Tb-uA}),pf);
-    if(!H){T.miss++;s++}else{const q=judge(H);if(q.k==='F'){T.foul++;if(s<2)s++}else{T[q.k]++;break}}}
+    const uI=tH-(tIm-tLa),e=gauss()*st*A.slow,u=uI+e,uA=Math.abs(e)<.2?u-clamp(e*A.te,-A.tm,A.tm):u,Tb=clamp(tLa+(uA-uLa),0,tLa);PIT={P,plate:p,pt:ch.pt,user:false,ez:null};if(gate){PIT.ez={p:ezP(CS.con),hit:null};T.ez+=PIT.ez.p}const H=powHit(ezCompute(a,Tb-uA).H,pf);if(PIT.ez?PIT.ez.phys:H)T.phys++;
+    if(!H){T.miss++;s++}else{const q=judge(H);if(q.k==='F'){T.foul++;if(s<2)s++}else{T[q.k]++;T.ev+=H.ev;if(H.dist>=T.far0)T.far++;break}}}
    if(s>=3){T.K++;break}if(b>=4){T.BB++;break}}}
  PIT=save.PIT;MD=save.MD;GAME.balls=save.b;GAME.strikes=save.s;return T}
-window.__g={pitchRoll,get FULL(){return FULL},set FULL(v){FULL=!!v},drPress:g=>drPress(g==null?gtNow():g),simCage,get MD(){return MD},simPitCS,relQ,stuffOf,relTap:()=>relTap(0),gtNow:()=>gtNow(),relFix:e=>relFix(e),get PREL(){return PREL},REL,setPark:k=>setPark(k),camO:(p,l,f)=>{CAMO=p?{p:new V3(p[0],GY+p[1],p[2]),l:new V3(l[0],GY+l[1],l[2]),f:f||35}:null},get PARK(){return PARK},setAK:v=>{if(ASSIST[v])AK=v},setUF:v=>{GAME.uFirst=v;hud()},adv:d=>{gt+=d;return gt},fbPrep:()=>fbPrep(),get FB(){return FB},get FLD(){return FLD},forceHit:a=>{FORCEH=a},forceSlide:v=>{FSLIDE=v},forceThrow:v=>{FTHROW=v},forceFly:v=>{FFLY=v},hitPos,nb:()=>nextBatter(),simUser,simPit,ctlAim,forceP:a=>{FORCEP=a},tolTest:(pt,offs,dy)=>{const save=MD.map(o=>JSON.parse(JSON.stringify(o)));const P=aimFrom(pt||0,0,(ZT+ZB)/2,pitchP0()),pts=P.sim.pts,p=atT(pts,DT,tAtZ(pts,DT,PF)),xc=XC0+KX*(ZB0-ballChar(p).z),tH=tAtZ(pts,DT,BZ+xc),bc=atT(pts,DT,tH),out=[];
+window.__g={easeOf,ezKmh,POWF,RK,simUserCS,pitchRoll,get FULL(){return FULL},set FULL(v){FULL=!!v},drPress:g=>drPress(g==null?gtNow():g),simCage,get MD(){return MD},simPitCS,relQ,stuffOf,relTap:()=>relTap(0),gtNow:()=>gtNow(),relFix:e=>relFix(e),get PREL(){return PREL},REL,setPark:k=>setPark(k),camO:(p,l,f)=>{CAMO=p?{p:new V3(p[0],GY+p[1],p[2]),l:new V3(l[0],GY+l[1],l[2]),f:f||35}:null},get PARK(){return PARK},setAK:v=>{if(ASSIST[v])AK=v},setUF:v=>{GAME.uFirst=v;hud()},adv:d=>{gt+=d;return gt},fbPrep:()=>fbPrep(),get FB(){return FB},get FLD(){return FLD},forceHit:a=>{FORCEH=a},forceSlide:v=>{FSLIDE=v},forceThrow:v=>{FTHROW=v},forceFly:v=>{FFLY=v},hitPos,nb:()=>nextBatter(),simUser,simPit,ctlAim,forceP:a=>{FORCEP=a},tolTest:(pt,offs,dy)=>{const save=MD.map(o=>JSON.parse(JSON.stringify(o)));const P=aimFrom(pt||0,0,(ZT+ZB)/2,pitchP0()),pts=P.sim.pts,p=atT(pts,DT,tAtZ(pts,DT,PF)),xc=XC0+KX*(ZB0-ballChar(p).z),tH=tAtZ(pts,DT,BZ+xc),bc=atT(pts,DT,tH),out=[];
  for(const o of offs){const u=tH-(tIm-tLa)+o,Tb=clamp(tLa+(u-uLa),0,tLa);const H=gCompute({pitch:P,aim:new V3(bc.x,bc.y+(dy||0),PF),tRel:Tb-u});out.push(o*1000+'ms:'+(H?judge(H).k+'/'+(H.ev|0)+'/'+(H.la|0):'miss'))}MD=save;return out.join(' ')},putRunner:b=>{const R=freeRig();standOn(R,b);GAME.bases[b-1]=R;hud();return 1},setTS:v=>{TS=v},simCpu,camO:(p,l,f)=>{CAMO=p?{p:new V3(...p),l:new V3(...l),f:f||40}:null},get PB(){return PB},PROOT,get PMODEL(){return PMODEL},get GAME(){return GAME},get PIT(){return PIT},get PLAY(){return PLAY},get MODE(){return MODE},get RIGS(){return RIGS},get CAT(){return CAT},get GREADY(){return GREADY},get gt(){return gt},
  startPitch,userSwing,newGame,curAim,setSel:(pt,c,r)=>{selPT=pt;selC=[c,r];syncPit()},swingAt:a=>swingNow(a),autoBat:(se,te)=>{const p=PIT.plate,pts=PIT.P.sim.pts,xc=XC0+KX*(ZB0-ballChar(p).z),tH=tAtZ(pts,DT,BZ+xc),bc=atT(pts,DT,tH);PIT.cpu={aim:new V3(bc.x+(se||0),bc.y,PF),uTap:tH-(tIm-tLa)+(te||0)};return tH},judge,setTop:v=>{GAME.top=v;hud()},showMenu,say};

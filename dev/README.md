@@ -6,7 +6,7 @@
 ```sh
 bash dev/restore.sh      # リポジトリ → 作業場所（/home/claude/{bat,runner,catcher,game,career}、/tmp/{aptools,fbtools,pw}）
 /tmp/fbtools/mk.sh       # 3Dの試合を作り直す（game/index.html と、確かめ用の test.html）
-cd /home/claude/career && for v in 3 4 5 6 7 8 9; do python3 tools/patch_v$v.py; done   # 育成モードを作り直す（順番どおりに。何度流してもよい）
+cd /home/claude/career && for v in 3 4 5 6 7 8 9 10; do python3 tools/patch_v$v.py; done   # 育成モードを作り直す（順番どおりに。何度流してもよい）
 /tmp/aptools/sync.sh     # 試合のページを育成モードへ写す（match.html）。確かめ用の写しは /tmp/ctest
 bash dev/save.sh         # 作業場所 → リポジトリ（このあとコミットする）
 ```
@@ -18,7 +18,7 @@ bash dev/save.sh         # 作業場所 → リポジトリ（このあとコミ
 | 場所 | 中身 |
 | --- | --- |
 | `career/src/` | 育成モードのうち、節ごとに差しこむソース。`game_section.js`（試合）、`people_section.js`（人物と親交）、`story_block.js`（物語）、`special_block.txt`（特別な出来事）、`life_section.js`（調子・特殊能力・打順・新聞・アルバム・進路）。 |
-| `career/tools/` | `patch_v3.py`〜`patch_v9.py`。直下の `index.html` の該当の節を、`src/` の中身で入れ直す。土台（画面や日々の進行）は `index.html` そのものにある。 |
+| `career/tools/` | `patch_v3.py`〜`patch_v10.py`。直下の `index.html` の該当の節を、`src/` の中身で入れ直す。土台（画面や日々の進行）は `index.html` そのものにある。 |
 | `career/DESIGN.md` | 育成モードの設計メモ（版ごと）。 |
 | `game/src/`・`game/tools/build.py` | 3Dの試合のソースと、まとめる道具。 |
 | `game/DESIGN.md` | 3Dの試合の設計メモ（版ごと）。 |

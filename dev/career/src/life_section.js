@@ -56,11 +56,11 @@ function lineups(G){const M=G.my,me=G.me,cl=clubOf(),used=new Set(),take=f=>{con
  if(mine)my[M.slot]=Object.assign(E(S.name),{me:1});
  const pq=cl.filter(c=>c.pos==='P').map(c=>({n:surn(c.p),pi:c.p.i}));my[8]=M.P&&M.start?Object.assign(E(S.name),{me:1}):E((pq[0]||{n:pick(SEI)}).n,(pq[0]||{}).pi);
  if(!G.P[me].me){const a=pq.shift()||{n:pick(SEI)};G.P[me].n=a.n}G.mpq=pq.map(x=>x.n);
- // 相手
- const pool=SEI.concat(SEI2).sort(()=>Math.random()-.5),op=pool.slice(0,9).map(n=>E(n));G.opq=pool.slice(9,14);G.P[1-me].n=G.opq.shift();
+ // 相手（打者には打順ごとの能力を持たせる。対戦中に見える）
+ const pool=SEI.concat(SEI2).sort(()=>Math.random()-.5),op=pool.slice(0,9).map((n,i)=>Object.assign(E(n),oppBat(G.lv,i)));G.opq=pool.slice(9,14);G.P[1-me].n=G.opq.shift();
  if(G.rv!=null){const p=PEOPLE[G.rv],sn=surn(p),isPt=posOfP(p)==='P';G.duel={pa:0,h:0,k:0,bb:0,hr:0};
-  if(isPt){G.rvP=1;G.rvPit=G.P[1-me];G.P[1-me].n=sn;G.P[1-me].rv=1;G.P[1-me].pow+=4;G.P[1-me].left=Math.max(G.P[1-me].left,7);op[8]=Object.assign(E(sn),{rv:1});if(p.r.includes('左腕'))G.oph=-1;else if(p.r.includes('右腕'))G.oph=1}
-  if(!isPt||p.r.includes('四番')){G.rvS=p.r.includes('四番')?3:p.f==='spd'?0:2;op[G.rvS]=Object.assign(E(sn),{rv:1})}}
+  if(isPt){G.rvP=1;G.rvPit=G.P[1-me];G.P[1-me].n=sn;G.P[1-me].rv=1;G.P[1-me].pow+=4;pitAb(G.P[1-me],p.f);G.P[1-me].left=Math.max(G.P[1-me].left,7);op[8]=Object.assign(E(sn),{rv:1},oppBat(G.lv,8));if(p.r.includes('左腕'))G.oph=-1;else if(p.r.includes('右腕'))G.oph=1}
+  if(!isPt||p.r.includes('四番')){G.rvS=p.r.includes('四番')?3:p.f==='spd'?0:2;op[G.rvS]=Object.assign(E(sn),{rv:1},oppBat(G.lv+8,G.rvS,p.f))}}   // ライバルは一回り上
  G.ln=[];G.ln[me]=my;G.ln[1-me]=op;
  // 打線に入った親しい仲間・捕手との呼吸
  const sup=G.sup,stI=i=>S.rel&&S.rel[i]?stageOf(S.rel[i].b):0,mates=my.filter(x=>x.pi!=null&&stI(x.pi)>=2).length;

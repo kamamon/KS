@@ -94,6 +94,7 @@ table.ls th:first-child{text-align:left;max-width:5.6em;overflow:hidden;white-sp
 #gmLog{flex:1;overflow-y:auto;padding:4px 16px 10px;font-size:14px;-webkit-overflow-scrolling:touch}#gmLog p{margin:0;padding:3px 0;color:#3c4a5c}#gmLog p.hd{margin-top:10px;font-weight:700;color:var(--ink);border-bottom:1px solid var(--line)}#gmLog p.sc{color:var(--clay)}#gmLog p.me{color:var(--teal);font-weight:700}
 #gmA{background:#fff;border-top:1px solid var(--line);padding:8px 16px calc(12px + env(safe-area-inset-bottom))}#gmA button{margin-top:6px}.gmt b{display:block;font-size:16px}.gmt small{color:var(--mut);font-size:12.5px}.gm2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gm2 button{font-size:13px;padding:10px 6px}
 .pas{font-size:13px;color:var(--mut)}
+.gmo{background:#f3f5f6;border-radius:10px;padding:6px 10px;margin-top:6px;font-size:12.5px;line-height:1.55}.gmo p{margin:0;color:#3c4a5c}.gmo b{color:var(--ink)}.gmo p.mu{color:var(--mut);font-size:11.5px}
 #m3d{position:fixed;inset:0;z-index:30;visibility:hidden;pointer-events:none;background:#0d1626}#m3d.on{visibility:visible;pointer-events:auto}#m3d iframe{width:100%;height:100%;border:0;display:block}
 #m3dl{position:absolute;inset:0;background:#0f192d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}#m3dl b{font-size:19px}#m3dl small{font-size:13px;opacity:.75}
 #m3dl .ld{width:210px;height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}#m3dl .ld i{display:block;height:100%;width:4%;background:var(--gold);transition:width .3s}
@@ -855,11 +856,11 @@ function lineups(G){const M=G.my,me=G.me,cl=clubOf(),used=new Set(),take=f=>{con
  if(mine)my[M.slot]=Object.assign(E(S.name),{me:1});
  const pq=cl.filter(c=>c.pos==='P').map(c=>({n:surn(c.p),pi:c.p.i}));my[8]=M.P&&M.start?Object.assign(E(S.name),{me:1}):E((pq[0]||{n:pick(SEI)}).n,(pq[0]||{}).pi);
  if(!G.P[me].me){const a=pq.shift()||{n:pick(SEI)};G.P[me].n=a.n}G.mpq=pq.map(x=>x.n);
- // 相手
- const pool=SEI.concat(SEI2).sort(()=>Math.random()-.5),op=pool.slice(0,9).map(n=>E(n));G.opq=pool.slice(9,14);G.P[1-me].n=G.opq.shift();
+ // 相手（打者には打順ごとの能力を持たせる。対戦中に見える）
+ const pool=SEI.concat(SEI2).sort(()=>Math.random()-.5),op=pool.slice(0,9).map((n,i)=>Object.assign(E(n),oppBat(G.lv,i)));G.opq=pool.slice(9,14);G.P[1-me].n=G.opq.shift();
  if(G.rv!=null){const p=PEOPLE[G.rv],sn=surn(p),isPt=posOfP(p)==='P';G.duel={pa:0,h:0,k:0,bb:0,hr:0};
-  if(isPt){G.rvP=1;G.rvPit=G.P[1-me];G.P[1-me].n=sn;G.P[1-me].rv=1;G.P[1-me].pow+=4;G.P[1-me].left=Math.max(G.P[1-me].left,7);op[8]=Object.assign(E(sn),{rv:1});if(p.r.includes('左腕'))G.oph=-1;else if(p.r.includes('右腕'))G.oph=1}
-  if(!isPt||p.r.includes('四番')){G.rvS=p.r.includes('四番')?3:p.f==='spd'?0:2;op[G.rvS]=Object.assign(E(sn),{rv:1})}}
+  if(isPt){G.rvP=1;G.rvPit=G.P[1-me];G.P[1-me].n=sn;G.P[1-me].rv=1;G.P[1-me].pow+=4;pitAb(G.P[1-me],p.f);G.P[1-me].left=Math.max(G.P[1-me].left,7);op[8]=Object.assign(E(sn),{rv:1},oppBat(G.lv,8));if(p.r.includes('左腕'))G.oph=-1;else if(p.r.includes('右腕'))G.oph=1}
+  if(!isPt||p.r.includes('四番')){G.rvS=p.r.includes('四番')?3:p.f==='spd'?0:2;op[G.rvS]=Object.assign(E(sn),{rv:1},oppBat(G.lv+8,G.rvS,p.f))}}   // ライバルは一回り上
  G.ln=[];G.ln[me]=my;G.ln[1-me]=op;
  // 打線に入った親しい仲間・捕手との呼吸
  const sup=G.sup,stI=i=>S.rel&&S.rel[i]?stageOf(S.rel[i].b):0,mates=my.filter(x=>x.pi!=null&&stI(x.pi)>=2).length;
@@ -981,9 +982,40 @@ const batSide=G=>handOf(S.hand).bat||(G.oph===-1?1:-1),platoon=G=>(batSide(G)!==
    G＝試合の状態。ui があれば画面に経過を出し、自分の打席・投げる回で「3D／おまかせ」を聞く */
 const ST3D=1,SLOT=[3,1,6,8,5,0,-3,-5,-7],HITS=['1B','2B','3B','HR'],OUTN={K:'三振',BB:'四球',GO:'ゴロ',FO:'フライ',DP:'併殺打',SF:'犠牲フライ',E:'エラーで出塁','1B':'ヒット','2B':'二塁打','3B':'三塁打',HR:'ホームラン'};
 const ipTxt=ip=>{const w=Math.floor(ip+.01),f=Math.round((ip-w)*3);return w+'回'+(f?f+'/3':'')},coldThr=i=>i>=7?7:i>=5?10:99;
-// 自分の打席（計算）：相手の強さ L、ミニゲームの出来 q
-function simPA(L,q,o){o=o||{};const a=effAb(),con=a.con+(q-.5)*30,r=Math.random(),pK=clamp(.24-(con-L)*.004-(o.k||0),.05,.42);if(r<.08)return'BB';if(r<.08+pK)return'K';
- if(Math.random()<clamp(.3+(con-L)*.0045+(a.spd-50)*.001*(o.sp?2.2:1)+(o.sp?.012:0),.14,.52)){const x=Math.random(),pHR=clamp(.04+(a.pow-L)*.004,0,.28);return x<pHR?'HR':x<pHR+.2?'2B':'1B'}return'OUT'}
+/* 当てやすさ（3D の game.js と同じ式・同じ数字。変えるときは両方）：ねらいとタイミングが合ったスイングが、ボールに当たる確率。打者のミートと球速で決まる。
+   130km/h でミートD（43.75）33％・S（93.75）90％、150km/h で D 4％・S 40％。 */
+const EZ={d:43.75,s:93.75,a:-.675,b:2.839,c:2.536},easeOf=(con,kmh)=>1/(1+Math.exp(-(EZ.a+EZ.b*(con-EZ.d)/(EZ.s-EZ.d)-EZ.c*(kmh-130)/20))),pct=v=>Math.round(clamp(v,.01,.99)*100);
+/* 相手の選手の能力（対戦中に見える）。チームの強さ lv（0〜100）から作る。
+   打者：ミート・パワー・走力。打順ごとの型（1番 俊足、2番 巧打、3番 巧打と長打、4・5番 長打、下位ほど低い）。ミートは強さ＋8 が中心。
+   投手：ストレートの球速＝110＋強さ×0.38（強さ34で約123、50で約129、64で約134、75で約139、86で約143km/h。本格派は＋3）、制球、変化球。型：本格派（速いが粗い）／技巧派（遅いが制球と変化球）／バランス */
+const OBT=[[12,-6,10],[13,-5,4],[16,5,0],[10,12,-4],[8,8,-4],[10,0,0],[6,-2,0],[4,-4,0],[1,-8,-2]];   // [ミート, パワー, 走力] の上乗せ。ミートはチームの強さ＋8 が中心（強さ34の相手で D、50で C、64で B、86で S）
+function oppBat(lv,i,f){const t=OBT[i],v=(d,k)=>clamp(Math.round(lv+d+RI(-6,6)+(f===k?6:0)),5,99);return{con:v(t[0],'con'),pow:v(t[1],'pow'),spd:v(t[2],'spd')}}
+function pitAb(p,f){const w=p.pow,t=f==='vel'?0:f==='ctl'||f==='brk'?1:RI(0,2);p.kmh=clamp(Math.round(110+w*.38+[3,-3,0][t]+RI(-2,2)),100,158);p.ctl=clamp(Math.round(w+[-6,7,0][t]+RI(-5,5)),5,99);p.brk=clamp(Math.round(w+[-3,6,0][t]+RI(-5,5)),5,99);return p}
+/* 1打席を1球ずつ計算する（3Dの試合と同じ考え方で、3Dで測った数字に合わせてある）。
+   o＝{con ミート, pow パワー, spd 走力, kmh 球速（ふだん投げるストレート）, ctl 投手の制球, brk 変化球, zr0 ストライクの割合の基準, loc コースを突くぶん（km/h。3Dで測った平均：自分が投げるとき 3.5、相手の投手 1.7）, c2 追い込まれてからのミートの上乗せ, hq 安打の割合の上乗せ}
+   1球ごと：ストライクかボールか（制球）→ 振るか（追い込まれるまでは見ることが多い）→ 当たるか（当てやすさ）→ ファウルかフェアか → フェアなら、パワーで長打・本塁打の割合が決まる。
+   me＝自分の打席：人が3Dで打つときに近づけてある（ストライクは積極的に振る。当たりも少しよい。3Dで、人の入力のずれを模して測った成績よりは少し控えめ） */
+function paSim(o){let b=0,s=0;const zr=clamp((o.zr0||.67)+(o.ctl-50)*.003,.45,.8),bq=1.5+(o.brk-50)*.1;
+ for(;;){const zone=Math.random()<zr,near=Math.random()<.55,two=s>=2,E=clamp(easeOf(o.con+(two?o.c2||0:0),o.kmh+(o.loc||0)+(Math.random()<.42?bq:0)+Math.random()*7-3.5)*(zone?1:near?.7:.35),.01,.98);
+  if(Math.random()>=(o.me?(zone?(two?.95:.75):near?(two?.4:.14):(two?.1:.03)):(zone?(two?.85:.41):near?(two?.45:.17):(two?.14:.03)))){if(zone)s++;else b++}
+  else if(Math.random()<E){if(Math.random()<clamp(.43-.29*E,.1,.5)){if(s<2)s++}else return inPlay(o,E)}
+  else s++;
+  if(s>=3)return'K';if(b>=4)return'BB'}}
+// フェアの打球：パワーが高いほど、長打・本塁打の割合が上がる（フェアのうち本塁打：パワーD ほぼ0％、B 約2％、S 約6％。長打：D 12％、S 18％）
+function inPlay(o,E){const p=clamp(o.pow,0,100),x=Math.random(),hr=2e-5*Math.max(0,p-35)**2*(.5+.8*E)*(o.me?1.3:1),xb=.07+p*.0012+(o.me?.02:0),hit=clamp(.25+p*.0014+(o.spd-50)*.0012+(o.hq||0)+(o.me?.03:0),.15,.55);
+ if(x<hr)return'HR';if(x<xb)return Math.random()<clamp(.1+(o.spd-50)*.004,.03,.3)?'3B':'2B';if(x<hit)return'1B';if(x<hit+.02)return'E';return Math.random()<.54?'GO':'FO'}
+// 自分が投げるときの、ふだんのストレートの球速（最高球速から、リリースのぶれ・体調・調子・疲れのぶんを引いたもの）と疲れ fa（0〜1）
+const myKmh=pit=>{const cd=cnd3D(),rem=pit&&pit.cap?(pit.cap-pit.np)/pit.cap:1,fa=rem<.25?(.25-Math.max(0,rem))/.25:0;return{fa,kmh:vmax3D()*(1-.06*fa)-5-(1-cd.body)*3-(1-Math.min(1,cd.form))*1.5}};
+// 自分の打席（計算）：相手の投手 pit、ミニゲームの出来 q（ミートに±15）
+const myPA=(G,pit)=>{const a=effAb();return paSim({me:1,con:a.con+batAdj(G,pit)+(G.q-.5)*30,pow:a.pow,spd:a.spd,kmh:pit.kmh,ctl:pit.ctl,brk:pit.brk,zr0:.6,loc:1.7,c2:has('nb')?8:0,hq:has('sp')?.012+(a.spd-50)*.0014:0})};
+const simPA=myPA;   // 確かめ用の出口の名前（前の計算の名前のまま）
+// 自分が投げる打席（計算）：打者 L
+const myPitPA=(G,pit,slot,L)=>{const a=effAb(),k=myKmh(pit);return paSim({con:L.con-(G.adj+pitAdj(G,pit,slot)),pow:L.pow,spd:L.spd,kmh:k.kmh,ctl:a.ctl+(G.sup.ctl||0)-k.fa*10,brk:a.brk,loc:3.5})};
+// 出番の前に見せる、相手の能力
+function oppInfo(G,kind){const R=(l,v)=>`${l}<b>${rank(v)}</b>`;
+ if(kind==='bat'){const p=G.P[1-G.me],a=effAb();return`<div class="gmo"><p>投手 ${p.n}：ストレート <b>${p.kmh}</b>km/h・${R('制球',p.ctl)}・${R('変化球',p.brk)}</p><p>あなた：${R('ミート',a.con)}・${R('パワー',a.pow)}　当てやすさ <b>${pct(easeOf(a.con+batAdj(G,p),p.kmh))}%</b></p></div>`}
+ const pit=G.P[G.me],k=myKmh(pit),T=G.T[G.half],ad=G.adj+pitAdj(G,pit,null);
+ return`<div class="gmo">${[0,1,2].map(j=>{const i=(T.i+j)%9,L=G.ln[G.half][i];return`<p>${i+1}番 ${L.n}：${R('ミート',L.con)}・${R('パワー',L.pow)}・${R('走力',L.spd)}　当てやすさ <b>${pct(easeOf(L.con-ad,k.kmh))}%</b></p>`}).join('')}<p class="mu">あなたのストレート 約${Math.round(k.kmh)}km/h（最高 ${Math.round(vmax3D())}km/h）</p></div>`}
 // ほかの打者の1打席：打者の強さ b と投手の強さ p（同じものさし）
 function paRoll(b,p){const d=clamp((b-p)/100,-.5,.5),u=d>0?d:d*.62,r=Math.random(),pK=clamp(.18-u*.25,.05,.42),pB=clamp(.094+u*.07,.03,.2),pH=clamp(.232+u*.42,.08,.5),pE=.02;   // 弱い側の落ち方はゆるめ（大差になりすぎないように）
  if(r<pK)return'K';if(r<pK+pB)return'BB';if(r<pK+pB+pE)return'E';
@@ -1007,7 +1039,7 @@ function weekPitch(){S.pw=(S.pw||[]).filter(x=>S.day-x[0]<7);return S.pw.reduce(
 function myOrder(a,ref){const hit=(a.con+a.pow)/2-ref;return hit>=8?(a.pow>=a.con?3:2):hit>=2?(a.spd>=60?0:4):a.spd>=62&&hit>=-6?1:hit>=-5?5:hit>=-10?6:7}
 // 自分が投げるときの、監督の任せ方：cap＝スタミナ（計算での球数にして何球ぶんか。np＝使ったぶん。3Dでは1球で ST3D ぶん減る（いまは 1＝同じ）。実際の球数は G.my.np）、ko＝ここまで失点したら交代、maxInn＝任される回数、big＝1イニングでここまで取られたら交代
 function myPit(G,start){const e=S.eval,tr=G.sup?G.sup.ko:0;return{me:true,start,np:0,runs:0,outs:0,inn:0,ir:0,cap:G.my.cap,ko:(start?4+Math.floor(e/25):2+Math.floor(e/30))+tr,maxInn:(start?(e>=80?99:e>=60?7:e>=40?6:5):(e>=70?4:e>=50?3:e>=30?2:1))+tr,big:e>=80?99:4+tr}}
-const otherPit=(pow,left,ko)=>({pow,left,runs:0,np:0,outs:0,koN:ko||5});
+const otherPit=(pow,left,ko)=>pitAb({pow,left,runs:0,np:0,outs:0,koN:ko||5});
 function mkGame(I,q){const k=I.k,s=SC(),P=isP(),a=effAb(),tp=teamPow(),reg=S.role==='レギュラー',ben=S.role==='ベンチ入り',e=S.eval;
  const lv=k==='rw'?(reg?tp-4:clamp(rivAvg()-2,20,85)):k==='pg'?clamp(tp+RI(-12,10),25,88):I.t.opp[I.r],myPow=k==='rw'?lv:tp,me=Math.random()<.5?0:1;
  const nmMy=k==='rw'?(reg?'白組':'紅組'):s.name,nmOp=k==='rw'?(reg?'紅組':'白組'):pick(OPPS);
@@ -1049,8 +1081,8 @@ const abFor3D=()=>{const a=effAb();return{con:a.con,pow:a.pow,spd:a.spd,vel:a.ve
 // 3Dの登板に渡す体調と調子（最高球速の出やすさに効く）：body＝体力と体の状態（疲れ・けが）のうち悪いほう、form＝調子。vmax3D＝最高球速（体力で下がる前の能力の球速）
 const cnd3D=()=>({body:S.inj?.1:Math.min(S.hp>=70?1:S.hp>=50?.6:S.hp>=30?.3:.1,S.load<35?1:S.load<55?.7:S.load<72?.4:.15),form:[.1,.25,.55,1,1.3][clamp((S.cond|0)+2,0,4)]}),vmax3D=()=>+(108+S.ab.vel*.62).toFixed(1);
 const scene0=G=>({inn:G.inn,top:G.half===0,outs:G.outs,bases:G.B.map(x=>x?1:0),score:[G.sc[G.me],G.sc[1-G.me]],lv:Math.round(G.lv),label:G.label,ab:abFor3D(),form:S.form||{},park:G.park,intro:G.s3?0:(G.s3=1),sb:{n:[G.nm[0],G.nm[1]],ls:[G.ls[0].slice(),G.ls[1].slice()],me:G.me}});
-const sceneBat=G=>Object.assign(scene0(G),{mode:'bat',ord:G.my.slot+1,lv:Math.round(G.lv-batAdj(G,G.P[1-G.me])),hand:{bat:batSide(G),ph:G.oph},pn:G.P[1-G.me].n,duel:G.P[1-G.me].rv?PEOPLE[G.rv].call:null});
-const scenePit=(G,pit)=>Object.assign(scene0(G),{mode:'pit',vmax:vmax3D(),cnd:cnd3D(),lv:Math.round(G.lv-pitAdj(G,pit,null)),ctlUp:G.sup.ctl||0,bn:G.ln[1-G.me].map(x=>x.n),rv:G.rvS!=null?{slot:G.rvS,name:PEOPLE[G.rv].call}:null,hand:{ph:handOf(S.hand).ph,obh:G.obh},ars:arsList(S.ars),bat:G.T[G.half].i%9,np0:G.my.np,pleft:Math.floor((pit.cap-pit.np)/ST3D),pmax:Math.round(pit.cap/ST3D),ko:Math.max(1,Math.min(pit.ko-pit.runs,pit.big)),lim:G.half===1&&G.inn>=G.nInn?G.sc[0]-G.sc[1]+1:99});
+const sceneBat=G=>Object.assign(scene0(G),{mode:'bat',ord:G.my.slot+1,lv:Math.round(G.lv-batAdj(G,G.P[1-G.me])),cadj:+batAdj(G,G.P[1-G.me]).toFixed(1),op:(p=>({kmh:p.kmh,ctl:p.ctl,brk:p.brk}))(G.P[1-G.me]),hand:{bat:batSide(G),ph:G.oph},pn:G.P[1-G.me].n,duel:G.P[1-G.me].rv?PEOPLE[G.rv].call:null});
+const scenePit=(G,pit)=>Object.assign(scene0(G),{mode:'pit',vmax:vmax3D(),cnd:cnd3D(),lv:Math.round(G.lv-pitAdj(G,pit,null)),cadj:+pitAdj(G,pit,null).toFixed(1),ob:G.ln[1-G.me].map(x=>({n:x.n,con:x.con,pow:x.pow,spd:x.spd})),ctlUp:G.sup.ctl||0,bn:G.ln[1-G.me].map(x=>x.n),rv:G.rvS!=null?{slot:G.rvS,name:PEOPLE[G.rv].call}:null,hand:{ph:handOf(S.hand).ph,obh:G.obh},ars:arsList(S.ars),bat:G.T[G.half].i%9,np0:G.my.np,pleft:Math.floor((pit.cap-pit.np)/ST3D),pmax:Math.round(pit.cap/ST3D),ko:Math.max(1,Math.min(pit.ko-pit.runs,pit.big)),lim:G.half===1&&G.inn>=G.nInn?G.sc[0]-G.sc[1]+1:99});
 // 3Dの結果を試合に戻す
 function use3Dbat(G,r,bat,pit){G.B=(r.bases||[0,0,0]).map((x,i)=>x?(r.at===i+1?bat:{p:pit}):null);const runs=[];for(let i=0;i<(r.runs||0);i++)runs.push(i===0&&r.at===4?bat:{p:pit});
  let k=r.k;if(k==='GO'&&r.outs>=2)k='DP';else if(k==='FO'&&r.runs>0)k='SF';return{k,runs,outs:r.outs||0}}
@@ -1070,13 +1102,12 @@ async function onePA(G,ui){const bt=G.half,T=G.T[bt],my=bt===G.me,pit=G.P[1-bt],
  if(dv&&!G.dvS){G.dvS=1;gl(G,ui,`<b>${PEOPLE[G.rv].call}との対決。</b>`,'me')}
  if(isMe){let c='auto';if(ui&&!G.autoAll)c=await ui.turn('bat',G);if(c==='all'){G.autoAll=true;c='auto'}
   if(c==='3d'){const r=await play3D(sceneBat(G));if(r&&r.k)res=use3Dbat(G,r,bat,pit);else G.autoAll=true}
-  if(!res){const o=simPA(G.lv-batAdj(G,pit),G.q,{k:has('nb')?.05:0,sp:has('sp')});res=applyPA(G,o==='OUT'?(Math.random()<.55?'GO':'FO'):o,bat)}
+  if(!res)res=applyPA(G,myPA(G,pit),bat)
   const k=res.k;M.pa.push(k);if(k==='BB')M.bb++;else if(k!=='SF'){M.ab++;if(k==='K')M.k++;if(HITS.includes(k)){M.h++;if(k==='HR')M.hr++}}
   if(k!=='DP'&&k!=='E')M.rbi+=res.runs.length;if(M.tag==='代打'&&!M.stay)M.in=false;tcBat(G,k,rp,late);
   if(pit.rv&&G.duel){const D=G.duel;D.pa++;if(k==='BB')D.bb++;else if(k==='K')D.k++;else if(HITS.includes(k)){D.h++;if(k==='HR')D.hr++}}}
- else{let o=paRoll(T.pow+SLOT[slot]+(L.rv?4:0),pitPow(G,pit,slot));
-  if(pit.me){if(o==='HR'&&Math.random()<clamp((effAb().vel-45)*.02,0,.7))o=Math.random()<.5?'2B':'FO';   // 球威：速い球は、とらえられても本塁打になりにくい（145km/h で3割減、158km/h で7割減）
-   if(o==='BB'&&has('hk')&&Math.random()<.3)o=paRoll(T.pow+SLOT[slot],pitPow(G,pit,slot));if((o==='GO'||o==='FO')&&has('ks')&&Math.random()<.12)o='K'}
+ else{let o=pit.me&&L.con!=null?myPitPA(G,pit,slot,L):paRoll(T.pow+SLOT[slot]+(L.rv?4:0),pitPow(G,pit,slot));   // 自分が投げる打席は、打者のミート・パワーと自分の球速で決まる
+  if(pit.me){if(o==='BB'&&has('hk')&&Math.random()<.3)o=L.con!=null?myPitPA(G,pit,slot,L):paRoll(T.pow+SLOT[slot],pitPow(G,pit,slot));if((o==='GO'||o==='FO')&&has('ks')&&Math.random()<.12)o='K'}
   res=applyPA(G,o,bat);const k2=res.k;if(k2!=='BB'&&k2!=='SF'){L.ab++;if(HITS.includes(k2)){L.h++;if(k2==='HR')L.hr++}}
   if(pit.me){tcPit(G,rp,res.outs>0);if(dv&&G.duel){const D=G.duel;D.pa++;if(k2==='BB')D.bb++;else if(k2==='K')D.k++;else if(HITS.includes(k2)){D.h++;if(k2==='HR')D.hr++}}}}
  const k=res.k,np=k==='K'?RI(3,7):k==='BB'?RI(4,8):RI(1,5),n=res.runs.length;G.outs=Math.min(3,G.outs+res.outs);pit.np+=np;pit.outs+=G.outs-o0;if(HITS.includes(k))G.hits[bt]++;
@@ -1088,7 +1119,7 @@ async function onePA(G,ui){const bt=G.half,T=G.T[bt],my=bt===G.me,pit=G.P[1-bt],
 async function halfInning(G,ui){const bt=G.half,my=bt===G.me,M=G.my;G.outs=0;G.B=[null,null,null];G.s0=G.sc[bt];
  if(G.tb&&G.inn>=10){G.B[1]={};G.B[0]={}}   // タイブレーク：無死一・二塁から（この2人は投手の失点に数えない）
  gl(G,ui,`${G.inn}回${bt?'裏':'表'}　${G.nm[bt]}の攻撃`+(G.tb&&G.inn>=10?'（タイブレーク：無死一・二塁から）':''),'hd');
- if(my){mgrOpp(G);if(G.opn){G.opn=0;gl(G,ui,`相手の投手交代：${G.P[1-G.me].n}（${sideN(G.oph)}投げ）`)}}else mgrPitch(G,ui);
+ if(my){mgrOpp(G);if(G.opn){G.opn=0;gl(G,ui,`相手の投手交代：${G.P[1-G.me].n}（${sideN(G.oph)}投げ・ストレート${G.P[1-G.me].kmh}km/h）`)}}else mgrPitch(G,ui);
  if(!M.P&&!M.in&&!M.used&&!S.inj&&M.enter&&G.inn>=M.enter){M.in=M.used=true;M.slot=RI(6,7);M.tag='途中出場';G.ln[G.me][M.slot]={n:S.name,me:1,ab:0,h:0,hr:0};gl(G,ui,`選手交代：${esc(S.name)} が途中出場（${M.slot+1}番）`,'me')}
  const pit=G.P[1-bt];
  if(!my&&pit.me){let c='auto';if(ui&&!G.autoAll)c=await ui.turn('pit',G);if(c==='all'){G.autoAll=true;c='auto'}
@@ -1096,7 +1127,7 @@ async function halfInning(G,ui){const bt=G.half,my=bt===G.me,M=G.my;G.outs=0;G.B
  while(G.outs<3&&!G.end)await onePA(G,ui);
  G.ls[bt][G.inn-1]=(G.sc[bt]-G.s0)+(G.end&&G.note==='サヨナラ'?'x':'');if(ui)await ui.tick()}
 async function runGame(G,ui){const M=G.my,nm=esc(S.name);
- gl(G,ui,`先攻 ${G.nm[0]}　後攻 ${G.nm[1]}（${G.nInn}イニング制）`,'hd');gl(G,ui,`相手の先発は${G.P[1-G.me].n}（${sideN(G.oph)}投げ）。${M.P&&M.start?'':`こちらの先発は${G.P[G.me].n}。`}`);if(G.rv!=null)gl(G,ui,`相手には、${PEOPLE[G.rv].n}（${PEOPLE[G.rv].r}）がいる。${G.rvP?'先発のマウンドに上がる。':`${G.rvS+1}番に入っている。`}`,'me');
+ gl(G,ui,`先攻 ${G.nm[0]}　後攻 ${G.nm[1]}（${G.nInn}イニング制）`,'hd');gl(G,ui,`相手の先発は${G.P[1-G.me].n}（${sideN(G.oph)}投げ・ストレート${G.P[1-G.me].kmh}km/h）。${M.P&&M.start?'':`こちらの先発は${G.P[G.me].n}。`}`);if(G.rv!=null)gl(G,ui,`相手には、${PEOPLE[G.rv].n}（${PEOPLE[G.rv].r}）がいる。${G.rvP?'先発のマウンドに上がる。':`${G.rvS+1}番に入っている。`}`,'me');
  if(G.sup.list.length)gl(G,ui,'支え：'+G.sup.list.join('／'),'me');if(S.cond&&!S.inj)gl(G,ui,`今日の調子は${CONDN[S.cond+2]}。`,'me');
  gl(G,ui,S.inj?'けがのため、ベンチから見守る。':M.P?(M.start?`${nm} は先発投手。`:(M.enter||M.pUse)?'ブルペンで出番を待つ。':M.cap<12?'投げられる球数が残っていない。今日は登板なし。':'今日はベンチの外から応援。'):(M.start?`${nm} は${M.slot+1}番で先発出場。`:(M.enter||M.ph)?'ベンチスタート。出番を待つ。':'今日はスタンドから応援。'),'me');
  if(ui)await ui.tick();
@@ -1128,7 +1159,7 @@ function gameUI(G){const el=$('#gm');let fast=false,wait=null;el.className='on';
   tick(){sit();return fast?Promise.resolve():new Promise(r=>setTimeout(r,340))},
   turn(kind){sit();const o=['ノーアウト','1アウト','2アウト'][G.outs]||'',on=[0,1,2].filter(i=>G.B[i]).map(i=>'一二三'[i]).join('・'),sc=`${G.nm[0]} ${G.sc[0]}−${G.sc[1]} ${G.nm[1]}`,p=G.P[G.me];
    return new Promise(res=>{wait=v=>{if(v==='all')fast=true;bar();res(v)};
-    acts(`<div class="gmt"><b>${kind==='bat'?'あなたの打席':'あなたが投げる回'}</b><small>${G.inn}回${G.half?'裏':'表'}${kind==='bat'?`・${o}・走者${on?on+'塁':'なし'}・相手は${G.P[1-G.me].n}（${sideN(G.oph)}投げ）${handOf(S.hand).bat?'':`・${sideN(batSide(G))}打席に入る`}${G.P[1-G.me].rv?'・<b>対決</b>':''}`:`・球数 ${G.my.np}・スタミナ 残り${stp(p)}%`}　${sc}</small></div><button data-g="3d">3Dで${kind==='bat'?'打つ':'投げる'}</button><div class="gm2"><button class="ghost" data-g="auto">${kind==='bat'?'この打席':'この回'}はおまかせ</button><button class="ghost" data-g="all">最後までおまかせ</button></div>`)})},
+    acts(`<div class="gmt"><b>${kind==='bat'?'あなたの打席':'あなたが投げる回'}</b><small>${G.inn}回${G.half?'裏':'表'}${kind==='bat'?`・${o}・走者${on?on+'塁':'なし'}・相手は${G.P[1-G.me].n}（${sideN(G.oph)}投げ）${handOf(S.hand).bat?'':`・${sideN(batSide(G))}打席に入る`}${G.P[1-G.me].rv?'・<b>対決</b>':''}`:`・球数 ${G.my.np}・スタミナ 残り${stp(p)}%`}　${sc}</small></div>${oppInfo(G,kind)}<button data-g="3d">3Dで${kind==='bat'?'打つ':'投げる'}</button><div class="gm2"><button class="ghost" data-g="auto">${kind==='bat'?'この打席':'この回'}はおまかせ</button><button class="ghost" data-g="all">最後までおまかせ</button></div>`)})},
   finish(){sit();return new Promise(res=>{wait=()=>{el.className='';el.innerHTML='';el.onclick=null;res()};acts('<button data-g="end">結果を見る</button>')})}}}
 // 試合の日。how：'3d'＝試合の画面で進め、自分の出番は3D／'mini'＝3Dで3球だけ（投手は投げ込み、野手はフリー打撃）やって、その出来を反映して計算／それ以外＝計算
 async function playGame(how){const I=dayInfo(today()),k=I.k,s=SC(),P=isP(),st=S.st[k==='tour'?'o':'p'],mul=k==='rw'?1:k==='pg'?1.2:1.6,G=mkGame(I),M=G.my;
@@ -1258,6 +1289,6 @@ const ACT={new(){S=null;C={scr:'create',name:'',hand:'右投右打',pos:'SS',ht:
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&ACT[b.dataset.a])ACT[b.dataset.a](b.dataset.v,b)});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='nm'){C.name=t.value;return}const c=t.dataset&&t.dataset.c;if(!c||!C)return;const v=+t.value,p=c.split('.');if(p.length===1){C[c]=v;$('#v_'+c).textContent=v}else{C[p[0]][p[1]]=v;if(p[0]==='ab'&&C.pot[p[1]]<v)C.pot[p[1]]=v;if(p[0]==='pot'&&C.ab[p[1]]>v)C.ab[p[1]]=v;$('#v_ab_'+p[1]).textContent=C.ab[p[1]];$('#v_pot_'+p[1]).textContent=C.pot[p[1]]}});
 document.addEventListener('change',e=>{const c=e.target.dataset&&e.target.dataset.c;if(!c||!C)return;if(c==='ab.brk'){while(arsBP(C.ars)>bpOf(C.ab.brk)){const id=Object.keys(C.ars).pop();if(!id)break;const p=C.ars[id];arsStep(C.ars,id,p.k?'k':'lv',-1,0)}render()}else if(c.indexOf('.')<0)render()});
-window.__c={get S(){return S},quick(o){C=Object.assign({scr:'create',name:'テスト',hand:'右投右打',pos:'SS',ht:172,wt:68,mode:'preset',type:'bal',spec:0},o);const r=presetAb(C);C.ab=r.ab;C.pot=r.pot;newState(C);C=null;render()},autoRun,ovr,dayInfo,today,mkGame,runGame,paRoll,applyPA,autoArs,arsBP,bpOf,get C(){return C},PEOPLE,personEvent,randomEvent,meetPick,relOf,stageOf,doFree,STORY,stNext,stHint,handOf,batSide,platoon,simPA,gainTrait,TRAITS,TG,clubOf,lineups,supBase,newsAfter,memo,PATHS,stN,finish,playGame,bullpen,doPractice,BPTH,practice3D,drill3D,liftGame,drScene,DRILLS};
+window.__c={paSim,easeOf,oppInfo,myKmh,get S(){return S},quick(o){C=Object.assign({scr:'create',name:'テスト',hand:'右投右打',pos:'SS',ht:172,wt:68,mode:'preset',type:'bal',spec:0},o);const r=presetAb(C);C.ab=r.ab;C.pot=r.pot;newState(C);C=null;render()},autoRun,ovr,dayInfo,today,mkGame,runGame,paRoll,applyPA,autoArs,arsBP,bpOf,get C(){return C},PEOPLE,personEvent,randomEvent,meetPick,relOf,stageOf,doFree,STORY,stNext,stHint,handOf,batSide,platoon,simPA,gainTrait,TRAITS,TG,clubOf,lineups,supBase,newsAfter,memo,PATHS,stN,finish,playGame,bullpen,doPractice,BPTH,practice3D,drill3D,liftGame,drScene,DRILLS};
 render();
 </script></body></html>
