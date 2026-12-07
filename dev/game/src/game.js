@@ -26,7 +26,7 @@ G$.innerHTML=`<div id="sb"><div class="inn" id="sbInn">1回表</div><div class="
  <div class="cnt"><span>B</span><span id="cB"></span><span>S</span><span id="cS"></span><span>O</span><span id="cO"></span></div><svg id="dia" viewBox="0 0 44 44"></svg></div>
  <button id="menuB" class="pe" aria-label="メニュー">≡</button><div id="msgB"></div><div id="who"></div>
  <div id="ctlBat"><div id="hintB">画面をなぞって黄色の輪を動かし、投げた瞬間に薄く出る所を目安に「打つ」。やさしさ・先攻後攻は ≡ から</div><button class="bigbtn pe" id="swingB">打つ</button></div>
- <div id="ctlPit"><div id="pts" class="pe"></div><div id="gridL">コース（投手から見て）</div><div id="gridW"><div id="grid" class="pe"></div><i id="gdot"></i></div><i id="relR"></i><b id="relT"></b><button class="bigbtn pe" id="throwB">投げる</button></div>
+ <div id="ctlPit"><div id="pts" class="pe"></div><div id="gridL">コース（投手から見て）</div><div id="gridW"><div id="grid" class="pe"></div><i id="gdot"></i></div><i id="relR"></i><b id="relT"></b><b id="spdL"></b><button class="pe" id="fullB">全力</button><button class="bigbtn pe" id="throwB">投げる</button></div>
  <div id="ovl"><div class="card" id="card"></div></div><div id="gload">選手を準備中…</div>`;
 const g$=id=>document.getElementById(id);
 const PSEL=[0,1,3,4,5,6];   // 投げられる球種
@@ -35,6 +35,7 @@ g$('grid').innerHTML=[0,1,2,3,4].map(r=>[4,3,2,1,0].map(c=>`<button data-c="${c}
 function syncPit(){[...g$('pts').children].forEach(b=>b.classList.toggle('sel',+b.dataset.i===selPT));[...g$('grid').children].forEach(b=>b.classList.toggle('sel',+b.dataset.c===selC[0]&&+b.dataset.r===selC[1]))}
 g$('pts').onclick=e=>{const b=e.target.closest('[data-i]');if(b){selPT=+b.dataset.i;syncPit()}};
 g$('grid').onclick=e=>{const b=e.target.closest('[data-c]');if(b){selC=[+b.dataset.c,+b.dataset.r];syncPit()}};
+g$('fullB').addEventListener('pointerdown',e=>{e.preventDefault();if(userBats()||MODE!=='ready'||CS&&CS.dr)return;FULL=!FULL;if(FULL)fullHint();hud()});   // 全力投球：1球ごとに選ぶ
 g$('throwB').addEventListener('pointerdown',e=>{e.preventDefault();if(userBats())return;const lat=e.pointerType==='touch'?REL.lat:0;if(CS&&CS.dr){drPress(gtAt(e.timeStamp)-lat);return}if(MODE==='ready')startPitch();else relTap(lat,e.timeStamp)});   // 1回目で投げ始め、2回目でリリース
 g$('swingB').addEventListener('pointerdown',e=>{e.preventDefault();if(userBats())userSwing()});
 g$('menuB').onclick=()=>showMenu(true);
@@ -47,7 +48,8 @@ function hud(){if(window.__parkOK)sbDraw();g$('sbInn').textContent=GAME.inn+'回
  g$('who').textContent=CS?csWho():userBats()?`あなたの攻撃　${GAME.bat[1]%9+1}番打者`:`相手の攻撃　${GAME.bat[0]%9+1}番打者（あなたは投手）`;
  g$('ctlBat').classList.toggle('on',GREADY&&userBats()&&!GAME.over&&MODE!=='play');g$('ctlPit').classList.toggle('on',GREADY&&!userBats()&&!GAME.over&&MODE!=='play');
  g$('throwB').disabled=!canThrow();g$('swingB').disabled=!(MODE==='pitch'&&PIT&&PIT.tap==null)}
-function hudLite(){const a=!canThrow(),b=!(MODE==='pitch'&&PIT&&PIT.tap==null);if(g$('throwB').disabled!==a)g$('throwB').disabled=a;if(g$('swingB').disabled!==b)g$('swingB').disabled=b}
+function hudLite(){const fb=g$('fullB'),fd=MODE!=='ready';if(fb.disabled!==fd)fb.disabled=fd;if(fb.classList.contains('on')!==FULL)fb.classList.toggle('on',FULL);
+ const a=!canThrow(),b=!(MODE==='pitch'&&PIT&&PIT.tap==null);if(g$('throwB').disabled!==a)g$('throwB').disabled=a;if(g$('swingB').disabled!==b)g$('swingB').disabled=b}
 function showMenu(on){const c=g$('card');if(on&&CS){csMenu(c);return}
  if(on){c.innerHTML=`<h2>${GAME.over?'試合終了':'超リアル野球'}</h2>${GAME.over?`<p>相手 ${GAME.score[0]} − ${GAME.score[1]} あなた　${GAME.score[1]>GAME.score[0]?'あなたの勝ち！':GAME.score[1]<GAME.score[0]?'あなたの負け':'引き分け'}</p>`:`<p>${GAME.uFirst?'表はあなたの攻撃（打つ）、裏は相手の攻撃（あなたが投げる）':'表は相手の攻撃（あなたが投げる）、裏はあなたの攻撃（打つ）'}</p>`}
   <p style="font-size:12px;opacity:.85;margin:2px 0 0">投げるときは「投げる」のあと、白い輪がボタンに重なる瞬間にもう一度押す（合うほど球威が上がる）</p><p style="margin:4px 0 0">あなたは</p><div class="row" id="ufSel"><button data-f="1" class="${GAME.uFirst?'sel':''}">先攻（先に打つ）</button><button data-f="0" class="${GAME.uFirst?'':'sel'}">後攻（先に守る）</button></div>
@@ -118,7 +120,7 @@ function applySetP(){applyPoseP(sampleP(0))}
    ふつうのずれは、ボール何個分か（直径 約7.3cm。ctl 100 で半個、50 で1個半、20 で2個強）。
    たまに失投が出る（ctl 100 で1%、50 で9%、20 で14%）：甘く入る（真ん中へ）／すっぽ抜け（高く、利き腕側へ）／引っかけ（低く、反対側へ） */
 const ctlSig=(ctl,fa)=>(.19-.155*clamp(ctl,0,100)/100)*(1+.8*(fa||0));
-function ctlAim(tx,ty,ctl,fa,q){q=q||0;const sg=ctlSig(ctl,fa)*(1-.25*q),pm=clamp((.17-.16*clamp(ctl,0,100)/100)*(1+1.2*(fa||0))*(1-.5*q),.004,.4),mid=(ZT+ZB)/2;   // q：リリースの出来（合うほどずれと失投が減る）
+function ctlAim(tx,ty,ctl,fa,q,full){q=q||0;const sg=ctlSig(ctl,fa)*(1-.25*q)*(full?FULLC.sg:1),pm=clamp((.17-.16*clamp(ctl,0,100)/100)*(1+1.2*(fa||0))*(1-.5*q)*(full?FULLC.pm:1),.004,.45),mid=(ZT+ZB)/2;   // q：リリースの出来（合うほどずれと失投が減る）。full：全力投球（ずれと失投が増える）
  if(Math.random()<pm){const q=Math.random(),a=ST.ph;
   if(q<.45)return{x:tx*.25+gauss()*.05,y:mid+(ty-mid)*.25+gauss()*.05,miss:'甘く入った'};
   if(q<.78)return{x:tx+a*(.15+Math.random()*.22),y:ty+.28+Math.random()*.32,miss:'すっぽ抜け'};
@@ -131,15 +133,27 @@ const REL={d:.16,late:.15,span:.95,lat:.04};   // d：合わせる瞬間は、�
 const relQ=(e,w)=>{const a=Math.abs(e)/(w||1);return a<=.03?1:a<=.07?1-(a-.03)/.04*.6:a<=.12?.4-(a-.07)/.05*.6:-.6};   // ずれ e 秒（＋は遅い）→ 完璧 1／ナイス 1〜.4／ふつう .4〜−.2／合わない −.6
 function relOpen(){return!!(MODE==='pitch'&&PIT&&PIT.rel&&PIT.rel.q==null)}
 function canThrow(){return CS&&CS.dr?!!(CS.dr.press||CS.dr.tap&&CS.dr.tap.q==null):MODE==='ready'||relOpen()}
-// 球威：リリースの出来 q と、球速が相手の打者にとってどれだけ速いか（adv。打者の強さ lv が慣れている速さより 10km/h 速いと 1）で決まる。ce 打者の狙いとタイミングのずれの倍率、pf 打球の速さの倍率、late 振り遅れ（秒）
-function stuffOf(q,kmh,lv){const adv=clamp((kmh-(112+lv*.45))/10,-2,3);return{q,adv,ce:(adv>0?1+.14*adv:1+.08*adv)*(q>0?1+.2*q:1+.3*q),pf:(1-.03*adv)*(1-.04*q),late:Math.max(0,adv)*.003+Math.max(0,q)*.002}}
+// 球威：リリースの出来 q と、球速が相手の打者にとってどれだけ速いか（adv。打者の強さ lv が慣れている速さより 10km/h 速いと 1。ex＝全力投球・最高球速の上乗せ）で決まる。ce 打者の狙いとタイミングのずれの倍率、pf 打球の速さの倍率、late 振り遅れ（秒）
+function stuffOf(q,kmh,lv,ex){const adv=clamp((kmh-(HV0+lv*.45))/10+(ex||0),-2,3);return{q,adv,ce:(adv>0?1+.14*adv:1+.08*adv)*(q>0?1+.2*q:1+.3*q),pf:(1-.03*adv)*(1-.04*q),late:Math.max(0,adv)*.003+Math.max(0,q)*.002}}
+/* 球速：能力の球速は「最高球速」。1球ごとの球速は、そこから何 km/h か落ちる（完璧なリリースで 2〜5、ナイスで 3〜7、ふつうで 5〜9、合わないと 8〜13。疲れは別に上限を下げる）。
+   最高球速が出るのは、リリースが完璧で、体調・スタミナ・調子がそろったときに 10球に1回ほど（ナイスならその 0.35倍、ふつうなら 0.1倍。体調 body・調子 form は場面の cnd、スタミナは残り7割から下がり3割で0）。
+   全力投球（FULL。1球ごとに選び、投げたら戻る）：最高球速が 30% ほどになり、ほかの球も 1.6km/h 速く、球威が上がる。かわりに制球のずれが FULLC.sg 倍、失投が FULLC.pm 倍 */
+let FULL=false;const HV0=107,FULLC={sg:1.35,pm:1.6},CND0={body:1,form:1};
+// 最高球速の出やすさ（体調×調子×スタミナ。全部よければ 1）と、最高球速（km/h）
+function maxEase(){const cd=CS&&CS.cnd||CND0,s=CS&&CS.mode==='pit'?(CS.pleft-CS.np)/Math.max(1,CS.pmax):1;return cd.body*cd.form*clamp((s-.3)/.4,0,1)}
+const maxKmh=()=>CS&&CS.mode==='pit'?PITCH0[0].kmh*CS.f:PITCH[0].kmh,maxMark=()=>{const m=maxEase();return m>=.9?'◎':m>=.5?'○':m>=.2?'△':'×'};
+function pitchRoll(q,full,fa){const cd=CS&&CS.cnd||CND0,rel=q>=1?1:q>=.4?.35:q>-.2?.1:0,Vnow=PITCH[0].kmh,Vmax=maxKmh();
+ const max=Math.random()<(full?.3:.1)*rel*maxEase();let d=0;
+ if(!max){const b=q>=1?[2,5]:q>=.4?[3,7]:q>-.2?[5,9]:[8,13];d=Math.max(full?.6:1.2,b[0]+Math.random()*(b[1]-b[0])-(full?1.6:0)+(1-cd.body)*3+(1-Math.min(1,cd.form))*1.5)}
+ const kmh=max?Vmax:Vnow-d;return{max,full,kmh,sc:kmh/Vnow,st:stuffOf(q,kmh,CS?CS.lv:60,(full?.4:0)+(max?.3:0))}}
+function fullHint(){let n=0;try{n=+localStorage.getItem('full_n')||0;localStorage.setItem('full_n',n+1)}catch(e){}if(n<3)say('全力投球','球が速くなり、最高球速が出やすい。そのかわり制球が落ちる',2.6)}
 function startPitch(){if(!GREADY||GAME.over)return;
  const user=!userBats();if(user&&CS&&CS.mode==='pit')csPitch();   // 育成モード：球数と疲れ
  const ch=user?{pt:selPT,tx:COLX[selC[0]],ty:ROWY[selC[1]]}:cpuPitch(),t0=gt+.35;
- PIT={t0,tR:t0+PREL,pt:ch.pt,tap:null,HIT:null,contact:null,done:false,user,tx:ch.tx,ty:ch.ty};
+ PIT={t0,tR:t0+PREL,pt:ch.pt,tap:null,HIT:null,contact:null,done:false,user,tx:ch.tx,ty:ch.ty,full:user&&FULL};FULL=false;
  if(user){PIT.rel={T:PIT.tR-REL.d,t1:gtNow(),q:null,e:null};planPitch({x:ch.tx,y:ch.ty,miss:null},1,null)}   // 2回目を押すまでは、狙いどおりの球で仮に組んでおく
  else planPitch(ctlAim(ch.tx,ch.ty,CS?CS.octl:60,0),1,null);
- tgtR.position.set(ch.tx,ch.ty,PF);gridDot(null);fbPitch();MODE='pitch';hud()}
+ tgtR.position.set(ch.tx,ch.ty,PF);gridDot(null);spdShow(null);fbPitch();MODE='pitch';hud()}
 // 球の道すじと、それで決まるもの（捕手の動き・打者の構え・コンピュータの打者の判断）を組む。A 実際に行く所、sp 球速の倍率、st 球威
 function planPitch(A,sp,st){const user=PIT.user,p0=pitchP0(),P=aimFrom(PIT.pt,A.x,A.y,p0,sp),pts=P.sim.pts,bp=!!(CS&&CS.bp);
  const zc=CAT.zc,tA=tAtZ(pts,DT,zc),pc=atT(pts,DT,tA),vc=pc.clone().sub(atT(pts,DT,tA-.005)).divideScalar(.005),plate=atT(pts,DT,tAtZ(pts,DT,PF));
@@ -154,8 +168,8 @@ function planPitch(A,sp,st){const user=PIT.user,p0=pitchP0(),P=aimFrom(PIT.pt,A.
 // 2回目の押し（e＝合わせる瞬間とのずれ。null は押さなかった）で、球を決め直す
 const gtAt=ts=>{const n=performance.now();if(!(ts>0)||Math.abs(ts-n)>3000)ts=n;return gt+clamp((ts-glast)/1000,-.3,.1)*TS},gtNow=()=>gtAt(0);   // ts：さわった時刻（イベントの timeStamp。処理が遅れても、さわった瞬間で測る）
 function relTap(lat,ts){const R=PIT&&PIT.rel,g=gtAt(ts);if(!R||R.q!=null||MODE!=='pitch'||g<R.t1+.16)return;relFix(g-(lat||0)-R.T)}
-function relFix(e){const R=PIT.rel,fa=userFa(),q=e==null?-.6:relQ(e,1-.3*fa),sp=1+.02*q;R.e=e;R.q=q;R.tFix=gt;
- planPitch(ctlAim(PIT.tx,PIT.ty,userCtl(),fa,q),sp,stuffOf(q,PITCH[0].kmh*sp,CS?CS.lv:60));
+function relFix(e){const R=PIT.rel,fa=userFa(),q=e==null?-.6:relQ(e,1-.3*fa),X=pitchRoll(q,PIT.full,fa);R.e=e;R.q=q;R.tFix=gt;PIT.max=X.max;
+ planPitch(ctlAim(PIT.tx,PIT.ty,userCtl(),fa,q,PIT.full),X.sc,X.st);
  relLabel(e==null?'棒球':q>=1?'完璧！':q>=.4?'ナイス':q>-.2?(e<0?'少し早い':'少し遅い'):e<0?'早すぎ':'遅すぎ',q>=1?'#ffd34d':q>=.4?'#6ee7b7':q>-.2?'#fff':'#fca5a5')}
 const relName=R=>!R||R.q==null?'':R.e==null?'棒球':R.q>=1?'完璧なリリース':R.q>=.4?'ナイスリリース':R.q>-.2?'':'リリースが合わなかった';
 let relLabT=0;
@@ -168,6 +182,8 @@ function relFrame(){const r=g$('relR'),b=g$('throwB'),t=g$('relT'),R=PIT&&PIT.re
  else if(F&&F.tFix!=null&&gt<F.tFix+.4){const k=(gt-F.tFix)/.4;r.style.opacity=(1-k).toFixed(2);r.style.transform='scale('+(1+k*(F.q>=.4?.55:.08)).toFixed(3)+')';r.style.borderColor=F.q>=1?'#ffd34d':F.q>=.4?'#34d399':F.q>-.2?'#fff':'#f87171'}
  else if(r.style.opacity!=='0')r.style.opacity='0';
  if(t.classList.contains('on')&&gt>relLabT)t.classList.remove('on')}
+// スピードガン：自分が投げた球の速さを、次の球まで出しておく（最高球速は金色）
+function spdShow(kmh,max){const e=g$('spdL');if(kmh==null){e.textContent='';return}e.innerHTML=(max?'<small>最高球速</small>':'')+kmh+'<small>km/h</small>';e.classList.toggle('max',!!max)}
 // 球が実際に通った所を、コースの表に点で出す（p が無ければ消す）
 function gridDot(p,cls){const d=g$('gdot');if(!p){d.style.display='none';return}
  const f=(v,a)=>{let i=0;while(i<3&&v>a[i+1])i++;return 19+i*32+(v-a[i])/(a[i+1]-a[i])*32},xs=COLX.slice().reverse(),ys=ROWY.slice().reverse();
@@ -323,17 +339,17 @@ function prepPitch(){applySetP();CAT.clearCatch();PIT=null;fbPrep();
 
 /* ---------- 毎フレーム ---------- */
 function updPitch(){if(!PIT)return;if(PIT.rel&&PIT.rel.q==null&&gt>=PIT.rel.T+REL.late)relFix(null);   // 2回目を押さなかった
- const u=gt-PIT.tR;if(PIT.user&&!PIT.dot&&u>=PIT.tPl){PIT.dot=1;gridDot(PIT.plate,PIT.miss?'bad':'')}
+ const u=gt-PIT.tR;if(PIT.user&&!PIT.dot&&u>=PIT.tPl){PIT.dot=1;gridDot(PIT.plate,PIT.miss?'bad':'');spdShow(Math.round(PIT.P.v0.length()*3.6),PIT.max)}
  // 投手：投球の動き。リリース前は球を手に
  const tp=clamp(gt-PIT.t0,0,PKEYS[PKEYS.length-1].t);applyPoseP(sampleP(tp));
  if(PIT.cpu&&PIT.tap==null&&u>=PIT.cpu.uTap)swingNow(PIT.cpu.aim,PIT.cpu.uTap);
  // 当たった瞬間
  if(PIT.HIT&&PIT.contact==null){const Tb=batT();if(Tb>=PIT.HIT.t){PIT.contact=gt-(Tb-PIT.HIT.t);const o=judge(PIT.HIT);PIT.o=o;
    if(CS&&CS.dr)drContact(o);
-   else if(o.k==='F'){endPitch('F',Math.round(PIT.HIT.ev)+'km/h');PIT.ballEnd=PIT.contact+Math.min(PIT.HIT.fl.t,2.5)}
+   else if(o.k==='F'){endPitch('F',PIT.user?`${PITCH[PIT.pt].n} ${Math.round(PIT.P.v0.length()*3.6)}km/h`+(PIT.max?'（最高球速）':'')+(PIT.full?'・全力':''):Math.round(PIT.HIT.ev)+'km/h');PIT.ballEnd=PIT.contact+Math.min(PIT.HIT.fl.t,2.5)}
    else{MODE='play';startPlay(o);hud()}}}
  // 球が捕手に届いた（振らなかった・空振り）
- if(!PIT.done&&PIT.contact==null&&u>=PIT.tA){const kmh=Math.round(PIT.P.v0.length()*3.6),rn=relName(PIT.rel),sub=`${PITCH[PIT.pt].n} ${kmh}km/h`+(PIT.miss?`・${PIT.miss}`:rn?'・'+rn:'');
+ if(!PIT.done&&PIT.contact==null&&u>=PIT.tA){const kmh=Math.round(PIT.P.v0.length()*3.6),rn=relName(PIT.rel),sub=`${PITCH[PIT.pt].n} ${kmh}km/h`+(PIT.max?'（最高球速）':'')+(PIT.full?'・全力':'')+(PIT.miss?`・${PIT.miss}`:rn?'・'+rn:'');
   passR.position.copy(PIT.plate);passR.visible=true;if(CS&&CS.bp)bpEnd(kmh);else if(CS&&CS.dr)drTake(kmh);else endPitch(PIT.tap!=null?'S':PIT.strike?'S':'B',PIT.tap!=null?'空振り　'+sub:sub)}}
 // 打球の位置：飛んで、落ちたあとは転がる（ゴロは速さをあまり失わずに転がる）
 function hitPos(H,s){const f=H.fl;if(s<=f.t)return atT(f.pts,f.dt,s);
@@ -385,7 +401,7 @@ function gameFrame(now){requestAnimationFrame(gameFrame);const dt=Math.min(.1,(n
   const bp=ballPos();ball.visible=!!bp;if(bp)ball.position.copy(bp);halo.visible=ball.visible;if(halo.visible){halo.position.copy(ball.position);const hs=cam.position.distanceTo(ball.position)*.016;halo.scale.set(hs,hs,1)}
   const ub=userBats()&&!PLAY&&!GAME.over&&MODE!=='title';zoneL.visible=MODE!=='title'&&!PLAY&&!(CS&&CS.dr&&CS.dr.kind!=='cage');curR.visible=curDot.visible=ub;
   if(ub){curR.position.copy(curAim);curDot.position.copy(curAim);curR.lookAt(cam.position);curDot.lookAt(cam.position)}
-  tgtR.visible=!userBats()&&MODE==='ready'&&!GAME.over;if(tgtR.visible){tgtR.position.set(COLX[selC[0]],ROWY[selC[1]],PF);tgtR.lookAt(cam.position);tgtR.scale.setScalar(ctlSig(userCtl(),userFa())/.0675)}   // 輪の大きさ＝ふつうのずれの大きさ（制球がよいほど小さい）
+  tgtR.visible=!userBats()&&MODE==='ready'&&!GAME.over;if(tgtR.visible){tgtR.position.set(COLX[selC[0]],ROWY[selC[1]],PF);tgtR.lookAt(cam.position);tgtR.scale.setScalar(ctlSig(userCtl(),userFa())/.0675*(FULL?FULLC.sg:1))}   // 輪の大きさ＝ふつうのずれの大きさ（制球がよいほど小さい）
   updAids();passR.visible=!!(PIT&&PIT.done&&PIT.contact==null);if(passR.visible)passR.lookAt(cam.position);
   if(gt>msgT)g$('msgB').classList.remove('on');
   if(FE)feFrame(dt);
@@ -416,16 +432,16 @@ function simPit(n,o){o=o||{};const save={PIT,MD:MD.map(x=>JSON.parse(JSON.string
  PIT=save.PIT;MD=save.MD;CS=save.CS;GAME.balls=save.b;GAME.strikes=save.s;PITCH.forEach((p,i)=>p.kmh=save.k[i]);
  const h=T['1B']+T['2B']+T['3B']+T.HR,ab=T.pa-T.BB;return Object.assign(T,{kP:+(T.K/T.pa).toFixed(3),bbP:+(T.BB/T.pa).toFixed(3),avg:+(h/ab).toFixed(3),hrP:+(T.HR/T.pa).toFixed(3),obp:+((h+T.BB)/T.pa).toFixed(3),ppa:+(T.np/T.pa).toFixed(2)})}
 // 確かめ用：育成モードの登板を、いまの CS（相手の強さ・自分の球・制球）のまま、打席の単位で n 回。o＝{sig 2回目の押しのずれ（秒。null なら q を直接 o.q で指定）, bias 押しのかたより, mix ボール球を混ぜる割合, mid 真ん中へ投げる割合}
-function simPitCS(n,o){o=o||{};const save={PIT,MD:MD.map(x=>JSON.parse(JSON.stringify(x))),b:GAME.balls,s:GAME.strikes,bat:GAME.bat[0]},T={pa:0,np:0,K:0,BB:0,GO:0,FO:0,'1B':0,'2B':0,'3B':0,HR:0,sw:0,miss:0,foul:0,runs:0,outs:0,q:0,kmh:0,nf:0,mis:0};let O=0,B=[0,0,0];
+function simPitCS(n,o){o=o||{};const save={PIT,MD:MD.map(x=>JSON.parse(JSON.stringify(x))),b:GAME.balls,s:GAME.strikes,bat:GAME.bat[0]},T={pa:0,np:0,K:0,BB:0,GO:0,FO:0,'1B':0,'2B':0,'3B':0,HR:0,sw:0,miss:0,foul:0,runs:0,outs:0,q:0,kmh:0,nf:0,mis:0,max:0};let O=0,B=[0,0,0];
  const adv=(k,q)=>{let r=0;if(k==='K'){O++}else if(k==='BB'){if(B[0]){if(B[1]){if(B[2])r++;B[2]=1}B[1]=1}B[0]=1}else if(k==='1B'){r+=B[2]+B[1];B=[1,B[0],0]}else if(k==='2B'){r+=B[2]+B[1];B=[0,1,B[0]]}else if(k==='3B'){r+=B[0]+B[1]+B[2];B=[0,0,1]}else if(k==='HR'){r+=B[0]+B[1]+B[2]+1;B=[0,0,0]}
   else if(k==='GO'){if(O<2&&B[0]){if(B[1]){if(B[2])r++;B[2]=1}B[1]=1;B[0]=0}O++}else if(k==='FO'){if(O<2&&B[2]&&q.how==='フライ'&&Math.hypot(q.cp.x-HB.x,q.cp.z-HB.z)>70){r++;B[2]=0}O++}
   if(O>=3){O=0;B=[0,0,0];if(k==='GO'||k==='FO'||k==='K')r=0;T.outs+=3}T.runs+=r};
  const p0=pitchP0(),mix=o.mix==null?.25:o.mix,mid=o.mid||0,sig=o.sig==null?.045:o.sig,fa=o.fa||0;
  for(let i=0;i<n;i++){let b=0,st=0;T.pa++;GAME.bat[0]=i;
   for(;;){T.np++;GAME.strikes=st;GAME.balls=b;const pt=PSEL[Math.floor(Math.random()*PSEL.length)],out=Math.random()<mix;let c,r;if(Math.random()<mid){c=2;r=2}else for(;;){c=Math.random()*5|0;r=Math.random()*5|0;if((c>=1&&c<=3&&r>=1&&r<=3)!==out)break}
-   const e=o.q!=null?null:o.none&&Math.random()<o.none?null:(o.bias||0)+gauss()*sig,q=o.q!=null?o.q:e==null?-.6:relQ(e,1-.3*fa),sp=1+.02*q,A=ctlAim(COLX[c],ROWY[r],userCtl(),fa,q),P=aimFrom(pt,A.x,A.y,p0,sp),pts=P.sim.pts;
+   const e=o.q!=null?null:o.none&&Math.random()<o.none?null:(o.bias||0)+gauss()*sig,q=o.q!=null?o.q:e==null?-.6:relQ(e,1-.3*fa),full=Math.random()<(o.full||0),X=pitchRoll(q,full,fa),A=ctlAim(COLX[c],ROWY[r],userCtl(),fa,q,full),P=aimFrom(pt,A.x,A.y,p0,X.sc),pts=P.sim.pts;if(X.max)T.max++;
    T.q+=q;if(A.miss)T.mis++;if(pt===0){T.kmh+=P.v0.length()*3.6;T.nf++}
-   PIT={P,pt,plate:atT(pts,DT,tAtZ(pts,DT,PF)),strike:isStrike(pts),tR:0,tA:tAtZ(pts,DT,CAT.zc),st:stuffOf(q,PITCH[0].kmh*sp,CS.lv)};cpuDecide();
+   PIT={P,pt,plate:atT(pts,DT,tAtZ(pts,DT,PF)),strike:isStrike(pts),tR:0,tA:tAtZ(pts,DT,CAT.zc),st:X.st};cpuDecide();
    if(!PIT.cpu){if(PIT.strike)st++;else b++}
    else{T.sw++;const u=PIT.cpu.uTap,Tb=clamp(tLa+(u-uLa),0,tLa),H=powHit(gCompute({pitch:P,aim:PIT.cpu.aim,tRel:Tb-u}),POW[i%9]*CS.cpf*(csRv()?1.07:1)*PIT.st.pf);
     if(!H){T.miss++;st++}else{const q2=judge(H);if(q2.k==='F'){T.foul++;if(st<2)st++}else{T[q2.k]++;adv(q2.k,q2);break}}}
@@ -454,6 +470,6 @@ function simUserCS(n,o){o=o||{};const sa=o.sa==null?.065:o.sa,st=o.st==null?.032
     if(!H){T.miss++;s++}else{const q=judge(H);if(q.k==='F'){T.foul++;if(s<2)s++}else{T[q.k]++;break}}}
    if(s>=3){T.K++;break}if(b>=4){T.BB++;break}}}
  PIT=save.PIT;MD=save.MD;GAME.balls=save.b;GAME.strikes=save.s;return T}
-window.__g={drPress:g=>drPress(g==null?gtNow():g),simCage,get MD(){return MD},simPitCS,relQ,stuffOf,relTap:()=>relTap(0),gtNow:()=>gtNow(),relFix:e=>relFix(e),get PREL(){return PREL},REL,setPark:k=>setPark(k),camO:(p,l,f)=>{CAMO=p?{p:new V3(p[0],GY+p[1],p[2]),l:new V3(l[0],GY+l[1],l[2]),f:f||35}:null},get PARK(){return PARK},setAK:v=>{if(ASSIST[v])AK=v},setUF:v=>{GAME.uFirst=v;hud()},adv:d=>{gt+=d;return gt},fbPrep:()=>fbPrep(),get FB(){return FB},get FLD(){return FLD},forceHit:a=>{FORCEH=a},forceSlide:v=>{FSLIDE=v},forceThrow:v=>{FTHROW=v},forceFly:v=>{FFLY=v},hitPos,nb:()=>nextBatter(),simUser,simPit,ctlAim,forceP:a=>{FORCEP=a},tolTest:(pt,offs,dy)=>{const save=MD.map(o=>JSON.parse(JSON.stringify(o)));const P=aimFrom(pt||0,0,(ZT+ZB)/2,pitchP0()),pts=P.sim.pts,p=atT(pts,DT,tAtZ(pts,DT,PF)),xc=XC0+KX*(ZB0-ballChar(p).z),tH=tAtZ(pts,DT,BZ+xc),bc=atT(pts,DT,tH),out=[];
+window.__g={pitchRoll,get FULL(){return FULL},set FULL(v){FULL=!!v},drPress:g=>drPress(g==null?gtNow():g),simCage,get MD(){return MD},simPitCS,relQ,stuffOf,relTap:()=>relTap(0),gtNow:()=>gtNow(),relFix:e=>relFix(e),get PREL(){return PREL},REL,setPark:k=>setPark(k),camO:(p,l,f)=>{CAMO=p?{p:new V3(p[0],GY+p[1],p[2]),l:new V3(l[0],GY+l[1],l[2]),f:f||35}:null},get PARK(){return PARK},setAK:v=>{if(ASSIST[v])AK=v},setUF:v=>{GAME.uFirst=v;hud()},adv:d=>{gt+=d;return gt},fbPrep:()=>fbPrep(),get FB(){return FB},get FLD(){return FLD},forceHit:a=>{FORCEH=a},forceSlide:v=>{FSLIDE=v},forceThrow:v=>{FTHROW=v},forceFly:v=>{FFLY=v},hitPos,nb:()=>nextBatter(),simUser,simPit,ctlAim,forceP:a=>{FORCEP=a},tolTest:(pt,offs,dy)=>{const save=MD.map(o=>JSON.parse(JSON.stringify(o)));const P=aimFrom(pt||0,0,(ZT+ZB)/2,pitchP0()),pts=P.sim.pts,p=atT(pts,DT,tAtZ(pts,DT,PF)),xc=XC0+KX*(ZB0-ballChar(p).z),tH=tAtZ(pts,DT,BZ+xc),bc=atT(pts,DT,tH),out=[];
  for(const o of offs){const u=tH-(tIm-tLa)+o,Tb=clamp(tLa+(u-uLa),0,tLa);const H=gCompute({pitch:P,aim:new V3(bc.x,bc.y+(dy||0),PF),tRel:Tb-u});out.push(o*1000+'ms:'+(H?judge(H).k+'/'+(H.ev|0)+'/'+(H.la|0):'miss'))}MD=save;return out.join(' ')},putRunner:b=>{const R=freeRig();standOn(R,b);GAME.bases[b-1]=R;hud();return 1},setTS:v=>{TS=v},simCpu,camO:(p,l,f)=>{CAMO=p?{p:new V3(...p),l:new V3(...l),f:f||40}:null},get PB(){return PB},PROOT,get PMODEL(){return PMODEL},get GAME(){return GAME},get PIT(){return PIT},get PLAY(){return PLAY},get MODE(){return MODE},get RIGS(){return RIGS},get CAT(){return CAT},get GREADY(){return GREADY},get gt(){return gt},
  startPitch,userSwing,newGame,curAim,setSel:(pt,c,r)=>{selPT=pt;selC=[c,r];syncPit()},swingAt:a=>swingNow(a),autoBat:(se,te)=>{const p=PIT.plate,pts=PIT.P.sim.pts,xc=XC0+KX*(ZB0-ballChar(p).z),tH=tAtZ(pts,DT,BZ+xc),bc=atT(pts,DT,tH);PIT.cpu={aim:new V3(bc.x+(se||0),bc.y,PF),uTap:tH-(tIm-tLa)+(te||0)};return tH},judge,setTop:v=>{GAME.top=v;hud()},showMenu,say};

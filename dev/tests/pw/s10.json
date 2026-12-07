@@ -1,0 +1,5 @@
+[{"js":"()=>{try{localStorage.setItem('rel_n','9');localStorage.setItem('full_n','0')}catch(e){};__cs.start({mode:'pit',inn:1,top:true,outs:0,bases:[0,0,0],score:[0,0],lv:55,label:'練習試合',ab:{vel:62,ctl:50,brk:40},vmax:146.4,cnd:{body:1,form:1},ars:[{i:0,lv:0,k:1},{i:3,lv:3,k:1}],bat:0,pleft:80,pmax:100,park:'local'})}","wait":3200,"shot":1},
+ {"click":"#fullB","wait":400,"shot":1},
+ {"click":"#throwB"},
+ {"js":"()=>new Promise(r=>{const f=()=>{const P=__g.PIT;if(P&&P.rel&&__g.gtNow()>=P.rel.T-.004){__g.relTap();r([P.rel.e,P.rel.q,P.full,P.max,Math.round(P.P.v0.length()*3.6)])}else requestAnimationFrame(f)};f()})","wait":1500,"shot":1},
+ {"js":"()=>{const o=[];for(const full of [false,true]){let mx=0,sum=0,n=4000,lo=999,hi=0;for(let i=0;i<n;i++){const X=__g.pitchRoll(1,full,0);if(X.max)mx++;sum+=X.kmh;lo=Math.min(lo,X.kmh);hi=Math.max(hi,X.kmh)}o.push((full?'全力':'ふつう')+' 完璧: 最高 '+(100*mx/n).toFixed(1)+'% 平均 '+(sum/n).toFixed(1)+' 範囲 '+lo.toFixed(1)+'〜'+hi.toFixed(1))}return {full:__g.FULL,o,log:__glog.slice(-3)}}"}]

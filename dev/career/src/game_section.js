@@ -90,9 +90,11 @@ function mgrPitch(G,ui){const me=G.me,M=G.my;let pit=G.P[me];
  pit.left--}
 function mgrOpp(G){const o=1-G.me;let pit=G.P[o];if(pit.left<=0||pit.runs>=pit.koN){pit=G.P[o]=nextPit(G,o,otherPit(G.lv-3,RI(1,3),6));G.oph=Math.random()<.25?-1:1;G.opn=1}pit.left--}
 const abFor3D=()=>{const a=effAb();return{con:a.con,pow:a.pow,spd:a.spd,vel:a.vel,ctl:a.ctl,brk:a.brk}};
+// 3Dの登板に渡す体調と調子（最高球速の出やすさに効く）：body＝体力と体の状態（疲れ・けが）のうち悪いほう、form＝調子。vmax3D＝最高球速（体力で下がる前の能力の球速）
+const cnd3D=()=>({body:S.inj?.1:Math.min(S.hp>=70?1:S.hp>=50?.6:S.hp>=30?.3:.1,S.load<35?1:S.load<55?.7:S.load<72?.4:.15),form:[.1,.25,.55,1,1.3][clamp((S.cond|0)+2,0,4)]}),vmax3D=()=>+(108+S.ab.vel*.62).toFixed(1);
 const scene0=G=>({inn:G.inn,top:G.half===0,outs:G.outs,bases:G.B.map(x=>x?1:0),score:[G.sc[G.me],G.sc[1-G.me]],lv:Math.round(G.lv),label:G.label,ab:abFor3D(),form:S.form||{},park:G.park,intro:G.s3?0:(G.s3=1),sb:{n:[G.nm[0],G.nm[1]],ls:[G.ls[0].slice(),G.ls[1].slice()],me:G.me}});
 const sceneBat=G=>Object.assign(scene0(G),{mode:'bat',ord:G.my.slot+1,lv:Math.round(G.lv-batAdj(G,G.P[1-G.me])),hand:{bat:batSide(G),ph:G.oph},pn:G.P[1-G.me].n,duel:G.P[1-G.me].rv?PEOPLE[G.rv].call:null});
-const scenePit=(G,pit)=>Object.assign(scene0(G),{mode:'pit',lv:Math.round(G.lv-pitAdj(G,pit,null)),ctlUp:G.sup.ctl||0,bn:G.ln[1-G.me].map(x=>x.n),rv:G.rvS!=null?{slot:G.rvS,name:PEOPLE[G.rv].call}:null,hand:{ph:handOf(S.hand).ph,obh:G.obh},ars:arsList(S.ars),bat:G.T[G.half].i%9,np0:G.my.np,pleft:Math.floor((pit.cap-pit.np)/ST3D),pmax:Math.round(pit.cap/ST3D),ko:Math.max(1,Math.min(pit.ko-pit.runs,pit.big)),lim:G.half===1&&G.inn>=G.nInn?G.sc[0]-G.sc[1]+1:99});
+const scenePit=(G,pit)=>Object.assign(scene0(G),{mode:'pit',vmax:vmax3D(),cnd:cnd3D(),lv:Math.round(G.lv-pitAdj(G,pit,null)),ctlUp:G.sup.ctl||0,bn:G.ln[1-G.me].map(x=>x.n),rv:G.rvS!=null?{slot:G.rvS,name:PEOPLE[G.rv].call}:null,hand:{ph:handOf(S.hand).ph,obh:G.obh},ars:arsList(S.ars),bat:G.T[G.half].i%9,np0:G.my.np,pleft:Math.floor((pit.cap-pit.np)/ST3D),pmax:Math.round(pit.cap/ST3D),ko:Math.max(1,Math.min(pit.ko-pit.runs,pit.big)),lim:G.half===1&&G.inn>=G.nInn?G.sc[0]-G.sc[1]+1:99});
 // 3Dの結果を試合に戻す
 function use3Dbat(G,r,bat,pit){G.B=(r.bases||[0,0,0]).map((x,i)=>x?(r.at===i+1?bat:{p:pit}):null);const runs=[];for(let i=0;i<(r.runs||0);i++)runs.push(i===0&&r.at===4?bat:{p:pit});
  let k=r.k;if(k==='GO'&&r.outs>=2)k='DP';else if(k==='FO'&&r.runs>0)k='SF';return{k,runs,outs:r.outs||0}}

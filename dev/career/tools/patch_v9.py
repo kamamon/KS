@@ -23,13 +23,14 @@ const DRILLS={cage:{n:'フリー打撃',img:'cage',body:'ケージで10球。画
  steal:{n:'盗塁',img:'cones',body:'一塁から3本。投手が動いたら「左」か「右」でスタート、左右を交互に速く押して走り、最後に「滑る」を輪に合わせて押す。'},
  pace:{n:'ペース走',img:'watch',body:'外野を2本。「左」「右」を交互に押して、印を緑の帯の中に保つ（速すぎるとバテる）。最後はラストスパート。'}};
 const PRLAB=mn=>({pit:'ブルペンで投げる（3D）',bat:'ケージで打つ（3D）',fld:'ノックを受ける（3D）',run:'盗塁を練習する（3D）',wrun:'自分で走る（3D）',wgt:'自分で上げる（スクワット）'})[mn]||'自分で練習する（3D）';
-const drScene=(mode,o)=>{const a=effAb(),h=handOf(S.hand);return Object.assign({mode,ab:Object.assign(abFor3D(),{fld:a.fld,arm:a.arm,sta:a.sta}),form:S.form||{},hand:{ph:h.ph,bat:h.bat||1},ars:arsList(S.ars),park:'school',pos:S.pos,lv:clamp(Math.round(ovr()-8),25,62)},o)};
+const drScene=(mode,o)=>{const a=effAb(),h=handOf(S.hand);return Object.assign({mode,ab:Object.assign(abFor3D(),{fld:a.fld,arm:a.arm,sta:a.sta}),form:S.form||{},hand:{ph:h.ph,bat:h.bat||1},ars:arsList(S.ars),park:'school',pos:S.pos,lv:clamp(Math.round(ovr()-8),25,62),vmax:vmax3D(),cnd:cnd3D()},o)};
 async function bullpen(o){o=o||{};const hasB=arsList(S.ars).some(a=>a.i>0),L=BPTH.filter(t=>t[0]!=='brk'||hasB),n=o.n||10;
  const i=await dlg({img:'target',title:o.title||'きょうの投げ込み',body:`<p>ブルペンで${n}球。捕手の要求へ、リリースを合わせて投げる。</p><p class="sub">「投げる」のあと、白い輪がボタンに重なる瞬間にもう一度押す。合うほど球が走り、的に集まる。出来がよいほど練習の効果が上がる。</p>`,btns:L.map(t=>`${t[1]}<small>${o.keepW?'':t[2]}</small>`).concat(['やめておく（おまかせで練習）']),note:false});
  if(i>=L.length)return{q:null};
  const t=L[i],r=await play3D(drScene('bp',{theme:t[0],n,label:'投げ込み'}));
  if(!r||r.mode!=='bp')return{q:null};
- const B=S.bp=S.bp||{n:0,top:0,best:0},b0=B.top;B.n++;B.best=Math.max(B.best,r.sc||0);
+ const B=S.bp=S.bp||{n:0,top:0,best:0},vm=Math.round(vmax3D());if(B.top>vm)B.top=vm;   // 前の仕組み（完璧なリリースで最高球速を超えた）の記録は、いまの最高球速までに直す
+ const b0=B.top;B.n++;B.best=Math.max(B.best,r.sc||0);
  if(r.top>b0){B.top=r.top;if(b0)msg(`<b>自己最速を更新：${r.top}km/h</b>（これまで ${b0}km/h）`,'big');const m=[160,155,150,145,140,135,130].find(m=>r.top>=m&&b0<m);if(m&&(b0||m>=140))memo('kmh'+m,`${m}km/hに届いた`,`ブルペンのスピードガンが ${r.top}km/h を出した。`)}
  return{q:r.q,w:o.keepW?null:t[3],lab:'ブルペン',r}}
 function drRecord(kind,r){const D=S.dr=S.dr||{},d=D[kind]=D[kind]||{n:0,best:0};d.n++;d.best=Math.max(d.best,Math.round((r.sc||0)/Math.max(1,r.n||1)));

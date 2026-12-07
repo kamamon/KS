@@ -1,0 +1,3 @@
+[{"js":"()=>{try{localStorage.setItem('rel_n','9');localStorage.setItem('full_n','9')}catch(e){};__cs.start({mode:'pit',inn:1,top:true,outs:0,bases:[0,0,0],score:[0,0],lv:55,label:'練習試合',ab:{vel:62,ctl:50,brk:40},vmax:146.4,cnd:{body:1,form:0.55},ars:[{i:0,lv:0,k:1},{i:3,lv:3,k:1}],bat:0,pleft:80,pmax:100,park:'local'})}","wait":3000},
+ {"click":"#throwB"},
+ {"js":"()=>new Promise(r=>{const f=()=>{const P=__g.PIT;if(P&&P.rel&&__g.gtNow()>=P.rel.T-.004){__g.relTap();r([P.rel.q,P.full,P.max,Math.round(P.P.v0.length()*3.6)])}else requestAnimationFrame(f)};f()})","wait":1700,"shot":1}]
